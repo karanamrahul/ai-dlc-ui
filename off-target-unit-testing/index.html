@@ -178,7 +178,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.3</div>
+    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.4</div>
     <h1>Production-grade unit testing <span class="hl">without a board</span> — for the whole Wi-Fi stack</h1>
     <p class="lede">
       Unit + QEMU/hwsim SIL first, boards last — the same pyramid Google Pigweed, Zephyr,
@@ -584,86 +584,139 @@ svg.arch{width:100%; min-width:720px; height:auto}
   </section>
 
   <section id="factory">
-    <h2>Unit Factory — one pipeline, six layers</h2>
-    <p class="sub">Same three moves Google Pigweed, Project Mu, FreeRTOS, Intel wireless KUnit and Zephyr use: cut at a link seam, generate scaffolding, select and gate with evidence.</p>
-    <div class="diagram">
-      <svg class="arch" viewBox="0 0 1040 420" role="img" aria-label="Unit Factory architecture">
+    <h2>Unit Factory — architecture (PDF layout)</h2>
+    <p class="sub">Same four-column diagram as the v1.0 paper: Inputs → Unit Factory (1–5) → Execution + selection (6–10) → Signals. Matches §3 of the architecture PDF.</p>
+    <div class="diagram pdf-arch">
+      <svg class="arch" viewBox="0 0 1080 620" role="img" aria-label="Unit Factory architecture matching the PDF">
         <defs>
-          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity=".35"/>
-            <stop offset="100%" stop-color="#818cf8" stop-opacity=".15"/>
-          </linearGradient>
           <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-            <path d="M0,0 L6,3 L0,6 Z" fill="#5d6575"/>
+            <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
           </marker>
         </defs>
-        <rect x="20" y="20" width="200" height="160" rx="12" fill="#181c25" stroke="#252a36"/>
-        <text x="36" y="48" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">INPUTS</text>
-        <text x="36" y="78" fill="#e9ecf2" font-size="13">Gerrit · 12.5 / 13.1</text>
-        <text x="36" y="100" fill="#8b93a5" font-size="12">host · FW · NSS · HAL · user</text>
-        <text x="36" y="122" fill="#8b93a5" font-size="12">compile_commands.json</text>
-        <text x="36" y="144" fill="#8b93a5" font-size="12">CR dumps · WMI/HTT captures</text>
-        <text x="36" y="166" fill="#8b93a5" font-size="12">CLDI impact / Time Machine</text>
+        <!-- Column headers -->
+        <text x="70" y="28" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="13" font-weight="700">Inputs</text>
+        <text x="300" y="28" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="13" font-weight="700">Unit Factory</text>
+        <text x="560" y="28" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="13" font-weight="700">Execution + selection</text>
+        <text x="860" y="28" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="13" font-weight="700">Signals</text>
 
-        <rect x="260" y="20" width="520" height="160" rx="12" fill="url(#g1)" stroke="#334155"/>
-        <text x="280" y="48" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">UNIT FACTORY</text>
-        <rect x="280" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
-        <text x="292" y="88" fill="#e9ecf2" font-size="12">1 Seam</text>
-        <text x="292" y="108" fill="#8b93a5" font-size="11">nm -u / AST</text>
-        <text x="292" y="126" fill="#8b93a5" font-size="11">unit.json</text>
-        <rect x="405" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
-        <text x="417" y="88" fill="#e9ecf2" font-size="12">2 Hosts</text>
-        <text x="417" y="108" fill="#8b93a5" font-size="11">KUnit/UML</text>
-        <text x="417" y="126" fill="#8b93a5" font-size="11">+ userspace</text>
-        <rect x="530" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
-        <text x="542" y="88" fill="#e9ecf2" font-size="12">3 Fakes</text>
-        <text x="542" y="108" fill="#8b93a5" font-size="11">FFF / CMock</text>
-        <text x="542" y="126" fill="#8b93a5" font-size="11">regen / build</text>
-        <rect x="655" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
-        <text x="667" y="88" fill="#e9ecf2" font-size="12">4 Oracles</text>
-        <text x="667" y="108" fill="#8b93a5" font-size="11">human + LLM</text>
-        <text x="667" y="126" fill="#8b93a5" font-size="11">filtered 5/5</text>
+        <!-- INPUTS column -->
+        <rect x="20" y="44" width="200" height="118" rx="8" fill="#181c25" stroke="#334155"/>
+        <text x="34" y="68" fill="#e9ecf2" font-size="13" font-weight="600">Gerrit</text>
+        <text x="34" y="88" fill="#8b93a5" font-size="11">12.5 / 13.1 repos</text>
+        <text x="34" y="106" fill="#8b93a5" font-size="11">host, FW, NSS, NSS FW,</text>
+        <text x="34" y="122" fill="#8b93a5" font-size="11">HAL, userspace</text>
+        <text x="34" y="144" fill="#64748b" font-size="10">product trees under test</text>
 
-        <rect x="820" y="20" width="200" height="160" rx="12" fill="#181c25" stroke="#252a36"/>
-        <text x="836" y="48" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">SIGNALS</text>
-        <text x="836" y="78" fill="#e9ecf2" font-size="13">Gerrit Checks</text>
-        <text x="836" y="100" fill="#8b93a5" font-size="12">changed-line cov</text>
-        <text x="836" y="122" fill="#8b93a5" font-size="12">surviving mutants</text>
-        <text x="836" y="144" fill="#8b93a5" font-size="12">fix-gap ledger</text>
-        <text x="836" y="166" fill="#8b93a5" font-size="12">escaped-CR trend</text>
+        <rect x="20" y="174" width="200" height="100" rx="8" fill="#181c25" stroke="#334155"/>
+        <text x="34" y="198" fill="#e9ecf2" font-size="13" font-weight="600">Product builds</text>
+        <text x="34" y="218" fill="#8b93a5" font-size="11">compile_commands.json</text>
+        <text x="34" y="236" fill="#8b93a5" font-size="11">per product config</text>
+        <text x="34" y="254" fill="#64748b" font-size="10">unit of truth for flags</text>
 
-        <line x1="220" y1="100" x2="255" y2="100" stroke="#5d6575" marker-end="url(#arrow)"/>
-        <line x1="780" y1="100" x2="815" y2="100" stroke="#5d6575" marker-end="url(#arrow)"/>
+        <rect x="20" y="286" width="200" height="118" rx="8" fill="#181c25" stroke="#334155"/>
+        <text x="34" y="310" fill="#e9ecf2" font-size="13" font-weight="600">CR system + rigs</text>
+        <text x="34" y="330" fill="#8b93a5" font-size="11">customer CRs,</text>
+        <text x="34" y="348" fill="#8b93a5" font-size="11">crash dumps,</text>
+        <text x="34" y="366" fill="#8b93a5" font-size="11">WMI / HTT / NSS captures</text>
+        <text x="34" y="386" fill="#64748b" font-size="10">feeds contract corpus</text>
 
-        <rect x="20" y="210" width="1000" height="180" rx="12" fill="#12151c" stroke="#252a36"/>
-        <text x="40" y="240" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">EXECUTION + SELECTION</text>
-        <g font-size="12">
-          <rect x="40" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
-          <text x="54" y="288" fill="#e9ecf2">6 Hermetic build</text>
-          <text x="54" y="310" fill="#8b93a5">clang · ccache</text>
-          <text x="54" y="328" fill="#8b93a5">REAPI later</text>
-          <rect x="210" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
-          <text x="224" y="288" fill="#e9ecf2">7 Runners</text>
-          <text x="224" y="310" fill="#8b93a5">ASan UBSan TSan</text>
-          <text x="224" y="328" fill="#8b93a5">gcov / KTAP</text>
-          <rect x="380" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
-          <text x="394" y="288" fill="#e9ecf2">8 Deep checks</text>
-          <text x="394" y="310" fill="#8b93a5">libFuzzer AFL++</text>
-          <text x="394" y="328" fill="#8b93a5">CBMC · Mull</text>
-          <rect x="550" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
-          <text x="564" y="288" fill="#e9ecf2">9 Selection</text>
-          <text x="564" y="310" fill="#8b93a5">CLDI impact ×</text>
-          <text x="564" y="328" fill="#8b93a5">coverage map</text>
-          <rect x="720" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
-          <text x="734" y="288" fill="#e9ecf2">10 Cross-branch</text>
-          <text x="734" y="310" fill="#8b93a5">13.1 CR tests</text>
-          <text x="734" y="328" fill="#8b93a5">on 12.5 / main</text>
-          <rect x="890" y="260" width="110" height="100" rx="8" fill="#052e1a" stroke="#14532d"/>
-          <text x="908" y="300" fill="#34d399" class="pulse">p90 &lt; 10m</text>
-          <text x="908" y="322" fill="#8b93a5">presubmit</text>
-        </g>
+        <!-- UNIT FACTORY column -->
+        <rect x="250" y="44" width="230" height="88" rx="8" fill="#0f2030" stroke="#1e3a5f"/>
+        <text x="264" y="66" fill="#7dd3fc" font-size="12" font-weight="700">1 Seam extractor</text>
+        <text x="264" y="86" fill="#8b93a5" font-size="11">TU + flags → undefined</text>
+        <text x="264" y="104" fill="#8b93a5" font-size="11">symbols, globals, statics</text>
+        <text x="264" y="120" fill="#64748b" font-size="10">→ unit.json per TU</text>
+
+        <rect x="250" y="144" width="230" height="88" rx="8" fill="#0f2030" stroke="#1e3a5f"/>
+        <text x="264" y="166" fill="#7dd3fc" font-size="12" font-weight="700">2 Host platforms</text>
+        <text x="264" y="186" fill="#8b93a5" font-size="11">kernel shim · RTOS shim</text>
+        <text x="264" y="204" fill="#8b93a5" font-size="11">HAL register-file · NSS shim</text>
+        <text x="264" y="220" fill="#64748b" font-size="10">(+ KUnit/UML where allowed)</text>
+
+        <rect x="250" y="244" width="230" height="72" rx="8" fill="#0f2030" stroke="#1e3a5f"/>
+        <text x="264" y="266" fill="#7dd3fc" font-size="12" font-weight="700">3 Fake generator</text>
+        <text x="264" y="286" fill="#8b93a5" font-size="11">FFF / CMock fakes,</text>
+        <text x="264" y="302" fill="#8b93a5" font-size="11">regenerated each build</text>
+
+        <rect x="250" y="328" width="230" height="88" rx="8" fill="#0f2030" stroke="#1e3a5f"/>
+        <text x="264" y="350" fill="#7dd3fc" font-size="12" font-weight="700">4 Test authoring</text>
+        <text x="264" y="370" fill="#8b93a5" font-size="11">human oracles · LLM factory</text>
+        <text x="264" y="388" fill="#8b93a5" font-size="11">compile-repair + coverage loop</text>
+        <text x="264" y="404" fill="#64748b" font-size="10">keep only build / 5×pass / cov↑</text>
+
+        <rect x="250" y="428" width="230" height="72" rx="8" fill="#0f2030" stroke="#1e3a5f"/>
+        <text x="264" y="450" fill="#7dd3fc" font-size="12" font-weight="700">5 Contract corpus</text>
+        <text x="264" y="470" fill="#8b93a5" font-size="11">TLV golden vectors</text>
+        <text x="264" y="486" fill="#8b93a5" font-size="11">CR repro inputs</text>
+
+        <!-- EXECUTION column -->
+        <rect x="510" y="44" width="250" height="88" rx="8" fill="#12151c" stroke="#334155"/>
+        <text x="524" y="66" fill="#e9ecf2" font-size="12" font-weight="700">6 Hermetic host build</text>
+        <text x="524" y="86" fill="#8b93a5" font-size="11">clang/gcc x86, ccache,</text>
+        <text x="524" y="104" fill="#8b93a5" font-size="11">remote exec (Buildbarn)</text>
+        <text x="524" y="120" fill="#64748b" font-size="10">content-keyed cache</text>
+
+        <rect x="510" y="144" width="250" height="88" rx="8" fill="#12151c" stroke="#334155"/>
+        <text x="524" y="166" fill="#e9ecf2" font-size="12" font-weight="700">7 Runners</text>
+        <text x="524" y="186" fill="#8b93a5" font-size="11">unit · invariants ·</text>
+        <text x="524" y="204" fill="#8b93a5" font-size="11">ASan / UBSan / TSan · gcov</text>
+        <text x="524" y="220" fill="#64748b" font-size="10">JUnit XML / KTAP</text>
+
+        <rect x="510" y="244" width="250" height="88" rx="8" fill="#12151c" stroke="#334155"/>
+        <text x="524" y="266" fill="#e9ecf2" font-size="12" font-weight="700">8 Deep checks</text>
+        <text x="524" y="286" fill="#8b93a5" font-size="11">libFuzzer / AFL++</text>
+        <text x="524" y="304" fill="#8b93a5" font-size="11">CBMC proofs · Mull mutation</text>
+        <text x="524" y="320" fill="#64748b" font-size="10">nightly / changed-lines</text>
+
+        <rect x="510" y="344" width="250" height="72" rx="8" fill="#12151c" stroke="#334155"/>
+        <text x="524" y="366" fill="#e9ecf2" font-size="12" font-weight="700">9 Test selection</text>
+        <text x="524" y="386" fill="#8b93a5" font-size="11">CLDI impact + coverage map</text>
+        <text x="524" y="402" fill="#8b93a5" font-size="11">→ tests per patch</text>
+
+        <rect x="510" y="428" width="250" height="72" rx="8" fill="#12151c" stroke="#334155"/>
+        <text x="524" y="450" fill="#e9ecf2" font-size="12" font-weight="700">10 Cross-branch replay</text>
+        <text x="524" y="470" fill="#8b93a5" font-size="11">run 13.1 CR tests</text>
+        <text x="524" y="486" fill="#8b93a5" font-size="11">on 12.5 / mainline</text>
+
+        <!-- SIGNALS column -->
+        <rect x="790" y="44" width="250" height="88" rx="8" fill="#181c25" stroke="#14532d"/>
+        <text x="804" y="66" fill="#34d399" font-size="12" font-weight="700">Results store</text>
+        <text x="804" y="86" fill="#8b93a5" font-size="11">(repo, commit, config, test)</text>
+        <text x="804" y="104" fill="#8b93a5" font-size="11">→ outcome, coverage</text>
+        <text x="804" y="120" fill="#64748b" font-size="10">feeds selection + dashboards</text>
+
+        <rect x="790" y="144" width="250" height="88" rx="8" fill="#181c25" stroke="#14532d"/>
+        <text x="804" y="166" fill="#34d399" font-size="12" font-weight="700">Gerrit vote</text>
+        <text x="804" y="186" fill="#8b93a5" font-size="11">pass/fail, changed-line</text>
+        <text x="804" y="204" fill="#8b93a5" font-size="11">coverage, surviving mutants</text>
+        <text x="804" y="220" fill="#64748b" font-size="10">report-only → blocking ladder</text>
+
+        <rect x="790" y="244" width="250" height="72" rx="8" fill="#181c25" stroke="#14532d"/>
+        <text x="804" y="266" fill="#34d399" font-size="12" font-weight="700">Dashboards</text>
+        <text x="804" y="286" fill="#8b93a5" font-size="11">TU harness %, flake,</text>
+        <text x="804" y="302" fill="#8b93a5" font-size="11">escaped CRs</text>
+
+        <rect x="790" y="328" width="250" height="72" rx="8" fill="#181c25" stroke="#14532d"/>
+        <text x="804" y="350" fill="#34d399" font-size="12" font-weight="700">Fix-gap ledger</text>
+        <text x="804" y="370" fill="#8b93a5" font-size="11">Present / Gap / N/A</text>
+        <text x="804" y="386" fill="#8b93a5" font-size="11">per branch</text>
+
+        <rect x="790" y="412" width="250" height="88" rx="8" fill="#181c25" stroke="#1e3a5f"/>
+        <text x="804" y="434" fill="#7dd3fc" font-size="12" font-weight="700">CLDI</text>
+        <text x="804" y="454" fill="#8b93a5" font-size="11">impact, twins,</text>
+        <text x="804" y="472" fill="#8b93a5" font-size="11">Time Machine</text>
+        <text x="804" y="490" fill="#64748b" font-size="10">selects tests · ranks seams</text>
+
+        <!-- Flow arrows between columns -->
+        <line x1="220" y1="260" x2="246" y2="260" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <line x1="480" y1="260" x2="506" y2="260" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <line x1="760" y1="260" x2="786" y2="260" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+        <text x="20" y="560" fill="#5d6575" font-size="11">Source: Off-Target Unit Testing for the Whole Wi-Fi Stack §3 · CLDI · on-prem</text>
+        <text x="20" y="580" fill="#5d6575" font-size="11">SIL (QEMU + hwsim) and FW/NSS stubs plug in as runners + contract consumers — same factory, wider hosts.</text>
       </svg>
     </div>
+    <p class="sub" style="margin-top:.75rem">Downloadable slide: <a href="Unit-Factory-Architecture.pptx">Unit-Factory-Architecture.pptx</a> (PDF-style four-column layout only).</p>
   </section>
 
   <section id="measured">
@@ -833,7 +886,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
   </section>
 
   <footer>
-    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.3.
+    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.4.
     Strategy + sim steps above; longer prose in <a href="RESEARCH.md">RESEARCH.md</a>.
     Original architecture: <a href="Off-Target-Unit-Testing-Architecture.pdf">v1.0 PDF</a>.
   </footer>
