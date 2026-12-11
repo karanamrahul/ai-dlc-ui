@@ -1,0 +1,8 @@
+File 'test_srng_host.c'
+Lines executed:100.00% of 122
+Branches executed:100.00% of 62
+Taken at least once:66.13% of 62
+Calls executed:61.70% of 47
+Creating 'test_srng_host.c.gcov'
+
+Lines executed:100.00% of 122

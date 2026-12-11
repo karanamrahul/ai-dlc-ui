@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Off-Target Unit Testing — OpenWrt / QSDK Wi-Fi Stack</title>
+<style>
+:root{
+  --bg:#0b0d12; --pan:#12151c; --pan2:#181c25; --ln:#252a36;
+  --ink:#e9ecf2; --mu:#8b93a5; --mu2:#5d6575;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --acc:#7dd3fc; --feat:#a78bfa;
+  --fix:#f87171; --ref:#64748b; --oth:#38bdf8;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font:15px/1.55 var(--sans);
+  background:
+    radial-gradient(900px 480px at 12% -8%, #152033 0%, transparent 55%),
+    radial-gradient(700px 420px at 90% 8%, #1a1528 0%, transparent 50%),
+    var(--bg);
+  min-height:100vh;
+}
+a{color:var(--acc); text-decoration-thickness:1px; text-underline-offset:3px}
+a:hover{color:#bae6fd}
+.wrap{max-width:1120px; margin:0 auto; padding:0 1.25rem 4rem}
+header.hero{
+  padding:2.6rem 0 1.6rem; border-bottom:1px solid var(--ln);
+  display:grid; gap:1.1rem;
+}
+.eyebrow{font:600 12px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--acc)}
+h1{margin:0; font-size:clamp(1.6rem, 3.2vw, 2.35rem); letter-spacing:-.03em; line-height:1.15; font-weight:650}
+.lede{margin:0; max-width:62ch; color:var(--mu); font-size:1.02rem}
+.cta{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.3rem}
+.btn{
+  display:inline-flex; align-items:center; gap:.4rem;
+  padding:.55rem .9rem; border-radius:8px; border:1px solid var(--ln);
+  background:var(--pan); color:var(--ink); text-decoration:none; font-weight:560; font-size:.92rem;
+}
+.btn.primary{background:var(--ink); color:var(--bg); border-color:transparent}
+.btn:hover{border-color:var(--acc)}
+.metrics{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:.7rem; margin:1.4rem 0 0;
+}
+.metric{
+  background:linear-gradient(180deg, var(--pan2), var(--pan));
+  border:1px solid var(--ln); border-radius:12px; padding:.85rem .95rem;
+}
+.metric b{display:block; font:650 1.35rem/1.1 var(--mono); color:var(--acc); letter-spacing:-.02em}
+.metric span{display:block; margin-top:.35rem; color:var(--mu); font-size:.78rem; line-height:1.35}
+nav.toc{
+  position:sticky; top:0; z-index:5; backdrop-filter:blur(10px);
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom:1px solid var(--ln); margin:0 -1.25rem; padding:.65rem 1.25rem;
+  display:flex; gap:.55rem; flex-wrap:wrap;
+}
+nav.toc a{
+  font:500 12px/1 var(--mono); color:var(--mu); text-decoration:none;
+  padding:.35rem .55rem; border-radius:999px; border:1px solid transparent;
+}
+nav.toc a:hover{color:var(--ink); border-color:var(--ln); background:var(--pan)}
+section{padding:2.2rem 0 0}
+section h2{margin:0 0 .45rem; font-size:1.35rem; letter-spacing:-.02em}
+section .sub{margin:0 0 1.1rem; color:var(--mu); max-width:68ch}
+.grid2{display:grid; grid-template-columns:1.15fr .85fr; gap:1rem}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{
+  background:var(--pan); border:1px solid var(--ln); border-radius:14px; padding:1rem 1.05rem;
+}
+.card h3{margin:.1rem 0 .55rem; font-size:1rem}
+.card p, .card li{color:var(--mu); font-size:.92rem}
+.card ul{margin:.3rem 0 0; padding-left:1.1rem}
+.factory{
+  display:grid; grid-template-columns:repeat(5,1fr); gap:.55rem;
+}
+@media (max-width:900px){.factory{grid-template-columns:repeat(2,1fr)}}
+.box{
+  border:1px solid var(--ln); border-radius:10px; padding:.7rem .75rem; background:var(--pan2);
+  min-height:92px; position:relative;
+}
+.box .n{font:700 11px/1 var(--mono); color:var(--acc)}
+.box .t{display:block; margin:.35rem 0 .2rem; font-weight:620; font-size:.88rem}
+.box .d{color:var(--mu); font-size:.75rem; line-height:1.35}
+.flow{display:flex; align-items:center; justify-content:center; color:var(--mu2); font-size:1.2rem}
+.bars{display:grid; gap:.55rem}
+.bar-row{display:grid; grid-template-columns:150px 1fr 48px; gap:.55rem; align-items:center}
+.bar-row label{font:500 12px/1.2 var(--mono); color:var(--mu); text-align:right}
+.bar{
+  height:10px; border-radius:999px; background:#1c2230; overflow:hidden; border:1px solid var(--ln);
+}
+.bar > i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#38bdf8,#818cf8)}
+.bar-row em{font:600 12px/1 var(--mono); color:var(--ink); font-style:normal}
+table{width:100%; border-collapse:collapse; font-size:.86rem}
+th,td{padding:.55rem .6rem; border-bottom:1px solid var(--ln); text-align:left; vertical-align:top}
+th{color:var(--mu); font:600 11px/1.2 var(--mono); text-transform:uppercase; letter-spacing:.04em}
+td code, .mono{font-family:var(--mono); font-size:.84em}
+.tag{
+  display:inline-block; padding:.15rem .45rem; border-radius:6px; font:600 11px/1.3 var(--mono);
+  border:1px solid var(--ln); background:var(--pan2); color:var(--mu);
+}
+.tag.ok{color:var(--ok); border-color:#14532d; background:#052e1a}
+.tag.warn{color:var(--warn); border-color:#713f12; background:#1c1405}
+.tag.bad{color:var(--bad); border-color:#7f1d1d; background:#1f0a0a}
+.ladder{display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem}
+@media (max-width:800px){.ladder{grid-template-columns:1fr 1fr}}
+.step{border-radius:12px; border:1px solid var(--ln); padding:.85rem; background:var(--pan)}
+.step .k{font:700 11px/1 var(--mono); color:var(--acc)}
+.step h4{margin:.4rem 0 .35rem; font-size:.95rem}
+.step p{margin:0; color:var(--mu); font-size:.82rem}
+.tech{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.65rem;
+}
+.tech .card{padding:.85rem}
+.bugmap td:first-child{font-weight:600; color:var(--ink); width:28%}
+footer{
+  margin-top:2.8rem; padding-top:1.2rem; border-top:1px solid var(--ln);
+  color:var(--mu2); font-size:.8rem;
+}
+.diagram{
+  background:var(--pan); border:1px solid var(--ln); border-radius:14px; padding:1rem;
+  overflow:auto;
+}
+svg.arch{width:100%; min-width:720px; height:auto}
+.pulse{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.hl{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.1</div>
+    <h1>Production-grade unit testing <span class="hl">without a board</span> — for the whole Wi-Fi stack</h1>
+    <p class="lede">
+      Research addendum to the Unit Factory architecture: what the big players actually do,
+      what we measured on upstream ath11k/ath12k + mac80211 KUnit today, what OpenWrt already
+      gives you for free, and how to gate Gerrit without drowning in flakes.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="RESEARCH.md">Read research notes</a>
+      <a class="btn" href="poc-srng/">SRNG host PoC</a>
+      <a class="btn" href="Off-Target-Unit-Testing-Architecture.pdf">Original v1.0 PDF</a>
+      <a class="btn" href="../CLDI-time-machine.html">CLDI Time Machine</a>
+    </div>
+    <div class="metrics" id="metrics">
+      <div class="metric"><b>146/146</b><span>cfg80211 + mac80211 KUnit cases under UML · no hardware</span></div>
+      <div class="metric"><b>858</b><span>unique undef symbols across 46 ath12k TUs (seam cost)</span></div>
+      <div class="metric"><b>5 021</b><span>SRNG host checks under ASan · 0 failures</span></div>
+      <div class="metric"><b>100%</b><span>line coverage on transcribed ring helpers (gcov)</span></div>
+      <div class="metric"><b>3</b><span>citation fixes required before external share ([1][8][15])</span></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#factory">Factory</a>
+    <a href="#measured">Measured</a>
+    <a href="#layers">Layers</a>
+    <a href="#openwrt">OpenWrt</a>
+    <a href="#bugs">Bug → technique</a>
+    <a href="#gates">Gates</a>
+    <a href="#audit">Citation audit</a>
+    <a href="#roadmap">Roadmap</a>
+  </nav>
+
+  <section id="factory">
+    <h2>Unit Factory — one pipeline, six layers</h2>
+    <p class="sub">Same three moves Google Pigweed, Project Mu, FreeRTOS, Intel wireless KUnit and Zephyr use: cut at a link seam, generate scaffolding, select and gate with evidence.</p>
+    <div class="diagram">
+      <svg class="arch" viewBox="0 0 1040 420" role="img" aria-label="Unit Factory architecture">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#818cf8" stop-opacity=".15"/>
+          </linearGradient>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#5d6575"/>
+          </marker>
+        </defs>
+        <rect x="20" y="20" width="200" height="160" rx="12" fill="#181c25" stroke="#252a36"/>
+        <text x="36" y="48" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">INPUTS</text>
+        <text x="36" y="78" fill="#e9ecf2" font-size="13">Gerrit · 12.5 / 13.1</text>
+        <text x="36" y="100" fill="#8b93a5" font-size="12">host · FW · NSS · HAL · user</text>
+        <text x="36" y="122" fill="#8b93a5" font-size="12">compile_commands.json</text>
+        <text x="36" y="144" fill="#8b93a5" font-size="12">CR dumps · WMI/HTT captures</text>
+        <text x="36" y="166" fill="#8b93a5" font-size="12">CLDI impact / Time Machine</text>
+
+        <rect x="260" y="20" width="520" height="160" rx="12" fill="url(#g1)" stroke="#334155"/>
+        <text x="280" y="48" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">UNIT FACTORY</text>
+        <rect x="280" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
+        <text x="292" y="88" fill="#e9ecf2" font-size="12">1 Seam</text>
+        <text x="292" y="108" fill="#8b93a5" font-size="11">nm -u / AST</text>
+        <text x="292" y="126" fill="#8b93a5" font-size="11">unit.json</text>
+        <rect x="405" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
+        <text x="417" y="88" fill="#e9ecf2" font-size="12">2 Hosts</text>
+        <text x="417" y="108" fill="#8b93a5" font-size="11">KUnit/UML</text>
+        <text x="417" y="126" fill="#8b93a5" font-size="11">+ userspace</text>
+        <rect x="530" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
+        <text x="542" y="88" fill="#e9ecf2" font-size="12">3 Fakes</text>
+        <text x="542" y="108" fill="#8b93a5" font-size="11">FFF / CMock</text>
+        <text x="542" y="126" fill="#8b93a5" font-size="11">regen / build</text>
+        <rect x="655" y="64" width="110" height="90" rx="8" fill="#0b0d12" stroke="#252a36"/>
+        <text x="667" y="88" fill="#e9ecf2" font-size="12">4 Oracles</text>
+        <text x="667" y="108" fill="#8b93a5" font-size="11">human + LLM</text>
+        <text x="667" y="126" fill="#8b93a5" font-size="11">filtered 5/5</text>
+
+        <rect x="820" y="20" width="200" height="160" rx="12" fill="#181c25" stroke="#252a36"/>
+        <text x="836" y="48" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">SIGNALS</text>
+        <text x="836" y="78" fill="#e9ecf2" font-size="13">Gerrit Checks</text>
+        <text x="836" y="100" fill="#8b93a5" font-size="12">changed-line cov</text>
+        <text x="836" y="122" fill="#8b93a5" font-size="12">surviving mutants</text>
+        <text x="836" y="144" fill="#8b93a5" font-size="12">fix-gap ledger</text>
+        <text x="836" y="166" fill="#8b93a5" font-size="12">escaped-CR trend</text>
+
+        <line x1="220" y1="100" x2="255" y2="100" stroke="#5d6575" marker-end="url(#arrow)"/>
+        <line x1="780" y1="100" x2="815" y2="100" stroke="#5d6575" marker-end="url(#arrow)"/>
+
+        <rect x="20" y="210" width="1000" height="180" rx="12" fill="#12151c" stroke="#252a36"/>
+        <text x="40" y="240" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">EXECUTION + SELECTION</text>
+        <g font-size="12">
+          <rect x="40" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
+          <text x="54" y="288" fill="#e9ecf2">6 Hermetic build</text>
+          <text x="54" y="310" fill="#8b93a5">clang · ccache</text>
+          <text x="54" y="328" fill="#8b93a5">REAPI later</text>
+          <rect x="210" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
+          <text x="224" y="288" fill="#e9ecf2">7 Runners</text>
+          <text x="224" y="310" fill="#8b93a5">ASan UBSan TSan</text>
+          <text x="224" y="328" fill="#8b93a5">gcov / KTAP</text>
+          <rect x="380" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
+          <text x="394" y="288" fill="#e9ecf2">8 Deep checks</text>
+          <text x="394" y="310" fill="#8b93a5">libFuzzer AFL++</text>
+          <text x="394" y="328" fill="#8b93a5">CBMC · Mull</text>
+          <rect x="550" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
+          <text x="564" y="288" fill="#e9ecf2">9 Selection</text>
+          <text x="564" y="310" fill="#8b93a5">CLDI impact ×</text>
+          <text x="564" y="328" fill="#8b93a5">coverage map</text>
+          <rect x="720" y="260" width="150" height="100" rx="8" fill="#0b0d12" stroke="#252a36"/>
+          <text x="734" y="288" fill="#e9ecf2">10 Cross-branch</text>
+          <text x="734" y="310" fill="#8b93a5">13.1 CR tests</text>
+          <text x="734" y="328" fill="#8b93a5">on 12.5 / main</text>
+          <rect x="890" y="260" width="110" height="100" rx="8" fill="#052e1a" stroke="#14532d"/>
+          <text x="908" y="300" fill="#34d399" class="pulse">p90 &lt; 10m</text>
+          <text x="908" y="322" fill="#8b93a5">presubmit</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="measured">
+    <h2>Measured seam cost — ath on v7.4-rc6</h2>
+    <p class="sub">Day-1 move from the doc: run the seam extractor. Below is <code class="mono">nm -u</code> over per-TU objects after an x86_64 module build (aggregates excluded).</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Hardest ath12k translation units</h3>
+        <div class="bars" id="hardBars"></div>
+        <p style="margin-top:.8rem">Amortize fakes for spinlock_bh, kmalloc/kfree, warn/dbg, RCU, dma_map, mutex, skb — they appear in ≥8–26 TUs.</p>
+      </div>
+      <div class="card">
+        <h3>Family mix of undefined symbols</h3>
+        <div class="bars" id="famBars"></div>
+        <p style="margin-top:.8rem"><span class="tag ok">easy start</span> HAL TX helpers, coredump, fw stubs · <span class="tag warn">KUnit first</span> mac / core / wmi / pci</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <h3>KUnit today (no hardware)</h3>
+      <p>Suites that actually ran on this machine under UML:</p>
+      <p class="mono" style="color:var(--ok); line-height:1.7" id="kunitSuites">loading…</p>
+    </div>
+  </section>
+
+  <section id="layers">
+    <h2>Per-layer plan (upgraded)</h2>
+    <p class="sub">Kernel code gets <b>two</b> host platforms. Userspace leans on what OpenWrt and hostapd already ship.</p>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead>
+          <tr><th>Layer</th><th>Off-target host</th><th>Test first</th><th>Hard part</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>WLAN host</td>
+            <td><b>KUnit/UML</b> for lifecycle; userspace shim for ring/TLV math</td>
+            <td>Peer/MLO, crash recovery, TLV, SRNG math, reorder</td>
+            <td>mac80211 callbacks / RCU → stubs + invariants</td>
+          </tr>
+          <tr>
+            <td>WLAN FW</td>
+            <td>RTOS shim + register-file</td>
+            <td>WMI/HTT handlers, peer table, MLO link state</td>
+            <td>Vendor intrinsics → shim macros</td>
+          </tr>
+          <tr>
+            <td>NSS host / FW</td>
+            <td>Kernel shim / RTOS shim</td>
+            <td>Msg path, flow tables, fake ring + fault inject</td>
+            <td>Shared-memory rings</td>
+          </tr>
+          <tr>
+            <td>HAL</td>
+            <td>Register-file fake + golden traces</td>
+            <td>Init sequences, field programming order</td>
+            <td>Truth from rig record/replay</td>
+          </tr>
+          <tr>
+            <td>hostapd / daemons</td>
+            <td><b>hwsim</b> + existing <code class="mono">UNIT_TESTING</code> packages</td>
+            <td>MLO assoc, rekey, config/nl80211</td>
+            <td>Reuse upstream — don’t fork a second suite</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="openwrt">
+    <h2>OpenWrt-specific path</h2>
+    <p class="sub">v1.0 was stack-generic. On QSDK/OpenWrt these five facts change how you hook the factory.</p>
+    <div class="tech">
+      <div class="card"><h3>1. Package test switch</h3><p><code class="mono">libubox</code>/<code class="mono">ubus</code> already use <code class="mono">-DUNIT_TESTING=ON</code>, CTest, cram, and <code class="mono">*-san</code> ASan/UBSan builds. Copy that Makefile pattern for owned packages.</p></div>
+      <div class="card"><h3>2. hostapd hwsim</h3><p>Full association/rekey suite plus <b>EHT/MLO</b> (<code class="mono">test_eht.py</code>). Run via <code class="mono">parallel-vm.py</code>. This is your userspace contract suite.</p></div>
+      <div class="card"><h3>3. Backports, not target tree</h3><p>ath drivers come from <code class="mono">package/kernel/mac80211</code> backports + OpenWrt patches. Seam scan and KUnit must target that tree.</p></div>
+      <div class="card"><h3>4. Config-kernel.in gaps</h3><p>OpenWrt exposes KASAN, UBSAN, KCOV, PROVE_LOCKING — <b>not</b> KUNIT / KFENCE / KMEMLEAK. Keep heavy oracles off-target until you upstream those options.</p></div>
+      <div class="card"><h3>5. compile_commands.json</h3><p>Kernel: <code class="mono">scripts/clang-tools/gen_compile_commands.py</code>. Packages: CMake export or <code class="mono">bear</code>. Product flags are the unit of truth.</p></div>
+      <div class="card"><h3>6. System layer above units</h3><p>QEMU <code class="mono">x86/64</code> / <code class="mono">armsr</code> and labgrid-style openwrt-tests catch netifd/ubus integration — not SRNG math.</p></div>
+    </div>
+  </section>
+
+  <section id="bugs">
+    <h2>Bug class → technique</h2>
+    <p class="sub">Pick the cheapest technique that can actually see the bug. Unit tests are not a hammer for RF races.</p>
+    <div class="card" style="overflow:auto">
+      <table class="bugmap">
+        <thead><tr><th>Bug class</th><th>Best off-target move</th><th>Why it works</th></tr></thead>
+        <tbody>
+          <tr><td>TLV / parser memory safety</td><td>libFuzzer + ASan; CBMC on hot parsers</td><td>AWS FreeRTOS pattern; hostapd fuzz targets</td></tr>
+          <tr><td>Host ↔ FW contract drift</td><td>Shared golden byte corpus on both sides</td><td>One encode change breaks the other off-target</td></tr>
+          <tr><td>Lifecycle / ordering (peer, MLO)</td><td>Invariant / deterministic sim under KUnit</td><td>Finds orderings humans don’t write</td></tr>
+          <tr><td>Data races</td><td>TSan (host) / KCSAN (x86_64 KUnit)</td><td>Needs real scheduling semantics</td></tr>
+          <tr><td>Missing fixes across branches</td><td>Executable CR replay on 12.5 / 13.1 / main</td><td>Stronger than patch-id / Vanir text match</td></tr>
+          <tr><td>Register programming order</td><td>Register-file fake + rig golden traces</td><td>coreboot-style; fakes validated by record/replay</td></tr>
+          <tr><td>Pure logic (SRNG math)</td><td>Userspace unit + mutation on changed lines</td><td>See <a href="poc-srng/">poc-srng</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="gates">
+    <h2>Gating ladder</h2>
+    <p class="sub">Never jump to blocking. Google’s public bar: 60% acceptable / 75% commendable / 90% exemplary project-wide; <b>new lines</b> should clear ~90%+ on critical paths.</p>
+    <div class="ladder">
+      <div class="step"><div class="k">STAGE A</div><h4>Report only</h4><p>Weeks 1–6. Gerrit Checks comment: selected tests, changed-line cov, mutants. No vote.</p></div>
+      <div class="step"><div class="k">STAGE B</div><h4>Block new fails</h4><p>After flake &lt;1% for 2 weeks. Selected unit + invariant + contract tests.</p></div>
+      <div class="step"><div class="k">STAGE C</div><h4>Coverage floor</h4><p>Start 60% changed-line warn; raise to 75% on crash/peer/MLO; chase 90%+ on new lines there.</p></div>
+      <div class="step"><div class="k">STAGE D</div><h4>Mutant review</h4><p>Surviving mutants on crash/peer/MLO paths require a human “please fix” or explicit waive.</p></div>
+    </div>
+  </section>
+
+  <section id="audit">
+    <h2>Citation audit — fix these three</h2>
+    <p class="sub">Most of the v1.0 reference table holds. Three wording fixes before the doc goes external.</p>
+    <div class="card" style="overflow:auto">
+      <table>
+        <thead><tr><th>Ref</th><th>Verdict</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>[1] Pigweed MSan</td>
+            <td><span class="tag warn">PARTLY</span></td>
+            <td>Pigweed supports ASan/TSan/UBSan/fuzzers on host; <b>MSan is not supported</b> today. Drop MSan from that bullet.</td>
+          </tr>
+          <tr>
+            <td>[8] ath11k KUnit Nov 2026</td>
+            <td><span class="tag bad">OVERSTATED</span></td>
+            <td>Patch <b>posted</b>, not merged. Maintainer (2026-12-08): unsure about introducing KUnit into ath11k; don’t put it in a bugfix series. Absent from v7.4-rc6. Say “proposed pattern”.</td>
+          </tr>
+          <tr>
+            <td>[15] TAP 1.23%</td>
+            <td><span class="tag warn">PARTLY</span></td>
+            <td>It is ~1.23% of <b>tests/targets</b> that ever found a real breakage — not 1.23% of executions. Keep the “&gt;10 hops rarely break” finding.</td>
+          </tr>
+          <tr>
+            <td>[12][16][17]</td>
+            <td><span class="tag ok">CONFIRMED</span></td>
+            <td>TestGen-LLM 10%/73%/pass-5×; mutation 16.9M/776K/15%→89%; syzbot &gt;13.5k and 52%→24% fix-rate by age.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <h2>Next concrete moves</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>This week</h3>
+        <ul>
+          <li>Land SRNG-style host tests for one more pure-logic surface (HTT TLV decode).</li>
+          <li>Wire mac80211/cfg80211 KUnit into the on-prem CI image (fix <code class="mono">/dev/shm</code> exec).</li>
+          <li>Sketch one ath12k KUnit fixture (fake <code class="mono">ath12k_base</code>, stub FW) for recovery or peer delete.</li>
+          <li>Pick 5 customer CRs → regression tests that fail pre-fix / pass post-fix.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Done looks like</h3>
+        <ul>
+          <li>≥80% TUs harnessed off-target</li>
+          <li>Presubmit p90 &lt; 10 min</li>
+          <li>Changed-line coverage on every Gerrit patch</li>
+          <li>Every 13.1 customer CR has a portable regression</li>
+          <li>Flake &lt; 1%; escaped-CR rate falling QoQ</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6.
+    Sources and longer prose in <a href="RESEARCH.md">RESEARCH.md</a>.
+    Original architecture: <a href="Off-Target-Unit-Testing-Architecture.pdf">v1.0 PDF</a>.
+  </footer>
+</div>
+<script>
+const hard = [
+  ['mac.o', 196], ['core.o', 111], ['pci.o', 96], ['wmi.o', 90],
+  ['wifi7/hw.o', 86], ['wifi7/dp_rx.o', 80], ['dp_rx.o', 74], ['dp.o', 68]
+];
+const fam = [
+  ['print / dbg', 822], ['other', 247], ['locking', 112], ['mac80211', 77],
+  ['alloc', 69], ['misc', 54], ['skb', 53], ['bus', 39], ['dma/mmio', 33]
+];
+function paint(el, rows, max){
+  el.innerHTML = rows.map(([lab,n]) => {
+    const pct = Math.max(6, Math.round(100 * n / max));
+    return `<div class="bar-row"><label>${lab}</label><div class="bar"><i style="width:${pct}%"></i></div><em>${n}</em></div>`;
+  }).join('');
+}
+paint(document.getElementById('hardBars'), hard, hard[0][1]);
+paint(document.getElementById('famBars'), fam, fam[0][1]);
+document.getElementById('kunitSuites').textContent = [
+  'cfg80211-element-defragmentation','cfg80211-scan-6ghz','cfg80211-inform-bss',
+  'cfg80211-ie-generation','cfg80211-chandef','mac80211-element-parsing',
+  'mac80211-mfp','mac80211-tpe','mac80211-mlme-chan-mode','mac80211-s1g-tim','mac80211-ttlm'
+].join(' · ');
+</script>
+</body>
+</html>

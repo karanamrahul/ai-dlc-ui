@@ -1,0 +1,1850 @@
+{
+  "ath12k": {
+    "tu_count": 48,
+    "unique_undef_symbols": 872,
+    "top_tus": [
+      {
+        "file": "ath12k.o",
+        "undef_count": 300,
+        "sample": [
+          "__SCT__WARN_trap",
+          "___ratelimit",
+          "__cfg80211_alloc_event_skb",
+          "__cfg80211_alloc_reply_skb",
+          "__cfg80211_get_bss",
+          "__cfg80211_send_event_skb",
+          "__const_udelay",
+          "__cpu_online_mask",
+          "__ieee80211_iterate_stations",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__ipv6_addr_type",
+          "__irq_apply_affinity_hint",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof"
+        ]
+      },
+      {
+        "file": "mac.o",
+        "undef_count": 198,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__cfg80211_get_bss",
+          "__ieee80211_iterate_stations",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__msecs_to_jiffies",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__sw_hweight32",
+          "__sw_hweight64"
+        ]
+      },
+      {
+        "file": "wifi7/ath12k_wifi7.o",
+        "undef_count": 181,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__dma_sync_single_for_cpu",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__netdev_alloc_skb",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__sw_hweight32",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "__x86_indirect_thunk_rdx"
+        ]
+      },
+      {
+        "file": "core.o",
+        "undef_count": 117,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_ctype",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "alloc_workqueue_noprof"
+        ]
+      },
+      {
+        "file": "pci.o",
+        "undef_count": 100,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__const_udelay",
+          "__irq_apply_affinity_hint",
+          "__napi_schedule",
+          "__netif_napi_del_locked",
+          "__pci_register_driver",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_dev_err",
+          "_printk",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh"
+        ]
+      },
+      {
+        "file": "wmi.o",
+        "undef_count": 94,
+        "sample": [
+          "__SCK__tp_func_ath12k_wmi_diag",
+          "__SCT__tp_func_ath12k_wmi_diag",
+          "__ath12k_dbg",
+          "__ath12k_mac_scan_finish",
+          "__ath12k_warn",
+          "__cpu_online_mask",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__local_bh_enable_ip",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__tracepoint_ath12k_wmi_diag"
+        ]
+      },
+      {
+        "file": "wifi7/hw.o",
+        "undef_count": 86,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_debugfs_link_sta_op_add",
+          "ath12k_debugfs_op_vif_add",
+          "ath12k_dp_link_peer_find_by_addr",
+          "ath12k_dp_peer_find_by_addr",
+          "ath12k_dp_rxdma_ring_sel_config_qcc2072",
+          "ath12k_dp_rxdma_ring_sel_config_qcn9274",
+          "ath12k_dp_rxdma_ring_sel_config_wcn7850",
+          "ath12k_err",
+          "ath12k_info",
+          "ath12k_mac_add_p2p_noa_ie"
+        ]
+      },
+      {
+        "file": "wifi7/dp_rx.o",
+        "undef_count": 84,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_dbg_dump",
+          "ath12k_debug_mask"
+        ]
+      },
+      {
+        "file": "dp_rx.o",
+        "undef_count": 55,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_cache_noprof",
+          "__netdev_alloc_skb",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_dbg_dump",
+          "ath12k_debug_mask",
+          "ath12k_dp_link_peer_find_by_vdev_and_addr",
+          "ath12k_dp_mon_buf_replenish"
+        ]
+      },
+      {
+        "file": "wifi7/dp_tx.o",
+        "undef_count": 53,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__netdev_alloc_skb",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_dbg_dump",
+          "ath12k_debug_mask",
+          "ath12k_dp_get_tx_desc",
+          "ath12k_dp_link_peer_find_by_peerid"
+        ]
+      },
+      {
+        "file": "dp.o",
+        "undef_count": 51,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__init_waitqueue_head",
+          "__kmalloc_large_noprof",
+          "__kmalloc_noprof",
+          "__ref_stack_chk_guard",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_dp_link_peer_find_by_vdev_and_addr",
+          "ath12k_dp_link_peer_rhash_tbl_destroy",
+          "ath12k_dp_link_peer_rhash_tbl_init"
+        ]
+      },
+      {
+        "file": "wifi7/dp_mon.o",
+        "undef_count": 49,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__dma_sync_single_for_cpu",
+          "__kmalloc_cache_noprof",
+          "__netdev_alloc_skb",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_dp_get_rx_desc"
+        ]
+      },
+      {
+        "file": "debugfs.o",
+        "undef_count": 47,
+        "sample": [
+          "__ath12k_warn",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debugfs_htt_stats_register",
+          "ath12k_dp_tx_htt_rx_filter_setup",
+          "ath12k_fw_stats_init",
+          "ath12k_fw_stats_reset",
+          "ath12k_info"
+        ]
+      },
+      {
+        "file": "qmi.o",
+        "undef_count": 43,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_cache_noprof",
+          "__ref_stack_chk_guard",
+          "_raw_spin_lock",
+          "_raw_spin_unlock",
+          "alloc_workqueue_noprof",
+          "ath12k_acpi_check_bdf_variant_name",
+          "ath12k_acpi_start",
+          "ath12k_core_check_dt",
+          "ath12k_core_check_smbios",
+          "ath12k_core_fetch_bdf",
+          "ath12k_core_fetch_regdb",
+          "ath12k_core_firmware_request",
+          "ath12k_core_free_bdf"
+        ]
+      },
+      {
+        "file": "ce.o",
+        "undef_count": 41,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_noprof",
+          "__netdev_alloc_skb",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_r9",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_hal_ce_dst_set_desc",
+          "ath12k_hal_ce_dst_status_get_length",
+          "ath12k_hal_ce_get_desc_size"
+        ]
+      }
+    ],
+    "top_symbols": [
+      {
+        "sym": "__ref_stack_chk_guard",
+        "tus": 36
+      },
+      {
+        "sym": "__ath12k_warn",
+        "tus": 31
+      },
+      {
+        "sym": "_raw_spin_lock_bh",
+        "tus": 28
+      },
+      {
+        "sym": "_raw_spin_unlock_bh",
+        "tus": 28
+      },
+      {
+        "sym": "kfree",
+        "tus": 25
+      },
+      {
+        "sym": "ath12k_debug_mask",
+        "tus": 25
+      },
+      {
+        "sym": "__ath12k_dbg",
+        "tus": 25
+      },
+      {
+        "sym": "__x86_indirect_thunk_rax",
+        "tus": 23
+      },
+      {
+        "sym": "__kmalloc_cache_noprof",
+        "tus": 17
+      },
+      {
+        "sym": "kmalloc_caches",
+        "tus": 17
+      },
+      {
+        "sym": "ath12k_err",
+        "tus": 17
+      },
+      {
+        "sym": "__rcu_read_unlock",
+        "tus": 15
+      },
+      {
+        "sym": "__rcu_read_lock",
+        "tus": 15
+      },
+      {
+        "sym": "dma_unmap_page_attrs",
+        "tus": 14
+      },
+      {
+        "sym": "mutex_lock",
+        "tus": 12
+      },
+      {
+        "sym": "dev_kfree_skb_any_reason",
+        "tus": 12
+      },
+      {
+        "sym": "skb_put",
+        "tus": 12
+      },
+      {
+        "sym": "__kmalloc_noprof",
+        "tus": 12
+      },
+      {
+        "sym": "wait_for_completion_timeout",
+        "tus": 12
+      },
+      {
+        "sym": "mutex_unlock",
+        "tus": 12
+      },
+      {
+        "sym": "__SCT__WARN_trap",
+        "tus": 12
+      },
+      {
+        "sym": "dev_driver_string",
+        "tus": 11
+      },
+      {
+        "sym": "vmemmap_base",
+        "tus": 10
+      },
+      {
+        "sym": "dma_map_page_attrs",
+        "tus": 10
+      },
+      {
+        "sym": "phys_base",
+        "tus": 10
+      },
+      {
+        "sym": "is_vmalloc_addr",
+        "tus": 10
+      },
+      {
+        "sym": "page_offset_base",
+        "tus": 10
+      },
+      {
+        "sym": "ath12k_hal_srng_access_begin",
+        "tus": 10
+      },
+      {
+        "sym": "ath12k_hal_srng_src_get_next_entry",
+        "tus": 10
+      },
+      {
+        "sym": "ath12k_hal_srng_access_end",
+        "tus": 10
+      },
+      {
+        "sym": "__init_swait_queue_head",
+        "tus": 9
+      },
+      {
+        "sym": "__wake_up",
+        "tus": 9
+      },
+      {
+        "sym": "jiffies",
+        "tus": 9
+      },
+      {
+        "sym": "__x86_indirect_thunk_rdx",
+        "tus": 9
+      },
+      {
+        "sym": "skb_pull",
+        "tus": 9
+      },
+      {
+        "sym": "complete",
+        "tus": 9
+      },
+      {
+        "sym": "skb_trim",
+        "tus": 9
+      },
+      {
+        "sym": "ath12k_dbg_dump",
+        "tus": 9
+      },
+      {
+        "sym": "idr_remove",
+        "tus": 8
+      },
+      {
+        "sym": "skb_push",
+        "tus": 8
+      }
+    ],
+    "categories": {
+      "other": 1543,
+      "ieee80211": 110,
+      "skb": 52,
+      "dma": 38,
+      "__kmalloc": 35,
+      "pci": 30,
+      "mhi": 28,
+      "mutex": 28,
+      "kfree": 27,
+      "idr": 25,
+      "kmalloc": 17,
+      "qmi": 16,
+      "trace": 14,
+      "cfg80211": 14,
+      "complete": 14,
+      "debugfs": 12,
+      "dev_kfree_skb": 12,
+      "wait_for": 12,
+      "wiphy": 11,
+      "jiffies": 9,
+      "napi": 8,
+      "queue_work": 6,
+      "synchronize_rcu": 5,
+      "_dev_err": 5,
+      "thermal": 4
+    },
+    "all_files": {
+      "ath12k.o": {
+        "undef_count": 300
+      },
+      "mac.o": {
+        "undef_count": 198
+      },
+      "wifi7/ath12k_wifi7.o": {
+        "undef_count": 181
+      },
+      "core.o": {
+        "undef_count": 117
+      },
+      "pci.o": {
+        "undef_count": 100
+      },
+      "wmi.o": {
+        "undef_count": 94
+      },
+      "wifi7/hw.o": {
+        "undef_count": 86
+      },
+      "wifi7/dp_rx.o": {
+        "undef_count": 84
+      },
+      "dp_rx.o": {
+        "undef_count": 55
+      },
+      "wifi7/dp_tx.o": {
+        "undef_count": 53
+      },
+      "dp.o": {
+        "undef_count": 51
+      },
+      "wifi7/dp_mon.o": {
+        "undef_count": 49
+      },
+      "debugfs.o": {
+        "undef_count": 47
+      },
+      "qmi.o": {
+        "undef_count": 43
+      },
+      "ce.o": {
+        "undef_count": 41
+      },
+      "dp_htt.o": {
+        "undef_count": 38
+      },
+      "peer.o": {
+        "undef_count": 37
+      },
+      "dp_mon.o": {
+        "undef_count": 34
+      },
+      "wow.o": {
+        "undef_count": 34
+      },
+      "wifi7/hal_qcn9274.o": {
+        "undef_count": 33
+      },
+      "wifi7/hal_wcn7850.o": {
+        "undef_count": 33
+      },
+      "dp_peer.o": {
+        "undef_count": 32
+      },
+      "wifi7/hal_qcc2072.o": {
+        "undef_count": 32
+      },
+      "dbring.o": {
+        "undef_count": 31
+      },
+      "htc.o": {
+        "undef_count": 30
+      },
+      "debugfs_htt_stats.o": {
+        "undef_count": 29
+      },
+      "mhi.o": {
+        "undef_count": 26
+      },
+      "wifi7/dp.o": {
+        "undef_count": 23
+      },
+      "testmode.o": {
+        "undef_count": 20
+      },
+      "thermal.o": {
+        "undef_count": 19
+      },
+      "wifi7/hal.o": {
+        "undef_count": 19
+      },
+      "dp_tx.o": {
+        "undef_count": 18
+      },
+      "reg.o": {
+        "undef_count": 18
+      },
+      "debugfs_sta.o": {
+        "undef_count": 17
+      },
+      "trace.o": {
+        "undef_count": 17
+      },
+      "acpi.o": {
+        "undef_count": 12
+      },
+      "wifi7/hal_rx.o": {
+        "undef_count": 12
+      },
+      "wifi7/pci.o": {
+        "undef_count": 11
+      },
+      "debug.o": {
+        "undef_count": 10
+      },
+      "fw.o": {
+        "undef_count": 7
+      },
+      "hal.o": {
+        "undef_count": 7
+      },
+      "p2p.o": {
+        "undef_count": 6
+      },
+      "wifi7/core.o": {
+        "undef_count": 6
+      },
+      "coredump.o": {
+        "undef_count": 3
+      },
+      "wifi7/ce.o": {
+        "undef_count": 2
+      },
+      "wifi7/hal_tx.o": {
+        "undef_count": 2
+      },
+      "wifi7/wmi.o": {
+        "undef_count": 1
+      },
+      "wifi7/mhi.o": {
+        "undef_count": 0
+      }
+    }
+  },
+  "ath11k": {
+    "tu_count": 32,
+    "unique_undef_symbols": 745,
+    "top_tus": [
+      {
+        "file": "ath11k.o",
+        "undef_count": 257,
+        "sample": [
+          "__SCT__WARN_trap",
+          "___ratelimit",
+          "__cfg80211_alloc_event_skb",
+          "__cfg80211_alloc_reply_skb",
+          "__cfg80211_get_bss",
+          "__cfg80211_send_event_skb",
+          "__cpu_online_mask",
+          "__dma_sync_single_for_cpu",
+          "__dma_sync_single_for_device",
+          "__ieee80211_iterate_stations",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__ipv6_addr_type",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof"
+        ]
+      },
+      {
+        "file": "mac.o",
+        "undef_count": 196,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath11k_dbg",
+          "__cfg80211_get_bss",
+          "__ieee80211_iterate_stations",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__ipv6_addr_type",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__msecs_to_jiffies",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__sw_hweight32",
+          "__tracepoint_ath11k_log_dbg"
+        ]
+      },
+      {
+        "file": "core.o",
+        "undef_count": 142,
+        "sample": [
+          "__ath11k_dbg",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_ctype",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "alloc_workqueue_noprof"
+        ]
+      },
+      {
+        "file": "dp_rx.o",
+        "undef_count": 116,
+        "sample": [
+          "__SCK__tp_func_ath11k_htt_pktlog",
+          "__SCK__tp_func_ath11k_htt_ppdu_stats",
+          "__SCK__tp_func_ath11k_htt_rxdesc",
+          "__SCT__WARN_trap",
+          "__SCT__tp_func_ath11k_htt_pktlog",
+          "__SCT__tp_func_ath11k_htt_ppdu_stats",
+          "__SCT__tp_func_ath11k_htt_rxdesc",
+          "__ath11k_dbg",
+          "__cpu_online_mask",
+          "__dma_sync_single_for_cpu",
+          "__dma_sync_single_for_device",
+          "__kmalloc_cache_noprof",
+          "__netdev_alloc_skb",
+          "__rcu_read_lock",
+          "__rcu_read_unlock"
+        ]
+      },
+      {
+        "file": "ath11k_pci.o",
+        "undef_count": 100,
+        "sample": [
+          "__ath11k_dbg",
+          "__const_udelay",
+          "__irq_apply_affinity_hint",
+          "__kmalloc_noprof",
+          "__pci_register_driver",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "_dev_err",
+          "_printk",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_ce_alloc_pipes",
+          "ath11k_ce_free_pipes",
+          "ath11k_ce_get_shadow_config"
+        ]
+      },
+      {
+        "file": "pci.o",
+        "undef_count": 93,
+        "sample": [
+          "__ath11k_dbg",
+          "__const_udelay",
+          "__irq_apply_affinity_hint",
+          "__pci_register_driver",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "_dev_err",
+          "_printk",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_ce_alloc_pipes",
+          "ath11k_ce_free_pipes",
+          "ath11k_ce_get_shadow_config",
+          "ath11k_core_alloc"
+        ]
+      },
+      {
+        "file": "wmi.o",
+        "undef_count": 88,
+        "sample": [
+          "__SCK__tp_func_ath11k_ps_timekeeper",
+          "__SCK__tp_func_ath11k_wmi_cmd",
+          "__SCK__tp_func_ath11k_wmi_diag",
+          "__SCK__tp_func_ath11k_wmi_event",
+          "__SCT__tp_func_ath11k_ps_timekeeper",
+          "__SCT__tp_func_ath11k_wmi_cmd",
+          "__SCT__tp_func_ath11k_wmi_diag",
+          "__SCT__tp_func_ath11k_wmi_event",
+          "__ath11k_dbg",
+          "__ath11k_mac_scan_finish",
+          "__cpu_online_mask",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof"
+        ]
+      },
+      {
+        "file": "dp.o",
+        "undef_count": 62,
+        "sample": [
+          "__ath11k_dbg",
+          "__init_waitqueue_head",
+          "__kmalloc_large_noprof",
+          "__msecs_to_jiffies",
+          "__ref_stack_chk_guard",
+          "__tracepoint_ath11k_log_dbg",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debug_mask",
+          "ath11k_debugfs_unregister",
+          "ath11k_dp_htt_htc_t2h_msg_handler",
+          "ath11k_dp_process_reo_status",
+          "ath11k_dp_process_rx"
+        ]
+      },
+      {
+        "file": "debugfs.o",
+        "undef_count": 58,
+        "sample": [
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__x86_indirect_thunk_rax",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debugfs_htt_stats_init",
+          "ath11k_dp_tx_htt_h2t_ppdu_stats_req",
+          "ath11k_dp_tx_htt_rx_filter_setup",
+          "ath11k_err",
+          "ath11k_fw_stats_bcn_free",
+          "ath11k_info",
+          "ath11k_mac_fw_stats_request",
+          "ath11k_mac_mon_status_filter_default"
+        ]
+      },
+      {
+        "file": "dp_tx.o",
+        "undef_count": 56,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath11k_dbg",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__ref_stack_chk_guard",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "_raw_spin_lock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock",
+          "_raw_spin_unlock_bh",
+          "ath11k_dbg_dump",
+          "ath11k_debug_mask",
+          "ath11k_debugfs_sta_add_tx_stats"
+        ]
+      },
+      {
+        "file": "qmi.o",
+        "undef_count": 56,
+        "sample": [
+          "__ath11k_dbg",
+          "__kmalloc_cache_noprof",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock",
+          "_raw_spin_unlock",
+          "alloc_workqueue_noprof",
+          "ath11k_core_check_dt",
+          "ath11k_core_check_smbios",
+          "ath11k_core_coldboot_cal_support",
+          "ath11k_core_fetch_bdf"
+        ]
+      },
+      {
+        "file": "ce.o",
+        "undef_count": 48,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath11k_dbg",
+          "__kmalloc_noprof",
+          "__netdev_alloc_skb",
+          "__ref_stack_chk_guard",
+          "__tracepoint_ath11k_log_dbg",
+          "__x86_indirect_thunk_r9",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debug_mask",
+          "ath11k_dp_htt_htc_t2h_msg_handler",
+          "ath11k_dp_shadow_init_timer",
+          "ath11k_dp_shadow_start_timer"
+        ]
+      },
+      {
+        "file": "pcic.o",
+        "undef_count": 39,
+        "sample": [
+          "__ath11k_dbg",
+          "__napi_schedule",
+          "__netif_napi_del_locked",
+          "__ref_stack_chk_guard",
+          "__tasklet_schedule",
+          "__tracepoint_ath11k_log_dbg",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "alloc_netdev_dummy",
+          "ath11k_ce_cleanup_pipes",
+          "ath11k_ce_get_attr_flags",
+          "ath11k_ce_per_engine_service",
+          "ath11k_ce_rx_post_buf",
+          "ath11k_debug_mask",
+          "ath11k_dp_service_srng"
+        ]
+      },
+      {
+        "file": "debugfs_sta.o",
+        "undef_count": 35,
+        "sample": [
+          "__ath11k_dbg",
+          "__kmalloc_cache_noprof",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debug_mask",
+          "ath11k_debugfs_htt_stats_req",
+          "ath11k_dp_tx_htt_h2t_ext_stats_req",
+          "ath11k_dp_tx_update_txcompl",
+          "ath11k_mac_mac80211_bw_to_ath11k_bw",
+          "ath11k_warn",
+          "ath11k_wmi_addba_clear_resp",
+          "ath11k_wmi_addba_send"
+        ]
+      },
+      {
+        "file": "peer.o",
+        "undef_count": 35,
+        "sample": [
+          "__ath11k_dbg",
+          "__kmalloc_cache_noprof",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__rhashtable_init_noprof",
+          "__rht_bucket_nested",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "__x86_indirect_thunk_r12",
+          "__x86_indirect_thunk_r14",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rbp",
+          "_raw_spin_lock_bh"
+        ]
+      }
+    ],
+    "top_symbols": [
+      {
+        "sym": "__ref_stack_chk_guard",
+        "tus": 28
+      },
+      {
+        "sym": "ath11k_warn",
+        "tus": 25
+      },
+      {
+        "sym": "_raw_spin_lock_bh",
+        "tus": 22
+      },
+      {
+        "sym": "_raw_spin_unlock_bh",
+        "tus": 22
+      },
+      {
+        "sym": "__tracepoint_ath11k_log_dbg",
+        "tus": 21
+      },
+      {
+        "sym": "ath11k_debug_mask",
+        "tus": 20
+      },
+      {
+        "sym": "__ath11k_dbg",
+        "tus": 20
+      },
+      {
+        "sym": "kfree",
+        "tus": 19
+      },
+      {
+        "sym": "__x86_indirect_thunk_rax",
+        "tus": 19
+      },
+      {
+        "sym": "ath11k_err",
+        "tus": 15
+      },
+      {
+        "sym": "__kmalloc_cache_noprof",
+        "tus": 13
+      },
+      {
+        "sym": "kmalloc_caches",
+        "tus": 13
+      },
+      {
+        "sym": "jiffies",
+        "tus": 12
+      },
+      {
+        "sym": "mutex_lock",
+        "tus": 11
+      },
+      {
+        "sym": "wait_for_completion_timeout",
+        "tus": 11
+      },
+      {
+        "sym": "mutex_unlock",
+        "tus": 11
+      },
+      {
+        "sym": "__kmalloc_noprof",
+        "tus": 10
+      },
+      {
+        "sym": "queue_work_on",
+        "tus": 9
+      },
+      {
+        "sym": "dma_unmap_page_attrs",
+        "tus": 9
+      },
+      {
+        "sym": "complete",
+        "tus": 9
+      },
+      {
+        "sym": "vmemmap_base",
+        "tus": 8
+      },
+      {
+        "sym": "dev_driver_string",
+        "tus": 8
+      },
+      {
+        "sym": "__this_module",
+        "tus": 8
+      },
+      {
+        "sym": "phys_base",
+        "tus": 8
+      },
+      {
+        "sym": "__x86_indirect_thunk_rdx",
+        "tus": 8
+      },
+      {
+        "sym": "page_offset_base",
+        "tus": 8
+      },
+      {
+        "sym": "__rcu_read_unlock",
+        "tus": 7
+      },
+      {
+        "sym": "__init_swait_queue_head",
+        "tus": 7
+      },
+      {
+        "sym": "__wake_up",
+        "tus": 7
+      },
+      {
+        "sym": "dma_map_page_attrs",
+        "tus": 7
+      },
+      {
+        "sym": "is_vmalloc_addr",
+        "tus": 7
+      },
+      {
+        "sym": "__rcu_read_lock",
+        "tus": 7
+      },
+      {
+        "sym": "skb_put",
+        "tus": 7
+      },
+      {
+        "sym": "scnprintf",
+        "tus": 7
+      },
+      {
+        "sym": "__SCT__WARN_trap",
+        "tus": 7
+      },
+      {
+        "sym": "ath11k_info",
+        "tus": 7
+      },
+      {
+        "sym": "ath11k_dbg_dump",
+        "tus": 7
+      },
+      {
+        "sym": "idr_remove",
+        "tus": 6
+      },
+      {
+        "sym": "snprintf",
+        "tus": 6
+      },
+      {
+        "sym": "idr_destroy",
+        "tus": 6
+      }
+    ],
+    "categories": {
+      "other": 1139,
+      "ieee80211": 96,
+      "dma": 36,
+      "__tracepoint": 32,
+      "pci": 30,
+      "mhi": 28,
+      "idr": 27,
+      "__kmalloc": 26,
+      "mutex": 25,
+      "skb": 25,
+      "kfree": 19,
+      "qmi": 16,
+      "trace": 14,
+      "debugfs": 14,
+      "kmalloc": 13,
+      "cfg80211": 12,
+      "jiffies": 12,
+      "complete": 12,
+      "wait_for": 11,
+      "queue_work": 9,
+      "napi": 8,
+      "device": 6,
+      "dev_kfree_skb": 6,
+      "mod_timer": 6,
+      "init_wait": 5
+    },
+    "all_files": {
+      "ath11k.o": {
+        "undef_count": 257
+      },
+      "mac.o": {
+        "undef_count": 196
+      },
+      "core.o": {
+        "undef_count": 142
+      },
+      "dp_rx.o": {
+        "undef_count": 116
+      },
+      "ath11k_pci.o": {
+        "undef_count": 100
+      },
+      "pci.o": {
+        "undef_count": 93
+      },
+      "wmi.o": {
+        "undef_count": 88
+      },
+      "dp.o": {
+        "undef_count": 62
+      },
+      "debugfs.o": {
+        "undef_count": 58
+      },
+      "dp_tx.o": {
+        "undef_count": 56
+      },
+      "qmi.o": {
+        "undef_count": 56
+      },
+      "ce.o": {
+        "undef_count": 48
+      },
+      "pcic.o": {
+        "undef_count": 39
+      },
+      "debugfs_sta.o": {
+        "undef_count": 35
+      },
+      "peer.o": {
+        "undef_count": 35
+      },
+      "dbring.o": {
+        "undef_count": 34
+      },
+      "htc.o": {
+        "undef_count": 31
+      },
+      "mhi.o": {
+        "undef_count": 30
+      },
+      "wow.o": {
+        "undef_count": 29
+      },
+      "debug.o": {
+        "undef_count": 27
+      },
+      "testmode.o": {
+        "undef_count": 24
+      },
+      "debugfs_htt_stats.o": {
+        "undef_count": 23
+      },
+      "trace.o": {
+        "undef_count": 18
+      },
+      "thermal.o": {
+        "undef_count": 17
+      },
+      "reg.o": {
+        "undef_count": 16
+      },
+      "hal_rx.o": {
+        "undef_count": 15
+      },
+      "hal.o": {
+        "undef_count": 14
+      },
+      "fw.o": {
+        "undef_count": 8
+      },
+      "p2p.o": {
+        "undef_count": 6
+      },
+      "hal_tx.o": {
+        "undef_count": 4
+      },
+      "coredump.o": {
+        "undef_count": 3
+      },
+      "hw.o": {
+        "undef_count": 3
+      }
+    }
+  },
+  "ath10k": {
+    "tu_count": 24,
+    "unique_undef_symbols": 514,
+    "top_tus": [
+      {
+        "file": "ath10k_core.o",
+        "undef_count": 225,
+        "sample": [
+          "__SCT__WARN_trap",
+          "___ratelimit",
+          "__cfg80211_alloc_event_skb",
+          "__cfg80211_alloc_reply_skb",
+          "__cfg80211_get_bss",
+          "__cfg80211_send_event_skb",
+          "__const_udelay",
+          "__dma_sync_single_for_device",
+          "__ieee80211_schedule_txq",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kfifo_alloc_node",
+          "__kfifo_free",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof"
+        ]
+      },
+      {
+        "file": "core.o",
+        "undef_count": 134,
+        "sample": [
+          "__ath10k_dbg",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_ath10k_coredump_get_mem_layout",
+          "_ctype",
+          "alloc_netdev_dummy",
+          "alloc_workqueue_noprof",
+          "ath10k_bmi_done",
+          "ath10k_bmi_execute",
+          "ath10k_bmi_fast_download"
+        ]
+      },
+      {
+        "file": "mac.o",
+        "undef_count": 131,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__cfg80211_get_bss",
+          "__ieee80211_schedule_txq",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__kmalloc_noprof",
+          "__local_bh_enable_ip",
+          "__msecs_to_jiffies",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__sw_hweight32",
+          "__x86_indirect_thunk_rax"
+        ]
+      },
+      {
+        "file": "ath10k_pci.o",
+        "undef_count": 117,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_ce_rx_num_free_bufs",
+          "__ath10k_ce_send_revert",
+          "__ath10k_dbg",
+          "__const_udelay",
+          "__dma_sync_single_for_cpu",
+          "__dma_sync_single_for_device",
+          "__kmalloc_noprof",
+          "__napi_schedule",
+          "__netdev_alloc_skb",
+          "__netif_napi_del_locked",
+          "__pci_register_driver",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__udelay"
+        ]
+      },
+      {
+        "file": "pci.o",
+        "undef_count": 117,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_ce_rx_num_free_bufs",
+          "__ath10k_ce_send_revert",
+          "__ath10k_dbg",
+          "__const_udelay",
+          "__dma_sync_single_for_cpu",
+          "__dma_sync_single_for_device",
+          "__kmalloc_noprof",
+          "__napi_schedule",
+          "__netdev_alloc_skb",
+          "__netif_napi_del_locked",
+          "__pci_register_driver",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__udelay"
+        ]
+      },
+      {
+        "file": "wmi.o",
+        "undef_count": 91,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__ath10k_scan_finish",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__local_bh_enable_ip",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__wake_up",
+          "__x86_indirect_thunk_r10",
+          "__x86_indirect_thunk_rax",
+          "_ctype"
+        ]
+      },
+      {
+        "file": "htt_rx.o",
+        "undef_count": 77,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__ieee80211_schedule_txq",
+          "__kmalloc_large_noprof",
+          "__local_bh_enable_ip",
+          "__netdev_alloc_skb",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rcx",
+          "__x86_indirect_thunk_rdx",
+          "__x86_indirect_thunk_rsi",
+          "_raw_spin_lock_bh"
+        ]
+      },
+      {
+        "file": "wmi-tlv.o",
+        "undef_count": 75,
+        "sample": [
+          "__ath10k_dbg",
+          "__kmalloc_cache_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_r13",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_debug_mask",
+          "ath10k_get_arvif",
+          "ath10k_mac_handle_tx_pause_vdev",
+          "ath10k_mac_rfkill_enable_radio",
+          "ath10k_p2p_noa_update_by_vdev_id",
+          "ath10k_peer_find",
+          "ath10k_thermal_event_temperature"
+        ]
+      },
+      {
+        "file": "debug.o",
+        "undef_count": 55,
+        "sample": [
+          "___ratelimit",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__x86_indirect_thunk_rax",
+          "_copy_from_user",
+          "_copy_to_user",
+          "_dev_err",
+          "_dev_info",
+          "_dev_printk",
+          "_dev_warn",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_core_get_fw_features_str"
+        ]
+      },
+      {
+        "file": "htt_tx.o",
+        "undef_count": 48,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__dma_sync_single_for_device",
+          "__kfifo_alloc_node",
+          "__kfifo_free",
+          "__kmalloc_cache_noprof",
+          "__ref_stack_chk_guard",
+          "__wake_up",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_dbg_dump",
+          "ath10k_debug_mask",
+          "ath10k_err"
+        ]
+      },
+      {
+        "file": "htc.o",
+        "undef_count": 37,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__const_udelay",
+          "__init_swait_queue_head",
+          "__netdev_alloc_skb",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "__x86_indirect_thunk_rdx",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_dbg_dump",
+          "ath10k_debug_mask",
+          "ath10k_err",
+          "ath10k_warn",
+          "cancel_work_sync"
+        ]
+      },
+      {
+        "file": "testmode.o",
+        "undef_count": 33,
+        "sample": [
+          "__ath10k_dbg",
+          "__cfg80211_alloc_event_skb",
+          "__cfg80211_alloc_reply_skb",
+          "__cfg80211_send_event_skb",
+          "__kmalloc_cache_noprof",
+          "__nla_parse",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_core_fetch_firmware_api_n",
+          "ath10k_core_start",
+          "ath10k_core_stop",
+          "ath10k_dbg_dump",
+          "ath10k_debug_mask"
+        ]
+      },
+      {
+        "file": "txrx.o",
+        "undef_count": 25,
+        "sample": [
+          "__ath10k_dbg",
+          "__kmalloc_cache_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__wake_up",
+          "_find_first_bit",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_debug_mask",
+          "ath10k_htt_tx_dec_pending",
+          "ath10k_htt_tx_free_msdu_id",
+          "ath10k_mac_tx_frm_has_freq",
+          "ath10k_warn",
+          "complete"
+        ]
+      },
+      {
+        "file": "debugfs_sta.o",
+        "undef_count": 24,
+        "sample": [
+          "__kmalloc_large_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__ref_stack_chk_guard",
+          "__this_module",
+          "__x86_indirect_thunk_rax",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_peer_find_by_id",
+          "ath10k_warn",
+          "ath10k_wmi_cmd_send",
+          "debugfs_create_file_full",
+          "default_llseek",
+          "ieee80211_find_sta_by_ifaddr",
+          "kfree"
+        ]
+      },
+      {
+        "file": "htt.o",
+        "undef_count": 17,
+        "sample": [
+          "__ath10k_dbg",
+          "__init_swait_queue_head",
+          "__ref_stack_chk_guard",
+          "__x86_indirect_thunk_rax",
+          "ath10k_debug_mask",
+          "ath10k_err",
+          "ath10k_htc_change_tx_credit_flow",
+          "ath10k_htc_connect_service",
+          "ath10k_htc_setup_tx_req",
+          "ath10k_htt_h2t_ver_req_msg",
+          "ath10k_htt_htc_t2h_msg_handler",
+          "ath10k_htt_htc_tx_complete",
+          "ath10k_htt_op_ep_tx_credits",
+          "ath10k_htt_set_rx_ops",
+          "ath10k_htt_set_tx_ops"
+        ]
+      }
+    ],
+    "top_symbols": [
+      {
+        "sym": "__ref_stack_chk_guard",
+        "tus": 21
+      },
+      {
+        "sym": "ath10k_warn",
+        "tus": 20
+      },
+      {
+        "sym": "__x86_indirect_thunk_rax",
+        "tus": 19
+      },
+      {
+        "sym": "kfree",
+        "tus": 17
+      },
+      {
+        "sym": "_raw_spin_lock_bh",
+        "tus": 17
+      },
+      {
+        "sym": "_raw_spin_unlock_bh",
+        "tus": 17
+      },
+      {
+        "sym": "__ath10k_dbg",
+        "tus": 16
+      },
+      {
+        "sym": "ath10k_debug_mask",
+        "tus": 16
+      },
+      {
+        "sym": "mutex_lock",
+        "tus": 13
+      },
+      {
+        "sym": "mutex_unlock",
+        "tus": 13
+      },
+      {
+        "sym": "ath10k_err",
+        "tus": 13
+      },
+      {
+        "sym": "__kmalloc_cache_noprof",
+        "tus": 10
+      },
+      {
+        "sym": "kmalloc_caches",
+        "tus": 10
+      },
+      {
+        "sym": "complete",
+        "tus": 10
+      },
+      {
+        "sym": "dma_alloc_attrs",
+        "tus": 9
+      },
+      {
+        "sym": "skb_pull",
+        "tus": 9
+      },
+      {
+        "sym": "skb_put",
+        "tus": 9
+      },
+      {
+        "sym": "dma_unmap_page_attrs",
+        "tus": 9
+      },
+      {
+        "sym": "wait_for_completion_timeout",
+        "tus": 9
+      },
+      {
+        "sym": "dma_free_attrs",
+        "tus": 9
+      },
+      {
+        "sym": "ath10k_wmi_cmd_send",
+        "tus": 9
+      },
+      {
+        "sym": "vmemmap_base",
+        "tus": 8
+      },
+      {
+        "sym": "dev_driver_string",
+        "tus": 8
+      },
+      {
+        "sym": "dma_map_page_attrs",
+        "tus": 8
+      },
+      {
+        "sym": "phys_base",
+        "tus": 8
+      },
+      {
+        "sym": "is_vmalloc_addr",
+        "tus": 8
+      },
+      {
+        "sym": "skb_push",
+        "tus": 8
+      },
+      {
+        "sym": "dev_kfree_skb_any_reason",
+        "tus": 8
+      },
+      {
+        "sym": "scnprintf",
+        "tus": 8
+      },
+      {
+        "sym": "skb_trim",
+        "tus": 8
+      },
+      {
+        "sym": "page_offset_base",
+        "tus": 8
+      },
+      {
+        "sym": "__SCT__WARN_trap",
+        "tus": 8
+      },
+      {
+        "sym": "ath10k_dbg_dump",
+        "tus": 8
+      },
+      {
+        "sym": "__rcu_read_unlock",
+        "tus": 7
+      },
+      {
+        "sym": "queue_work_on",
+        "tus": 7
+      },
+      {
+        "sym": "__rcu_read_lock",
+        "tus": 7
+      },
+      {
+        "sym": "__x86_indirect_thunk_rdx",
+        "tus": 7
+      },
+      {
+        "sym": "__x86_indirect_thunk_rcx",
+        "tus": 7
+      },
+      {
+        "sym": "cancel_work_sync",
+        "tus": 7
+      },
+      {
+        "sym": "timer_init_key",
+        "tus": 7
+      }
+    ],
+    "categories": {
+      "other": 853,
+      "ieee80211": 114,
+      "skb": 53,
+      "dma": 39,
+      "mutex": 30,
+      "pci": 24,
+      "__kmalloc": 21,
+      "idr": 18,
+      "kfree": 17,
+      "cfg80211": 10,
+      "kmalloc": 10,
+      "complete": 10,
+      "wait_for": 9,
+      "napi": 8,
+      "dev_kfree_skb": 8,
+      "queue_work": 7,
+      "devm": 6,
+      "schedule": 6,
+      "device": 6,
+      "jiffies": 5,
+      "debugfs": 5,
+      "_dev_err": 4,
+      "thermal": 4,
+      "init_wait": 4,
+      "led": 4
+    },
+    "all_files": {
+      "ath10k_core.o": {
+        "undef_count": 225
+      },
+      "core.o": {
+        "undef_count": 134
+      },
+      "mac.o": {
+        "undef_count": 131
+      },
+      "ath10k_pci.o": {
+        "undef_count": 117
+      },
+      "pci.o": {
+        "undef_count": 117
+      },
+      "wmi.o": {
+        "undef_count": 91
+      },
+      "htt_rx.o": {
+        "undef_count": 77
+      },
+      "wmi-tlv.o": {
+        "undef_count": 75
+      },
+      "debug.o": {
+        "undef_count": 55
+      },
+      "htt_tx.o": {
+        "undef_count": 48
+      },
+      "htc.o": {
+        "undef_count": 37
+      },
+      "testmode.o": {
+        "undef_count": 33
+      },
+      "txrx.o": {
+        "undef_count": 25
+      },
+      "debugfs_sta.o": {
+        "undef_count": 24
+      },
+      "htt.o": {
+        "undef_count": 17
+      },
+      "ce.o": {
+        "undef_count": 16
+      },
+      "hw.o": {
+        "undef_count": 16
+      },
+      "thermal.o": {
+        "undef_count": 16
+      },
+      "wow.o": {
+        "undef_count": 13
+      },
+      "coredump.o": {
+        "undef_count": 11
+      },
+      "swap.o": {
+        "undef_count": 9
+      },
+      "bmi.o": {
+        "undef_count": 8
+      },
+      "leds.o": {
+        "undef_count": 7
+      },
+      "p2p.o": {
+        "undef_count": 6
+      }
+    }
+  }
+}
