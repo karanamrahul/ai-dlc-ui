@@ -1,8 +1,9 @@
-#!/usr/bin/env node
-/** Capture Unit-Factory-Explained.html → slides-export/*.png */
-const path = require("path");
-const fs = require("fs");
-const http = require("http");
+/** Optional Hark HTML screenshots only. Never overwrite Unit-Factory-Architecture.pptx. */
+** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
+/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
+/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
+/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
+/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
 const { pathToFileURL } = require("url");
 
 let puppeteer;

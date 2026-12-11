@@ -1,15 +1,18 @@
 # Off-target unit testing
 
-## Present this
+## Present this (clear)
 
-1. **Interactive (recommended):** open [`Unit-Factory-Explained.html`](Unit-Factory-Explained.html) — same Hark UI as Wi‑Fi Patch QA (stack layers, factory steps, live SRNG/NSS, Stage 2 SIL, scenario×stage).
-2. **PPT for reviews:** [`Unit-Factory-Architecture.pptx`](Unit-Factory-Architecture.pptx) — screenshot deck of that page.
+1. **Slide deck (keep this):** [`Unit-Factory-Architecture.pptx`](Unit-Factory-Architecture.pptx)  
+   Clear 6-slide architecture PPT: Unit Factory diagram · three stages · factory+code · live SRNG · live NSS · Stage 2 SIL.
+
+2. **Optional interactive page:** [`Unit-Factory-Explained.html`](Unit-Factory-Explained.html)  
+   Same content in Hark UI (like Wi‑Fi Patch QA). Separate from the PPT.
+
 3. **Research dashboard:** [`index.html`](index.html)
 
-Regenerate PPT screenshots:
+Rebuild the PPT (does not touch the Hark HTML):
 
 ```bash
-node capture_slides.js          # needs puppeteer-core + Chrome
 python3 build_architecture_pptx.py
 ```
 
