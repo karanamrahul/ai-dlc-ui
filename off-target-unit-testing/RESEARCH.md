@@ -1,7 +1,7 @@
 # Off-Target Unit Testing for OpenWrt / QSDK Wi-Fi — Research Addendum
 
-**Status:** v1.2 research addendum to *Off-Target Unit Testing for the Whole Wi-Fi Stack* (Rahul Karanam, CLDI, 11 Dec 2026)  
-**This package:** measured experiments on upstream Linux **v7.4-rc6**, fact-check of the 17 citations, OpenWrt-specific path, **unit→SIL→HIL strategy**, simulator build steps, and interactive visuals (`index.html`).  
+**Status:** v1.3 research addendum to *Off-Target Unit Testing for the Whole Wi-Fi Stack* (Rahul Karanam, CLDI, 11 Dec 2026)  
+**This package:** measured experiments on upstream Linux **v7.4-rc6**, fact-check of the 17 citations, OpenWrt-specific path, **unit→SIL→HIL strategy**, simulator build steps, **WLAN FW / NSS / HAL simulation boundaries**, and interactive visuals (`index.html`).  
 **On-prem constraint unchanged:** nothing in this design needs a cloud service.
 
 ## One-paragraph verdict
@@ -17,6 +17,20 @@ The v1.0 architecture is directionally right and production-grade in spirit: **s
 | **3. HIL (secondary)** | Real Alder/IPQ: WLAN FW, NSS, RF, DMA, suspend | Selected by CLDI impact; nightly residual |
 
 You do not invent a greenfield “OpenWrt simulator.” Compose **QEMU + hwsim + Unit Factory** — that composition *is* the simulator. Same pyramid as Pigweed (host first), Zephyr (`native_sim` + Twister), FreeRTOS (CMock + POSIX sim), Project Mu (host tests required), Intel wireless (KUnit under UML), and OpenWrt/hostapd (QEMU + hwsim). Step-by-step SIL build order is in `index.html` § Simulator steps.
+
+### 0.1 Qualcomm WLAN FW / NSS / hardware-specific simulation
+
+Closed firmware means no perfect virtual IPQ on day 1. Simulate at the boundary:
+
+| Tier | What | Primary use |
+|---|---|---|
+| **① Message FW stub** | Stateful WMI/HTT (and NSS msgs) from CR/golden corpus + fault inject | Host lifecycle & contract bugs without silicon |
+| **② HAL + NSS fakes** | Register-file, SRNG RAM, fake shm rings, golden MMIO traces | Programming order, ring math, NSS control path |
+| **③ FW/NSS logic on host** | RTOS shim for buildable `.c` (parsers, tables, classifiers) | ASan/fuzz/CBMC on firmware logic |
+| **④ Optional ISS / rehost** | Vendor ISS or HALucinator-class binary rehost | R&D / deep fuzz — not primary Gerrit gate |
+| **⑤ HIL residual** | Real Alder FW assert, NSS load, RF, DMA | Physics only |
+
+Diagram, fidelity table, and phased steps: `index.html` § FW / NSS sim.
 
 ---
 

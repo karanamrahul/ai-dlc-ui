@@ -178,7 +178,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.2</div>
+    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.3</div>
     <h1>Production-grade unit testing <span class="hl">without a board</span> — for the whole Wi-Fi stack</h1>
     <p class="lede">
       Unit + QEMU/hwsim SIL first, boards last — the same pyramid Google Pigweed, Zephyr,
@@ -188,6 +188,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
     <div class="cta">
       <a class="btn primary" href="#strategy">High-level strategy</a>
       <a class="btn" href="#sim-steps">Simulator steps</a>
+      <a class="btn" href="#fw-nss">FW / NSS sim</a>
       <a class="btn" href="RESEARCH.md">Research notes</a>
       <a class="btn" href="poc-srng/">SRNG host PoC</a>
       <a class="btn" href="Off-Target-Unit-Testing-Architecture.pdf">Original v1.0 PDF</a>
@@ -205,6 +206,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
     <a href="#strategy">Strategy</a>
     <a href="#companies">Companies</a>
     <a href="#sim-steps">Sim steps</a>
+    <a href="#fw-nss">FW / NSS sim</a>
     <a href="#factory">Factory</a>
     <a href="#measured">Measured</a>
     <a href="#layers">Layers</a>
@@ -377,6 +379,207 @@ svg.arch{width:100%; min-width:720px; height:auto}
           <tr><td>Nightly / weekly</td><td>Cross-branch CR replay · HIL residual · CBMC · flake quarantine</td><td>Fix-gap ledger + board residual</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section id="fw-nss">
+    <h2>Simulating Qualcomm WLAN FW, NSS FW, and hardware-specific pieces</h2>
+    <p class="sub">
+      You do not need a perfect virtual IPQ. Simulate at the <b>boundary that owns the bug class</b>:
+      message contracts and state machines first, register/ring traces next, binary rehost or vendor ISS only if you get the blobs and tools.
+    </p>
+
+    <div class="diagram">
+      <svg class="arch" viewBox="0 0 1040 460" role="img" aria-label="FW and NSS simulation boundaries">
+        <defs>
+          <marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#5d6575"/>
+          </marker>
+          <linearGradient id="gfw" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#34d399" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity=".2"/>
+          </linearGradient>
+        </defs>
+        <!-- Host side -->
+        <rect x="20" y="24" width="300" height="200" rx="12" fill="#181c25" stroke="#252a36"/>
+        <text x="36" y="52" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">HOST (testable today)</text>
+        <text x="36" y="82" fill="#e9ecf2" font-size="13">ath11k / ath12k driver</text>
+        <text x="36" y="104" fill="#8b93a5" font-size="12">mac80211 · peer / MLO</text>
+        <text x="36" y="126" fill="#8b93a5" font-size="12">HAL SRNG · CE · WMI/HTT</text>
+        <text x="36" y="148" fill="#8b93a5" font-size="12">NSS host driver</text>
+        <text x="36" y="178" fill="#34d399" font-size="12">KUnit / UML / QEMU guest</text>
+        <text x="36" y="200" fill="#8b93a5" font-size="12">ASan on host-shim units</text>
+
+        <!-- Boundary -->
+        <rect x="360" y="54" width="160" height="140" rx="12" fill="url(#gfw)" stroke="#334155"/>
+        <text x="378" y="88" fill="#e9ecf2" font-size="13" font-weight="650">CUT HERE</text>
+        <text x="378" y="112" fill="#8b93a5" font-size="11">WMI / HTT / QMI</text>
+        <text x="378" y="130" fill="#8b93a5" font-size="11">NSS msgs / rings</text>
+        <text x="378" y="148" fill="#8b93a5" font-size="11">MMIO / SRNG HP·TP</text>
+        <text x="378" y="172" fill="#7dd3fc" font-size="11">golden corpus</text>
+
+        <line x1="320" y1="124" x2="355" y2="124" stroke="#5d6575" marker-end="url(#arrow2)"/>
+        <line x1="520" y1="124" x2="555" y2="124" stroke="#5d6575" marker-end="url(#arrow2)"/>
+
+        <!-- Simulated device side -->
+        <rect x="560" y="24" width="460" height="200" rx="12" fill="#12151c" stroke="#1e3a5f"/>
+        <text x="576" y="52" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="12" font-weight="700">SIMULATED DEVICE (no silicon)</text>
+        <rect x="576" y="68" width="200" height="136" rx="8" fill="#0b0d12" stroke="#14532d"/>
+        <text x="590" y="94" fill="#34d399" font-size="12" font-weight="650">① Message FW stub</text>
+        <text x="590" y="116" fill="#8b93a5" font-size="11">Stateful peer / link model</text>
+        <text x="590" y="134" fill="#8b93a5" font-size="11">Scripted WMI/HTT replies</text>
+        <text x="590" y="152" fill="#8b93a5" font-size="11">Fault inject: late del,</text>
+        <text x="590" y="168" fill="#8b93a5" font-size="11">crash mid-reconfig, drop</text>
+        <text x="590" y="186" fill="#8b93a5" font-size="11">Seed from CR captures</text>
+        <rect x="796" y="68" width="200" height="136" rx="8" fill="#0b0d12" stroke="#1e3a5f"/>
+        <text x="810" y="94" fill="#7dd3fc" font-size="12" font-weight="650">② HAL + NSS fakes</text>
+        <text x="810" y="116" fill="#8b93a5" font-size="11">Register-file + SRNG RAM</text>
+        <text x="810" y="134" fill="#8b93a5" font-size="11">Golden MMIO traces</text>
+        <text x="810" y="152" fill="#8b93a5" font-size="11">Fake NSS shm rings</text>
+        <text x="810" y="170" fill="#8b93a5" font-size="11">Reorder / drop inject</text>
+        <text x="810" y="188" fill="#8b93a5" font-size="11">Not line-rate accurate</text>
+
+        <!-- Bottom tiers -->
+        <rect x="20" y="250" width="320" height="170" rx="12" fill="#181c25" stroke="#252a36"/>
+        <text x="36" y="278" fill="#34d399" font-family="ui-monospace,monospace" font-size="12" font-weight="700">③ FW / NSS LOGIC ON HOST</text>
+        <text x="36" y="306" fill="#e9ecf2" font-size="12">RTOS shim + allowed .c</text>
+        <text x="36" y="328" fill="#8b93a5" font-size="12">TLV handlers · peer tables</text>
+        <text x="36" y="346" fill="#8b93a5" font-size="12">classifiers · rate tables</text>
+        <text x="36" y="368" fill="#8b93a5" font-size="12">ASan / fuzz / CBMC</text>
+        <text x="36" y="396" fill="#8b93a5" font-size="12">Skip vendor-ISA-only units</text>
+
+        <rect x="360" y="250" width="320" height="170" rx="12" fill="#181c25" stroke="#713f12"/>
+        <text x="376" y="278" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="12" font-weight="700">④ OPTIONAL DEEP REHOST</text>
+        <text x="376" y="306" fill="#e9ecf2" font-size="12">Vendor ISS (if licensed)</text>
+        <text x="376" y="328" fill="#8b93a5" font-size="12">or binary rehosting</text>
+        <text x="376" y="346" fill="#8b93a5" font-size="12">(HALucinator-class HAL replace)</text>
+        <text x="376" y="368" fill="#8b93a5" font-size="12">Needs blobs + symbols</text>
+        <text x="376" y="396" fill="#fbbf24" font-size="12">R&amp;D — not primary CI gate</text>
+
+        <rect x="700" y="250" width="320" height="170" rx="12" fill="#1c1405" stroke="#7c2d12"/>
+        <text x="716" y="278" fill="#fdba74" font-family="ui-monospace,monospace" font-size="12" font-weight="700">⑤ HIL RESIDUAL (REAL CHIP)</text>
+        <text x="716" y="306" fill="#e9ecf2" font-size="12">Real WLAN FW asserts</text>
+        <text x="716" y="328" fill="#8b93a5" font-size="12">NSS offload under load</text>
+        <text x="716" y="346" fill="#8b93a5" font-size="12">DMA coherency · RF</text>
+        <text x="716" y="368" fill="#8b93a5" font-size="12">suspend / thermal</text>
+        <text x="716" y="396" fill="#fdba74" font-size="12">CLDI selects scenarios</text>
+      </svg>
+    </div>
+
+    <div class="card" style="margin-top:1rem; overflow:auto">
+      <h3>Boundary → technique → fidelity</h3>
+      <table>
+        <thead>
+          <tr><th>Hardware-ish piece</th><th>How we simulate it</th><th>Catches</th><th>Does not catch</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>WLAN FW (protocol)</td>
+            <td><b>① Message stub</b> — stateful WMI/HTT replies from CR/golden corpus</td>
+            <td>Host contract bugs, peer/MLO ordering, recovery paths</td>
+            <td>Internal FW CPU races, RF</td>
+          </tr>
+          <tr>
+            <td>WLAN FW (logic .c)</td>
+            <td><b>③ RTOS host shim</b> — compile handlers/tables off-target</td>
+            <td>Parser UAF, table corruption, invariant breaks</td>
+            <td>Vendor-ISA intrinsics until shimmed</td>
+          </tr>
+          <tr>
+            <td>HAL / CE / SRNG</td>
+            <td><b>② Register-file + ring RAM</b> + board record/replay</td>
+            <td>Init order, HP/TP math, programming mistakes</td>
+            <td>Real DMA / bus fabric timing</td>
+          </tr>
+          <tr>
+            <td>NSS FW / datapath</td>
+            <td><b>② Fake shm rings</b> + msg handlers; optional <b>③</b> for classifier logic</td>
+            <td>Control/msg bugs, drop/reorder handling</td>
+            <td>True line-rate / PPE cycle accuracy</td>
+          </tr>
+          <tr>
+            <td>Full FW binary</td>
+            <td><b>④ Vendor ISS or rehost</b> only if available</td>
+            <td>Deeper FW bugs when hooked up</td>
+            <td>Not a day-1 gate; often license-blocked</td>
+          </tr>
+          <tr>
+            <td>RF / silicon physics</td>
+            <td><b>⑤ HIL</b> on Alder/IPQ</td>
+            <td>Real asserts, offload under load, regulatory</td>
+            <td>— (this is the residual)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:1.4rem 0 .55rem; font-size:1.05rem">Phased build — FW / NSS simulation</h3>
+    <div class="steps">
+      <div class="step-row">
+        <div>
+          <h4>Corpus first (week 1)</h4>
+          <p>Export WMI/HTT/NSS captures from CRs and Alder runs into a versioned <code>contract/</code> tree (bytes + expected decode). Same files feed unit tests, the message stub, and fuzzers. No simulator code yet — just truth on disk.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Message-level WLAN FW stub (weeks 2–4)</h4>
+          <p>Userspace process or KUnit fixture that accepts host WMI/HTT, maintains peer/link state, returns scripted completions. Wire via test hooks (replace MHI/QMI transport) under UML or QEMU. Add fault knobs: delay delete resp, crash during reconfigure, drop HTT. Prove 5 customer CRs fail pre-fix / pass post-fix against the stub.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>HAL register-file + SRNG RAM (parallel)</h4>
+          <p>Extend <code>poc-srng</code>: full ring types, logged MMIO, compare against a golden init trace recorded once on hardware. Host tests assert programming order; SIL can optionally map the same fake into the stub’s world.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>NSS message + ring fake</h4>
+          <p>Model host↔NSS shared-memory rings as normal buffers with producer/consumer indices. Implement the control messages you actually debug (conn setup, stats, exception paths). Fault-inject reorder/drop. Do <b>not</b> chase PPE line-rate in SIL — that stays HIL.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>RTOS-shim unit tests for FW / NSS logic you can build</h4>
+          <p>Whatever Qualcomm trees you may compile: TLV encode/decode, peer tables, classifiers — on host clang with ASan/libFuzzer. Shim vendor intrinsics; skip the rest until an ISS appears. Share the contract corpus with the stub so host and “FW logic” never drift silently.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Optional deep rehost / vendor ISS (phase 3+)</h4>
+          <p>If a Qualcomm instruction-set simulator or redistributable FW image+symbols exists: plug it behind the same transport API as the message stub so CI can switch stub ↔ ISS. Academic rehosting (replace HAL with host models) is R&amp;D for fuzzing blobs — never block Gerrit on it until flake &lt;1%.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Keep HIL as the physics residual</h4>
+          <p>Same scenario IDs as the stub (e.g. <code>mlo_peer_delete_race</code>). Boards run only what ①–③ cannot see. Escaped-CR rate QoQ is the scoreboard; board hours are not.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:1rem">
+      <div class="card">
+        <h3>What “done” looks like for FW/NSS sim</h3>
+        <ul>
+          <li>Every new customer CR adds a corpus entry + stub scenario</li>
+          <li>Host driver CI runs against stub with ASan (no board)</li>
+          <li>FW/NSS logic TUs that build on host have unit+fuzz coverage</li>
+          <li>HAL golden traces refresh when bring-up sequences change</li>
+          <li>HIL scenario count trends <b>down</b> as stub coverage trends up</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Honest limits (say them out loud)</h3>
+        <ul>
+          <li>Closed WLAN/NSS blobs ≠ perfect virtual chip</li>
+          <li>Stub fidelity is only as good as corpus + fault models</li>
+          <li>Fake rings can lie — validate with rig traces</li>
+          <li>Line-rate NSS and RF stay on Alder</li>
+          <li>Big companies fake <b>interfaces</b> too (Pigweed backends, Zephyr emulators, KUnit transport stubs)</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -630,7 +833,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
   </section>
 
   <footer>
-    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.2.
+    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.3.
     Strategy + sim steps above; longer prose in <a href="RESEARCH.md">RESEARCH.md</a>.
     Original architecture: <a href="Off-Target-Unit-Testing-Architecture.pdf">v1.0 PDF</a>.
   </footer>
