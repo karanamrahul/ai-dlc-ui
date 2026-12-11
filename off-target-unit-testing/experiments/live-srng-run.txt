@@ -1,0 +1,3 @@
+gcc -O1 -g -Wall -Wextra -fsanitize=address,undefined -o test_srng_host test_srng_host.c
+./test_srng_host
+srng host tests: 5021 checks, 0 failures
