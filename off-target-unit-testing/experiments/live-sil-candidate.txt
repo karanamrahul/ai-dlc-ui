@@ -1,0 +1,6 @@
+NOTE: --backend sim -> every artifact is SIMULATED, not measured on hardware.
+[candidate] nss_offload_traffic ...
+[candidate] nss_offload_traffic: ran PASS 
+[candidate] slo_assoc_basic ...
+[candidate] slo_assoc_basic: ran PASS 
+run written to /tmp/sil-demo/candidate
