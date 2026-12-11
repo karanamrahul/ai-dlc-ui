@@ -1,0 +1,5 @@
+NOTE: SIMULATED results (sim backend).
+overall: WARN
+  WARN nss_offload_traffic    throughput  worst step 'tcp_ul': median 1470.4 vs 1591.8 Mbps (-7.6%, n=5; warn >5% drop, fail >10%)
+  WARN nss_offload_traffic    nss         wifili.tx_drops: 919 -> 12849
+report: /tmp/sil-demo/report.md

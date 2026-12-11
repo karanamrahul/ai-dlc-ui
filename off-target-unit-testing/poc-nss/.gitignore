@@ -1,0 +1,4 @@
+test_nss_h2n_ring
+*.gcda
+*.gcno
+*.gcov
