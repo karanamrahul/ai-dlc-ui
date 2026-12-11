@@ -1,5 +1,9 @@
 # Off-target unit testing
 
+## Explain Stage 1 / 2 / 3 to the team
+
+**[`Three-Stages-Explained.html`](Three-Stages-Explained.html)** — focused walkthrough: pitch, stack ownership, Stage 1 / 2 / 3, compare table, what to say in the room.
+
 ## Keep both decks
 
 | File | What |
