@@ -1,19 +1,19 @@
 # Off-target unit testing
 
-## Present this (clear)
+## Keep both decks
 
-1. **Slide deck (keep this):** [`Unit-Factory-Architecture.pptx`](Unit-Factory-Architecture.pptx)  
-   Clear 6-slide architecture PPT: Unit Factory diagram · three stages · factory+code · live SRNG · live NSS · Stage 2 SIL.
+| File | What |
+|------|------|
+| **[`Unit-Factory-Architecture.pptx`](Unit-Factory-Architecture.pptx)** | **Clear 6-slide PPT** — architecture, stages, code, live SRNG, live NSS, Stage 2 SIL. Primary for reviews. |
+| **[`Unit-Factory-Hark-Visual.pptx`](Unit-Factory-Hark-Visual.pptx)** | **Hark visual PPT** — screenshot twin of the interactive page. |
+| **[`Unit-Factory-Explained.html`](Unit-Factory-Explained.html)** | Interactive Hark UI (same language as Wi‑Fi Patch QA). |
+| [`index.html`](index.html) | Research dashboard |
 
-2. **Optional interactive page:** [`Unit-Factory-Explained.html`](Unit-Factory-Explained.html)  
-   Same content in Hark UI (like Wi‑Fi Patch QA). Separate from the PPT.
-
-3. **Research dashboard:** [`index.html`](index.html)
-
-Rebuild the PPT (does not touch the Hark HTML):
+Rebuild (they do not overwrite each other):
 
 ```bash
-python3 build_architecture_pptx.py
+python3 build_architecture_pptx.py   # clear 6-slide
+node capture_slides.js && python3 build_hark_visual_pptx.py   # Hark visual
 ```
 
 ## Live proofs

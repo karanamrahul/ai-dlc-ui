@@ -1,9 +1,5 @@
-/** Optional Hark HTML screenshots only. Never overwrite Unit-Factory-Architecture.pptx. */
-** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
-/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
-/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
-/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
-/** Optional: capture Hark HTML screenshots. Does NOT overwrite Unit-Factory-Architecture.pptx. */
+#!/usr/bin/env node
+/** Capture Hark HTML → slides-export/. Used only by build_hark_visual_pptx.py. Never overwrites Unit-Factory-Architecture.pptx. */
 const { pathToFileURL } = require("url");
 
 let puppeteer;
