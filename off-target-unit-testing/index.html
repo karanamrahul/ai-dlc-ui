@@ -178,7 +178,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.6</div>
+    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.7</div>
     <h1>Production-grade unit testing <span class="hl">without a board</span> — for the whole Wi-Fi stack</h1>
     <p class="lede">
       Unit + QEMU/hwsim SIL first, boards last — the same pyramid Google Pigweed, Zephyr,
@@ -190,6 +190,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
       <a class="btn" href="#sim-steps">Simulator steps</a>
       <a class="btn" href="#fw-nss">FW / NSS sim</a>
       <a class="btn" href="RESEARCH.md">Research notes</a>
+      <a class="btn primary" href="Unit-Factory-Explained.html">Hark-style explained deck</a>
       <a class="btn" href="poc-srng/">SRNG host PoC</a>
       <a class="btn" href="poc-nss/">NSS H2N/N2H PoC</a>
       <a class="btn" href="Off-Target-Unit-Testing-Architecture.pdf">Original v1.0 PDF</a>
@@ -717,7 +718,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
         <text x="20" y="580" fill="#5d6575" font-size="11">SIL (QEMU + hwsim) and FW/NSS stubs plug in as runners + contract consumers — same factory, wider hosts.</text>
       </svg>
     </div>
-    <p class="sub" style="margin-top:.75rem">Deck (6 slides): <a href="Unit-Factory-Architecture.pptx">Unit-Factory-Architecture.pptx</a> — (1) PDF architecture · (2) three stages · (3) factory walkthrough <b>with code</b> · (4) live SRNG 5021/0 · (5) live <b>NSS H2N/N2H</b> 16023/0 · (6) <b>Stage 2 SIL</b> testbed gates fired (−7.6% NSS). Also: <a href="poc-nss/">poc-nss/</a>.</p>
+    <p class="sub" style="margin-top:.75rem">Deck (6 slides): <a href="Unit-Factory-Architecture.pptx">Unit-Factory-Architecture.pptx</a> (11 slides = Hark UI screenshots) — (1) PDF architecture · (2) three stages · (3) factory walkthrough <b>with code</b> · (4) live SRNG 5021/0 · (5) live <b>NSS H2N/N2H</b> 16023/0 · (6) <b>Stage 2 SIL</b> testbed gates fired (−7.6% NSS). Also: <a href="poc-nss/">poc-nss/</a>.</p>
   </section>
 
   <section id="measured">
@@ -887,7 +888,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
   </section>
 
   <footer>
-    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.6.
+    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.7.
     Strategy + sim steps above; longer prose in <a href="RESEARCH.md">RESEARCH.md</a>.
     Original architecture: <a href="Off-Target-Unit-Testing-Architecture.pdf">v1.0 PDF</a>.
   </footer>
