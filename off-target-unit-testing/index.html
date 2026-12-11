@@ -127,34 +127,84 @@ svg.arch{width:100%; min-width:720px; height:auto}
 .pulse{animation:pulse 2.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 .hl{color:var(--acc)}
+.pyramid{
+  display:grid; gap:.55rem; align-items:end; justify-items:center;
+  padding:1rem .5rem .4rem;
+}
+.pyr{
+  border:1px solid var(--ln); border-radius:12px; text-align:center;
+  padding:.85rem 1rem; width:100%; position:relative;
+}
+.pyr.u{width:58%; background:linear-gradient(180deg,#0f2a22,#12151c); border-color:#14532d}
+.pyr.s{width:78%; background:linear-gradient(180deg,#0f2030,#12151c); border-color:#1e3a5f}
+.pyr.h{width:96%; background:linear-gradient(180deg,#2a1a12,#12151c); border-color:#7c2d12}
+.pyr .lvl{font:700 11px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase}
+.pyr.u .lvl{color:var(--ok)}
+.pyr.s .lvl{color:var(--acc)}
+.pyr.h .lvl{color:#fdba74}
+.pyr strong{display:block; margin:.35rem 0 .2rem; font-size:1.02rem}
+.pyr p{margin:0; color:var(--mu); font-size:.82rem}
+.pyr .when{margin-top:.45rem; font:500 11px/1.3 var(--mono); color:var(--mu2)}
+.steps{counter-reset:step; display:grid; gap:.65rem}
+.step-row{
+  display:grid; grid-template-columns:42px 1fr; gap:.75rem;
+  border:1px solid var(--ln); border-radius:12px; background:var(--pan); padding:.85rem .95rem;
+}
+.step-row::before{
+  counter-increment:step; content:counter(step);
+  width:36px; height:36px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font:700 14px/1 var(--mono); color:var(--bg); background:var(--acc);
+}
+.step-row h4{margin:0 0 .25rem; font-size:.98rem}
+.step-row p{margin:0; color:var(--mu); font-size:.88rem}
+.step-row code{font-family:var(--mono); font-size:.84em}
+.cos{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:.65rem;
+}
+.cos .card h3{display:flex; align-items:center; gap:.45rem; flex-wrap:wrap}
+.cos .card h3 .tag{margin:0}
+.stack-flow{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem;
+}
+@media (max-width:800px){
+  .stack-flow{grid-template-columns:1fr}
+  .pyr.u,.pyr.s,.pyr.h{width:100%}
+}
+.stack-flow .card{min-height:150px}
+.arrow-down{text-align:center; color:var(--mu2); font-size:1.1rem; margin:.15rem 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.1</div>
+    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.2</div>
     <h1>Production-grade unit testing <span class="hl">without a board</span> — for the whole Wi-Fi stack</h1>
     <p class="lede">
-      Research addendum to the Unit Factory architecture: what the big players actually do,
-      what we measured on upstream ath11k/ath12k + mac80211 KUnit today, what OpenWrt already
-      gives you for free, and how to gate Gerrit without drowning in flakes.
+      Unit + QEMU/hwsim SIL first, boards last — the same pyramid Google Pigweed, Zephyr,
+      FreeRTOS, Project Mu, Intel wireless, and OpenWrt CI already use. Measured evidence,
+      simulator build steps, and the Unit Factory to make it production-grade.
     </p>
     <div class="cta">
-      <a class="btn primary" href="RESEARCH.md">Read research notes</a>
+      <a class="btn primary" href="#strategy">High-level strategy</a>
+      <a class="btn" href="#sim-steps">Simulator steps</a>
+      <a class="btn" href="RESEARCH.md">Research notes</a>
       <a class="btn" href="poc-srng/">SRNG host PoC</a>
       <a class="btn" href="Off-Target-Unit-Testing-Architecture.pdf">Original v1.0 PDF</a>
-      <a class="btn" href="../CLDI-time-machine.html">CLDI Time Machine</a>
     </div>
     <div class="metrics" id="metrics">
       <div class="metric"><b>146/146</b><span>cfg80211 + mac80211 KUnit cases under UML · no hardware</span></div>
       <div class="metric"><b>858</b><span>unique undef symbols across 46 ath12k TUs (seam cost)</span></div>
       <div class="metric"><b>5 021</b><span>SRNG host checks under ASan · 0 failures</span></div>
-      <div class="metric"><b>100%</b><span>line coverage on transcribed ring helpers (gcov)</span></div>
-      <div class="metric"><b>3</b><span>citation fixes required before external share ([1][8][15])</span></div>
+      <div class="metric"><b>SIL</b><span>QEMU OpenWrt + hwsim MLO is the simulator — not a greenfield build</span></div>
+      <div class="metric"><b>HIL last</b><span>Alder boards only for RF / DMA / real FW residual</span></div>
     </div>
   </header>
 
   <nav class="toc">
+    <a href="#strategy">Strategy</a>
+    <a href="#companies">Companies</a>
+    <a href="#sim-steps">Sim steps</a>
     <a href="#factory">Factory</a>
     <a href="#measured">Measured</a>
     <a href="#layers">Layers</a>
@@ -164,6 +214,171 @@ svg.arch{width:100%; min-width:720px; height:auto}
     <a href="#audit">Citation audit</a>
     <a href="#roadmap">Roadmap</a>
   </nav>
+
+  <section id="strategy">
+    <h2>High-level architecture — unit → SIL → HIL</h2>
+    <p class="sub">
+      Primary CI is <b>off-target unit tests</b> plus a <b>software-in-the-loop simulator</b>
+      (QEMU OpenWrt + mac80211_hwsim). Hardware-in-the-loop on real boards is a thin residual
+      suite, not the place you first learn peer-delete is broken.
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Test pyramid (CLDI / QSDK)</h3>
+        <div class="pyramid">
+          <div class="pyr u">
+            <div class="lvl">Layer 1 · primary · every patch</div>
+            <strong>Unit Factory (off-target)</strong>
+            <p>KUnit/UML · host shim · ASan/UBSan · fuzz · CR regressions · Mull on changed lines</p>
+            <div class="when">Budget: p90 &lt; 10 min · no board · deterministic</div>
+          </div>
+          <div class="arrow-down">↓ feeds corpus &amp; scenarios into ↓</div>
+          <div class="pyr s">
+            <div class="lvl">Layer 2 · primary · merge / nightly</div>
+            <strong>SIL — OpenWrt simulator</strong>
+            <p>QEMU <span class="mono">x86/64</span> or <span class="mono">armsr</span> image · mac80211_hwsim · hostapd hwsim (EHT/MLO) · ubus/netifd smoke</p>
+            <div class="when">Budget: minutes–tens of minutes · full userspace + kernel, fake Wi-Fi</div>
+          </div>
+          <div class="arrow-down">↓ only what SIL cannot see ↓</div>
+          <div class="pyr h">
+            <div class="lvl">Layer 3 · secondary · selected / nightly</div>
+            <strong>HIL — Alder / IPQ boards</strong>
+            <p>Real WLAN FW · NSS datapath · RF · suspend/thermal · DMA coherency · serial crash capture</p>
+            <div class="when">Budget: scarce · CLDI impact selects which scenarios run</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What each layer owns</h3>
+        <div class="stack-flow" style="grid-template-columns:1fr; gap:.55rem">
+          <div class="card" style="background:var(--pan2)">
+            <h3><span class="tag ok">UNIT</span> Logic &amp; memory</h3>
+            <p>SRNG HP/TP math, TLV parse/build, peer table invariants, crash-recovery state machines, leak/UAF via ASan, contract corpus shared host↔FW.</p>
+          </div>
+          <div class="card" style="background:var(--pan2)">
+            <h3><span class="tag" style="color:var(--acc);border-color:#1e3a5f;background:#0b1c2c">SIL</span> Integration without RF</h3>
+            <p>Image boots, procd/ubus/netifd, hostapd MLO assoc/rekey over hwsim, package install, config apply, multi-VM client/AP topologies.</p>
+          </div>
+          <div class="card" style="background:var(--pan2)">
+            <h3><span class="tag warn">HIL</span> Physics &amp; silicon</h3>
+            <p>Real firmware asserts, NSS offload correctness under load, RF/regulatory, timing/DMA races, board bring-up — shrink this set as unit+SIL grow.</p>
+          </div>
+        </div>
+        <p style="margin-top:.9rem">You do <b>not</b> invent a custom OpenWrt simulator from scratch. You compose <span class="mono">QEMU + hwsim + Unit Factory</span> — that stack <i>is</i> the simulator.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="companies">
+    <h2>How the big players structure the same pyramid</h2>
+    <p class="sub">Same pattern everywhere: host/unit first, simulated target next, real silicon last. We copy the shape, not the logos.</p>
+    <div class="cos">
+      <div class="card">
+        <h3>Google Pigweed <span class="tag ok">unit → host</span></h3>
+        <p>Facades + host backends; unit tests and fuzzers with ASan/TSan/UBSan on desktop. Device tests still exist, but host is the daily loop because sanitizers “usually don’t work correctly in on-device embedded contexts.”</p>
+      </div>
+      <div class="card">
+        <h3>Microsoft Project Mu / EDK2 <span class="tag ok">host required</span></h3>
+        <p>Host-based cmocka / GoogleTest + mock library (PCI, BlockIo…). Host tests run in CI; new contributions are expected to bring them — gate culture, not board-first culture.</p>
+      </div>
+      <div class="card">
+        <h3>AWS FreeRTOS <span class="tag ok">unit + formal</span></h3>
+        <p>Unity/CMock against a fake port on Linux; CBMC proofs on parsers in PRs. SIL-like POSIX/simulator port for broader runs; hardware is not the unit gate.</p>
+      </div>
+      <div class="card">
+        <h3>Intel + Linux wireless <span class="tag ok">KUnit SIL</span></h3>
+        <p>cfg80211/mac80211/iwlwifi KUnit under UML — kernel as a userspace process, no Wi-Fi hardware. We ran 146/146 of those suites. ath11k KUnit recovery tests were proposed on the same model.</p>
+      </div>
+      <div class="card">
+        <h3>Zephyr <span class="tag" style="color:var(--acc);border-color:#1e3a5f;background:#0b1c2c">native_sim</span></h3>
+        <p>RTOS + app as a Linux executable; bus emulators with fault injection; Twister discovers everything. BabbleSim for radio-ish controller SIL. Boards are a later Twister platform, not the default.</p>
+      </div>
+      <div class="card">
+        <h3>OpenWrt / hostapd <span class="tag" style="color:var(--acc);border-color:#1e3a5f;background:#0b1c2c">QEMU + hwsim</span></h3>
+        <p>QEMU targets (<span class="mono">x86/64</span>, <span class="mono">armsr</span>); package <span class="mono">UNIT_TESTING</span> + ASan builds; hostapd <span class="mono">tests/hwsim</span> with EHT/MLO and <span class="mono">parallel-vm.py</span>. Labgrid-style openwrt-tests for system SIL.</p>
+      </div>
+      <div class="card">
+        <h3>coreboot <span class="tag ok">register fakes</span></h3>
+        <p>cmocka with devices as memory structs (I2C regs, etc.) — the HAL register-file pattern we copy for WLAN HAL golden traces.</p>
+      </div>
+      <div class="card">
+        <h3>Meta / Google CI scale <span class="tag warn">select + gate</span></h3>
+        <p>Impact/coverage selection (TAP hops ≤10; Meta predictive selection); mutation on changed lines; flake quarantine; LLM tests only after build/5×pass/coverage filters. Same gating ladder we use on Gerrit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sim-steps">
+    <h2>How to build the simulator stack — concrete steps</h2>
+    <p class="sub">Ordered so each step produces a CI-visible signal. Unit Factory and SIL grow in parallel; HIL stays thin.</p>
+    <div class="steps">
+      <div class="step-row">
+        <div>
+          <h4>Stand up the Unit Factory spine (week 1–2)</h4>
+          <p>Seam extractor over <code>compile_commands.json</code> · kernel/RTOS/HAL host platforms · FFF generator · one module (peer/MLO or SRNG) with ASan + 5 CR regressions that fail pre-fix / pass post-fix. Exit: one harness ≥70% lines, Gerrit report-only comment.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Wire upstream wireless KUnit into on-prem CI</h4>
+          <p>Run <code>kunit.py</code> with cfg80211 + mac80211 configs under UML (fix <code>/dev/shm</code> is executable). Optionally <code>--arch=x86_64</code> when you need KASAN. Exit: 146+ green cases on every kernel/backports bump.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Build an OpenWrt SIL image for QEMU</h4>
+          <p>Target <code>x86/64</code> (fast CI) and later <code>armsr/armv8</code> (closer to APSS). Enable <code>kmod-mac80211-hwsim</code>, hostapd/wpa_supplicant, ubus, netifd. Produce a reproducible rootfs/sysupgrade artifact from the same QSDK/OpenWrt tree you ship.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Boot smoke in QEMU (system SIL)</h4>
+          <p>Headless qemu-system · serial console · expect procd · <code>ubus call system board</code> · network bring-up with netifd. Fail the job if boot hangs or critical services die. This is your “does the image live?” gate.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Wi-Fi SIL with mac80211_hwsim + hostapd hwsim</h4>
+          <p>Inside the guest (or via hostapd’s own <code>tests/hwsim</code> / <code>parallel-vm.py</code>): create hwsim radios, run assoc, rekey, and <b>EHT/MLO</b> cases from <code>test_eht.py</code>. Map each customer CR scenario you care about onto an hwsim script where possible.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Package-level unit tests in the same pipeline</h4>
+          <p>For owned C packages: <code>-DUNIT_TESTING=ON</code>, CTest/cram, and <code>*-san</code> ASan builds like libubox/ubus. Add a <code>Build/Check</code> or CI job — do not wait for QEMU to catch blobmsg bugs.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Contract corpus shared across unit + SIL</h4>
+          <p>Store WMI/HTT/NSS golden bytes once. Unit tests decode them under ASan; SIL injects the same frames via test hooks or captured replays where the driver allows. One TLV change breaks both layers.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>Selection + gating (make it “super perfect”)</h4>
+          <p>CLDI patch-impact selects unit tests and which SIL scenarios run. Stage A report-only → B block new fails → C changed-line coverage floor → D mutant review on crash/peer/MLO. Flake &lt;1% before any blocking vote.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div>
+          <h4>HIL residual only (after SIL is green)</h4>
+          <p>Alder/IPQ lab: real FW crash, NSS throughput/offload, RF, suspend. Drive from the same scenario IDs as SIL; anything that can move to hwsim or unit <b>must</b> move. Measure escaped-CR rate QoQ — that is the perfection metric, not board hours.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <h3>CI shape (presubmit vs nightly)</h3>
+      <table>
+        <thead><tr><th>Trigger</th><th>Runs</th><th>Goal</th></tr></thead>
+        <tbody>
+          <tr><td>Every patch</td><td>Selected unit + ASan · changed-line cov · contract if TLV touched · optional fast QEMU boot smoke</td><td>p90 &lt; 10 min</td></tr>
+          <tr><td>Merge / nightly</td><td>Full layer unit suite · QEMU image boot · hwsim MLO/assoc pack · fuzz parsers</td><td>Catch integration drift</td></tr>
+          <tr><td>Nightly / weekly</td><td>Cross-branch CR replay · HIL residual · CBMC · flake quarantine</td><td>Fix-gap ledger + board residual</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="factory">
     <h2>Unit Factory — one pipeline, six layers</h2>
@@ -415,8 +630,8 @@ svg.arch{width:100%; min-width:720px; height:auto}
   </section>
 
   <footer>
-    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6.
-    Sources and longer prose in <a href="RESEARCH.md">RESEARCH.md</a>.
+    Built 2026-12-11 (America/Los_Angeles) from experiments on torvalds/linux v7.4-rc6 · visuals v1.2.
+    Strategy + sim steps above; longer prose in <a href="RESEARCH.md">RESEARCH.md</a>.
     Original architecture: <a href="Off-Target-Unit-Testing-Architecture.pdf">v1.0 PDF</a>.
   </footer>
 </div>

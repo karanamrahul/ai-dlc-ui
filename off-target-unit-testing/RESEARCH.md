@@ -1,12 +1,22 @@
 # Off-Target Unit Testing for OpenWrt / QSDK Wi-Fi — Research Addendum
 
-**Status:** v1.1 research addendum to *Off-Target Unit Testing for the Whole Wi-Fi Stack* (Rahul Karanam, CLDI, 11 Dec 2026)  
-**This package:** measured experiments on upstream Linux **v7.4-rc6**, fact-check of the 17 citations, OpenWrt-specific path, and interactive visuals (`index.html`).  
+**Status:** v1.2 research addendum to *Off-Target Unit Testing for the Whole Wi-Fi Stack* (Rahul Karanam, CLDI, 11 Dec 2026)  
+**This package:** measured experiments on upstream Linux **v7.4-rc6**, fact-check of the 17 citations, OpenWrt-specific path, **unit→SIL→HIL strategy**, simulator build steps, and interactive visuals (`index.html`).  
 **On-prem constraint unchanged:** nothing in this design needs a cloud service.
 
 ## One-paragraph verdict
 
-The v1.0 architecture is directionally right and production-grade in spirit: **seams → host platforms → generated fakes → human oracles + filtered LLM drafts → sanitizers/fuzz/mutation → impact-based selection → cross-branch CR replay**. What this research changes is the *kernel path* (prefer **KUnit/UML** for driver lifecycle; keep the hand-made userspace shim for pure-logic HAL/TLV), the *OpenWrt integration points* (package `UNIT_TESTING`, hostapd hwsim, Config-kernel.in gaps), and a handful of **citation corrections**. Measured today: **146/146** cfg80211+mac80211 KUnit cases pass under UML with no hardware; ath12k exposes **~858 unique undefined symbols across 46 TUs** (seam cost); a transcribed SRNG host test runs **5021 checks under ASan with 0 failures**.
+The v1.0 architecture is directionally right and production-grade in spirit: **seams → host platforms → generated fakes → human oracles + filtered LLM drafts → sanitizers/fuzz/mutation → impact-based selection → cross-branch CR replay**. Primary CI should be **Unit Factory + OpenWrt SIL** (QEMU image + mac80211_hwsim / hostapd hwsim); **HIL on Alder boards is residual**. What this research changes vs a board-first plan is the *kernel path* (prefer **KUnit/UML** for driver lifecycle; userspace shim for pure-logic HAL/TLV), the *OpenWrt integration points* (package `UNIT_TESTING`, hostapd hwsim, Config-kernel.in gaps), and a handful of **citation corrections**. Measured today: **146/146** cfg80211+mac80211 KUnit cases pass under UML with no hardware; ath12k exposes **~858 unique undefined symbols across 46 TUs** (seam cost); a transcribed SRNG host test runs **5021 checks under ASan with 0 failures**.
+
+## 0. High-level strategy (unit → SIL → HIL)
+
+| Layer | What | When in CI |
+|---|---|---|
+| **1. Unit (primary)** | Off-target Unit Factory: KUnit/UML, host shim, ASan, fuzz, CR regressions | Every patch (selected), p90 &lt; 10 min |
+| **2. SIL (primary)** | QEMU OpenWrt (`x86/64`, later `armsr`) + `mac80211_hwsim` + hostapd hwsim (EHT/MLO) + ubus/netifd smoke | Merge / nightly; optional fast boot smoke on patch |
+| **3. HIL (secondary)** | Real Alder/IPQ: WLAN FW, NSS, RF, DMA, suspend | Selected by CLDI impact; nightly residual |
+
+You do not invent a greenfield “OpenWrt simulator.” Compose **QEMU + hwsim + Unit Factory** — that composition *is* the simulator. Same pyramid as Pigweed (host first), Zephyr (`native_sim` + Twister), FreeRTOS (CMock + POSIX sim), Project Mu (host tests required), Intel wireless (KUnit under UML), and OpenWrt/hostapd (QEMU + hwsim). Step-by-step SIL build order is in `index.html` § Simulator steps.
 
 ---
 
