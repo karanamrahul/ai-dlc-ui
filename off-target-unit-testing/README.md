@@ -1,5 +1,9 @@
 # Off-target unit testing
 
+## AI-native factory (new)
+
+**[`AI-Native-Factory-Explained.html`](AI-Native-Factory-Explained.html)** — how Devin/Factory-style production systems work, and the Qualcomm architecture (control / execution / harness / memory). Notes: [`AI-Native-Factory-Research.md`](AI-Native-Factory-Research.md).
+
 ## Explain Stage 1 / 2 / 3 to the team
 
 **[`Three-Stages-Explained.html`](Three-Stages-Explained.html)** — focused walkthrough: pitch, stack ownership, Stage 1 / 2 / 3, compare table, what to say in the room.
