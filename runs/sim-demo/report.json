@@ -8,7 +8,7 @@
     "build": "baseline",
     "identity": {
       "kernel": "5.4.213-SIMULATED",
-      "image": "QSDK 12.5 SIMULATED image (baseline)",
+      "image": "Bree SDK 12.5 SIMULATED image (baseline)",
       "wlan_fw": "ath12k_pci 0000:01:00.0: fw_version 0x1103ffff (SIMULATED)"
     }
   },
@@ -17,15 +17,15 @@
     "build": "candidate",
     "identity": {
       "kernel": "5.4.213-SIMULATED",
-      "image": "QSDK 12.5 SIMULATED image (candidate)",
+      "image": "Bree SDK 12.5 SIMULATED image (candidate)",
       "wlan_fw": "ath12k_pci 0000:01:00.0: fw_version 0x1103ffff (SIMULATED)"
     }
   },
   "dut": {
-    "name": "alder-1",
+    "name": "entwood-1",
     "driver": "ath12k",
     "chip": "QCN9274 (VERIFY)",
-    "platform": "IPQ95xx 'Alder' reference board (VERIFY)",
+    "platform": "IPQ95xx 'Entwood' reference board (VERIFY)",
     "qsdk": true,
     "capabilities": [
       "mlo",

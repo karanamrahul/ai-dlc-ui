@@ -1,7 +1,7 @@
 {
   "id": "skb_recycler_stress",
   "title": "SKB recycler: burst traffic then idle; pool must return to baseline",
-  "proves": "Every skb taken from the QSDK recycler pool comes back (or is freed) once traffic stops; no slow drain of skbuff_head_cache.",
+  "proves": "Every skb taken from the Bree SDK recycler pool comes back (or is freed) once traffic stops; no slow drain of skbuff_head_cache.",
   "applies_to": {
     "drivers": [
       "ath10k",

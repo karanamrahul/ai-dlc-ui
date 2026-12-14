@@ -1,0 +1,5 @@
+test_srng_host
+test_srng_cov
+*.gcda
+*.gcno
+*.gcov

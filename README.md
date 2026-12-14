@@ -53,4 +53,14 @@ python3 -m testbed run --backend sim --build candidate --allow-destructive --out
 python3 -m testbed compare runs/demo/baseline runs/demo/candidate --out runs/demo
 ```
 
-**Nothing has run on the Alder boards yet** — fill every `VERIFY` in `boards.json` first.
+**Nothing has run on the Entwood boards yet** — fill every `VERIFY` in `boards.json` first.
+
+## Off-target unit testing (OpenWrt / Bree SDK Wi-Fi)
+
+Production-grade host testing research for the whole WLAN stack (host, FW, NSS, HAL, userspace).
+
+- **[`off-target-unit-testing/index.html`](off-target-unit-testing/index.html)** — interactive architecture + measured data
+- **[`off-target-unit-testing/RESEARCH.md`](off-target-unit-testing/RESEARCH.md)** — citation audit, OpenWrt path, upgrades to the Unit Factory
+- **[`off-target-unit-testing/poc-srng/`](off-target-unit-testing/poc-srng/)** — ath12k SRNG ring-math host test (ASan)
+- Original design PDF in the same folder
+

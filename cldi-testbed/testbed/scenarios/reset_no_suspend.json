@@ -63,7 +63,7 @@
         "on": "dut",
         "action": "module_reload",
         "cmd": "wifi down; rmmod {wifi_modules}; sleep 2; modprobe {wifi_modules}; wifi up",
-        "placeholder": "QSDK module names / load order (and NSS dependencies) vary; verify before enabling",
+        "placeholder": "Bree SDK module names / load order (and NSS dependencies) vary; verify before enabling",
         "timeout_s": 180,
         "wait_s": 5,
         "every": 2,

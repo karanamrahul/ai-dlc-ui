@@ -90,7 +90,7 @@ def cmd_list(args):
     print(f"{'id':<24} {'drivers':<22} {'loops':>5}  gates")
     for sid, s in sorted(catalog.items()):
         a = s["applies_to"]
-        drv = ",".join(a.get("drivers", [])) + (" +QSDK" if a.get("requires_qsdk") else "") + (" !destr" if a.get("destructive") else "")
+        drv = ",".join(a.get("drivers", [])) + (" +Bree SDK" if a.get("requires_qsdk") else "") + (" !destr" if a.get("destructive") else "")
         if args.driver and args.driver not in a.get("drivers", []):
             continue
         print(f"{sid:<24} {drv:<22} {s['loops']:>5}  {','.join(s['gates'])}")
@@ -119,7 +119,7 @@ def build_parser():
     r.add_argument("--backend", default="real", choices=["real", "sim"])
     r.add_argument("--out", help="run dir (default runs/<build>-<timestamp>)")
     r.add_argument("--allow-placeholders", action="store_true",
-                   help="run QSDK placeholder steps as written instead of skipping them (real backend)")
+                   help="run Bree SDK placeholder steps as written instead of skipping them (real backend)")
     r.add_argument("--sim-seed", type=int, default=1)
     r.add_argument("--sim-faults", help="JSON {scenario: {fault: value}} or 'none' (default: built-in faults on candidate)")
     r.set_defaults(fn=cmd_run)

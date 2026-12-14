@@ -1,0 +1,4 @@
+gcc -O1 -g -Wall -Wextra -fsanitize=address,undefined -o test_nss_h2n_ring test_nss_h2n_ring.c
+./test_nss_h2n_ring
+nss H2N/N2H host tests: 16023 checks, 0 failures
+note: ring contract model from public qca-nss-drv nss_core.h; not proprietary FW

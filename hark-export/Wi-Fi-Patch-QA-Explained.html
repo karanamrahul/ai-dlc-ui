@@ -879,7 +879,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
       <main class="main">
         <section class="hero">
           <div class="hero__copy">
-            <p class="hero__eyebrow">For Rahul · QSDK 12.5 · 2 Alder boards</p>
+            <p class="hero__eyebrow">For the Fellowship · Bree SDK 12.5 · 2 Entwood boards</p>
             <h1>Wi-Fi Patch QA, Explained Like a Robot</h1>
             <p class="hero__sub">
               Testing a patch has two halves. Static, with no board: what the patch touches and where the same bug may
@@ -890,7 +890,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           <aside class="callout" aria-label="Next step">
             <p class="callout__head"><span class="hark-mark" data-size="16"></span> Next step</p>
             <p class="callout__lead">
-              <strong>Run the testbed on the Alder boards with a baseline image.</strong> Start with
+              <strong>Run the testbed on the Entwood boards with a baseline image.</strong> Start with
               slo_assoc_basic and peer_churn.
             </p>
             <a class="btn" href="#start">Start on the boards</a>
@@ -914,7 +914,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             <li><span class="r">Parts bin and conveyor tickets</span><span class="a" aria-hidden="true">↔</span><span class="w">SKBs and the SKB recycler pool</span></li>
             <li><span class="r">Controller fault, watchdog restart</span><span class="a" aria-hidden="true">↔</span><span class="w">FW crash and recovery</span></li>
             <li><span class="r">Main computer crash, black box</span><span class="a" aria-hidden="true">↔</span><span class="w">APSS crash, pstore and ramdump</span></li>
-            <li><span class="r">Hardware-in-the-loop rig</span><span class="a" aria-hidden="true">↔</span><span class="w">Two Alder boards: DUT + peer</span></li>
+            <li><span class="r">Hardware-in-the-loop rig</span><span class="a" aria-hidden="true">↔</span><span class="w">Two Entwood boards: DUT + peer</span></li>
             <li><span class="r">Regression vs the last good build</span><span class="a" aria-hidden="true">↔</span><span class="w">Baseline vs candidate, judged by gates</span></li>
           </ul>
         </section>
@@ -943,7 +943,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               <g transform="translate(0,480)"><rect class="ln" width="360" height="76" rx="12" /><text class="lb" x="14" y="18">FIRMWARE</text><rect class="bx fw" x="12" y="24" width="160" height="44" rx="8" /><text class="tx" x="92" y="51">WLAN FW</text><rect class="bx fw" x="188" y="24" width="160" height="44" rx="8" /><text class="tx" x="268" y="51">NSS FW</text></g>
             </svg>
             <figure class="chart">
-              <figcaption class="chart__cap">ath12k is the largest driver, at 1,799 functions<small>Functions per host driver, upstream Linux; ath12k is the one on the Alder boards</small></figcaption>
+              <figcaption class="chart__cap">ath12k is the largest driver, at 1,799 functions<small>Functions per host driver, upstream Linux; ath12k is the one on the Entwood boards</small></figcaption>
               <div class="chart__canvas"><canvas id="fns" role="img" aria-label="Functions per driver: ath10k 1,506, ath11k 1,522, ath12k 1,799"></canvas></div>
             </figure>
           </div>
@@ -1040,7 +1040,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           <div class="aside">
             <h3>Honest coverage</h3>
             <p class="fineprint">
-              The Alder boards are assumed to carry ath12k-class radios (assumption, to verify). ath10k and ath11k get
+              The Entwood boards are assumed to carry ath12k-class radios (assumption, to verify). ath10k and ath11k get
               static analysis and twin checks only, unless boards with those radios are added.
             </p>
           </div>
@@ -1382,7 +1382,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
           <article class="x-panel" id="s-rec">
             <div class="x-panel__head">
-              <span class="pill">QSDK only, not in upstream Linux</span>
+              <span class="pill">Bree SDK only, not in upstream Linux</span>
               <h3>SKB recycler</h3>
               <p>Freed buffers go to a per-CPU pool instead of slab, and the next allocation reuses them.</p>
             </div>
@@ -1434,7 +1434,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
           <article class="x-panel" id="s-nss">
             <div class="x-panel__head">
-              <span class="pill">QSDK</span>
+              <span class="pill">Bree SDK</span>
               <h3>NSS offload</h3>
               <p>Ethernet traffic is offloaded through NSS FW into the WLAN data path rings and on to the WLAN FW.</p>
             </div>
@@ -1648,8 +1648,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         <section class="section" id="drivers" data-nav="Drivers">
           <div class="head">
             <p class="head__eyebrow">Scenario × driver</p>
-            <h2>Most scenarios apply to every driver; MLO and the QSDK parts do not.</h2>
-            <p class="head__sub">On the Alder boards, assumed ath12k-class, every “all” row runs on ath12k only.</p>
+            <h2>Most scenarios apply to every driver; MLO and the Bree SDK parts do not.</h2>
+            <p class="head__sub">On the Entwood boards, assumed ath12k-class, every “all” row runs on ath12k only.</p>
           </div>
           <div class="table-wrap">
             <table>
@@ -1661,8 +1661,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 <tr><th scope="row">peer_churn</th><td>All</td><td class="muted"></td></tr>
                 <tr><th scope="row">mlo_link_churn</th><td>ath12k</td><td class="muted"></td></tr>
                 <tr><th scope="row">skb_ownership_traffic</th><td>All</td><td class="muted"></td></tr>
-                <tr><th scope="row">skb_recycler_stress</th><td>QSDK</td><td class="muted">Board-only</td></tr>
-                <tr><th scope="row">nss_offload_traffic</th><td>QSDK</td><td class="muted"></td></tr>
+                <tr><th scope="row">skb_recycler_stress</th><td>Bree SDK</td><td class="muted">Board-only</td></tr>
+                <tr><th scope="row">nss_offload_traffic</th><td>Bree SDK</td><td class="muted"></td></tr>
                 <tr><th scope="row">fw_crash_recovery</th><td>All</td><td class="muted"></td></tr>
                 <tr><th scope="row">apss_crash_recovery</th><td>All</td><td class="muted">Destructive</td></tr>
                 <tr><th scope="row">rekey_gtk</th><td>All</td><td class="muted"></td></tr>
@@ -1704,8 +1704,8 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             </div>
             <div>
               <p class="x-tag"><span class="pill">NOT YET DONE</span></p>
-              <h3>On the Alder boards</h3>
-              <p>No run yet. Board-specific debugfs/QSDK paths and hostapd MLO link commands are placeholders to verify.</p>
+              <h3>On the Entwood boards</h3>
+              <p>No run yet. Board-specific debugfs/Bree SDK paths and hostapd MLO link commands are placeholders to verify.</p>
             </div>
           </div>
         </section>
@@ -1718,7 +1718,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           <div class="steps">
             <article class="step">
               <div class="step__intro"><p class="step__num">01</p><p class="step__eyebrow">Configure</p></div>
-              <div><h3>Fill boards.json</h3><p>IPs, interfaces, driver, QSDK flags.</p></div>
+              <div><h3>Fill boards.json</h3><p>IPs, interfaces, driver, Bree SDK flags.</p></div>
             </article>
             <article class="step">
               <div class="step__intro"><p class="step__num">02</p><p class="step__eyebrow">Debug image</p></div>
@@ -1769,7 +1769,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               <h3>Memory</h3>
               <ul>
                 <li><b>SKB</b>: a Linux network buffer</li>
-                <li><b>SKB recycler</b>: QSDK per-CPU pool that reuses SKBs</li>
+                <li><b>SKB recycler</b>: Bree SDK per-CPU pool that reuses SKBs</li>
                 <li><b>slab</b>: the kernel allocator; its growth per loop is the slab slope</li>
                 <li><b>kmemleak</b>: kernel tool that reports unreferenced objects</li>
                 <li><b>UAF</b>: use after free</li>
@@ -1790,7 +1790,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         </section>
       </main>
       <footer class="foot">
-        <p>Static results are REAL on upstream Linux; testbed results are SIMULATED. Nothing has run on the Alder boards yet.</p>
+        <p>Static results are REAL on upstream Linux; testbed results are SIMULATED. Nothing has run on the Entwood boards yet.</p>
         <nav aria-label="Back to sections" data-auto></nav>
         <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
       </footer>
