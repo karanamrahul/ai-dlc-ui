@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AI DLC · Crash Fix & Feature Paths</title>
+    <title>AI DLC Deep Analysis · Factory · Production</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -880,286 +880,315 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
         <section class="hero">
           <div class="hero__copy">
-            <p class="hero__eyebrow">Bombadil Broadband · AI DLC · For the Fellowship</p>
-            <h1>AI DLC is SDLC with AI — two paths: crash fix, or feature</h1>
+            <p class="hero__eyebrow">Bombadil Broadband · One deep analysis · For the Fellowship</p>
+            <h1>AI DLC deep analysis — Factory architecture, production orgs, real examples</h1>
             <p class="hero__sub">
-              Same life cycle as shipping software: intake → understand → change → review → test → merge → learn.
-              AI runs inside those stages. You pick a path by the kind of work: fix a crash, or build a feature.
+              One page. AI DLC = SDLC with AI (crash fix | feature). Then Factory in depth — how an org
+              actually runs it. Then Devin / Claude / Codex production proof. Then why fixes break things
+              and how the architecture budgets for that.
             </p>
-            <p class="hero__meta">Not “write a markdown bible per module.” Two paths. Shared review + test loop.</p>
+            <p class="hero__meta">Factory · Devin · Claude · Codex · Missions · Controls · Sandbox</p>
           </div>
-          <aside class="callout" aria-label="Definition">
-            <p class="callout__head">Plain definition</p>
+          <aside class="callout" aria-label="Contents">
+            <p class="callout__head">This single page</p>
             <p class="callout__lead">
-              <strong>AI DLC = AI-assisted Software Development Life Cycle.</strong>
-              Unit / SIL / HIL are the <em>test harness</em> inside the cycle — not a different product name for DLC.
+              <strong>1 AI DLC → 2 Factory deep → 3 Real orgs → 4 Breakage.</strong>
+              No other analysis HTMLs.
             </p>
-            <a class="btn" href="#paths">See the two paths</a>
+            <a class="btn" href="#aidlc">Start</a>
           </aside>
         </section>
 
-        <section class="stats" aria-label="Two paths">
-          <div class="stat"><span class="stat__fig">1</span><span class="stat__label">Crash-fix path</span></div>
-          <div class="stat"><span class="stat__fig">2</span><span class="stat__label">Feature path</span></div>
-          <div class="stat"><span class="stat__fig">Same</span><span class="stat__label">Review + test iteration both ways</span></div>
-          <div class="stat"><span class="stat__fig">Thin</span><span class="stat__label">Policy file — not SME novels</span></div>
+        <section class="stats" aria-label="Anchors">
+          <div class="stat"><span class="stat__fig">2</span><span class="stat__label">AI DLC paths · crash · feature</span></div>
+          <div class="stat"><span class="stat__fig">3</span><span class="stat__label">Factory roles · plan · build · validate</span></div>
+          <div class="stat"><span class="stat__fig">~37%</span><span class="stat__label">Mission time in validation</span></div>
+          <div class="stat"><span class="stat__fig">7k+</span><span class="stat__label">HubSpot AI PRs merged</span></div>
         </section>
 
-        <section class="section" id="what" data-nav="What it is">
+        <!-- ========== 1 AI DLC ========== -->
+        <section class="section" id="aidlc" data-nav="AI DLC">
           <div class="head">
-            <p class="head__eyebrow">Stop the naming confusion</p>
-            <h2>AI DLC is the life cycle. Stages 1–3 are how we verify. Two paths are why we started.</h2>
-          </div>
-          <ul class="x-map" aria-label="Naming map">
-            <li class="x-map__head" aria-hidden="true"><span>Term</span><span></span><span>Means</span></li>
-            <li><span class="r">SDLC</span><span class="a" aria-hidden="true">→</span><span class="w">Classic software development life cycle</span></li>
-            <li><span class="r">AI DLC</span><span class="a" aria-hidden="true">→</span><span class="w">Same cycle, AI agents do scoped work inside it</span></li>
-            <li><span class="r">Crash-fix path</span><span class="a" aria-hidden="true">→</span><span class="w">Bug / assert / panic / CR → root cause → patch → prove fixed</span></li>
-            <li><span class="r">Feature path</span><span class="a" aria-hidden="true">→</span><span class="w">Requirement → contract → implement → prove behavior</span></li>
-            <li><span class="r">Unit / SIL / HIL</span><span class="a" aria-hidden="true">→</span><span class="w">Verification layers used on <b>both</b> paths</span></li>
-          </ul>
-        </section>
-
-        <section class="section" id="paths" data-nav="Two paths">
-          <div class="head">
-            <p class="head__eyebrow">The only fork that matters</p>
-            <h2>Everything enters as a crash fix or a feature. The AI DLC stages after that look alike.</h2>
+            <p class="head__eyebrow">Part 1 · What AI DLC is</p>
+            <h2>AI DLC is SDLC with AI. Two paths only: crash fix, or feature.</h2>
+            <p class="head__sub">Unit / SIL / HIL are verification layers on both paths — not another name for DLC.</p>
           </div>
           <div class="cards">
             <div>
               <p class="x-tag"><span class="pill">Path A</span></p>
               <h3>Crash fix</h3>
-              <p>Signal is a failure: oops, FW assert, hang, customer CR, failed gate.</p>
-              <ul>
-                <li>Intake: dump / log / repro</li>
-                <li>Understand: bisect, impact, twins</li>
-                <li>Change: minimal patch</li>
-                <li>Prove: regression test that fails before / passes after</li>
-              </ul>
+              <p>Failure evidence in → repro contract → patch → prove fixed. Agent reads dump + code + thin policy — not an SME novel.</p>
             </div>
             <div>
               <p class="x-tag"><span class="pill">Path B</span></p>
               <h3>Feature</h3>
-              <p>Signal is intent: new behavior, API, offload path, tool support.</p>
-              <ul>
-                <li>Intake: ticket / RFC / product ask</li>
-                <li>Contract: testable “done” bullets first</li>
-                <li>Change: implement behind that contract</li>
-                <li>Prove: new tests + scenarios green</li>
-              </ul>
+              <p>Intent in → done bullets first → implement → prove behavior. Same shared loop after the fork.</p>
             </div>
             <div>
               <p class="x-tag"><span class="pill">Shared</span></p>
-              <h3>After the fork</h3>
-              <p>Both paths share the same AI-assisted loop:</p>
+              <h3>Inner loop</h3>
+              <p>Change → fresh review → verify (Unit→SIL→Entwood) → iterate → human merge → learn one policy bullet on escapes.</p>
+            </div>
+          </div>
+          <ol class="x-flow" aria-label="AI DLC stages" style="margin-top:28px">
+            <li><span>Intake</span></li>
+            <li><span>Understand</span></li>
+            <li><span>Contract</span></li>
+            <li><span>Change</span></li>
+            <li><span>Review</span></li>
+            <li><span>Verify</span></li>
+            <li><span>Learn</span></li>
+          </ol>
+        </section>
+
+        <!-- ========== 2 FACTORY ========== -->
+        <section class="section" id="org" data-nav="Factory org">
+          <div class="head">
+            <p class="head__eyebrow">Part 2 · Factory at organization level</p>
+            <h2>The company is the factory. Droids are stations. Engineers build the factory that builds the software.</h2>
+          </div>
+          <ol class="x-flow" aria-label="Software factory loop">
+            <li><span>Signals</span></li>
+            <li><span>Triage · plan</span></li>
+            <li><span>Build</span></li>
+            <li><span>Test · review</span></li>
+            <li><span>Ship</span></li>
+            <li><span>Monitor</span></li>
+            <li><span>Learn</span></li>
+          </ol>
+          <div class="cards" style="margin-top:28px">
+            <div>
+              <h3>Must-haves</h3>
               <ul>
-                <li>Agent proposes or edits code</li>
-                <li>Review agent comments on the diff</li>
-                <li>Harness runs (Unit → SIL → Entwood if needed)</li>
-                <li>Fix → re-review → human merges</li>
+                <li><b>Model independence</b> — router per task</li>
+                <li><b>Sovereign intelligence</b> — Managed / Private / air-gap; learning stays yours</li>
+                <li><b>Continual learning</b> — review, security, QA, incidents share one context fabric</li>
               </ul>
             </div>
-          </div>
-        </section>
-
-        <section class="section" id="cycle" data-nav="AI DLC stages">
-          <div class="head">
-            <p class="head__eyebrow">AI DLC stages (the life cycle)</p>
-            <h2>Seven beats. AI can help on each. Humans keep merge and ambiguity.</h2>
-          </div>
-          <ol class="x-flow" aria-label="AI DLC stages">
-            <li><span>1 Intake <small>crash or feature signal</small></span></li>
-            <li><span>2 Understand <small>code search · impact</small></span></li>
-            <li><span>3 Contract <small>repro test or done bullets</small></span></li>
-            <li><span>4 Change <small>worker agent</small></span></li>
-            <li><span>5 Review <small>fresh review agent</small></span></li>
-            <li><span>6 Verify <small>Unit · SIL · Entwood</small></span></li>
-            <li><span>7 Learn <small>escape → one policy bullet</small></span></li>
-          </ol>
-          <div class="aside" style="margin-top:28px">
-            <h3>How this maps to Devin / Factory</h3>
-            <p class="fineprint">
-              Crash fix ≈ “clear junior ticket with a verifiable outcome” (Devin’s sweet spot).
-              Feature ≈ Mission-style: validation contract first, workers, independent validators.
-              Neither requires an SME to write a module .md before the cycle starts.
-            </p>
-          </div>
-        </section>
-
-        <section class="section" id="crash" data-nav="Crash fix">
-          <div class="head">
-            <p class="head__eyebrow">Path A · Crash fix</p>
-            <h2>Failure in → green regression out. The dump is the brief.</h2>
-          </div>
-          <div class="x-scn">
-            <svg class="x-dia" viewBox="0 0 360 460" role="img" aria-label="Crash fix AI DLC path">
-              <rect class="bx bad" x="12" y="0" width="336" height="56" rx="10" />
-              <text class="tx" x="180" y="24">Crash / assert / CR</text>
-              <text class="sub" x="180" y="44">log · ramdump · failed gate</text>
-              <path class="ar" d="M180 58v20" /><path class="ah" d="M175 76l5 8 5-8z" />
-              <rect class="bx" x="12" y="88" width="336" height="56" rx="10" />
-              <text class="tx" x="180" y="112">Understand</text>
-              <text class="sub" x="180" y="132">agent searches code · twins · impact</text>
-              <path class="ar" d="M180 146v20" /><path class="ah" d="M175 164l5 8 5-8z" />
-              <rect class="bx msg" x="12" y="176" width="336" height="56" rx="10" />
-              <text class="tx" x="180" y="200">Contract = repro</text>
-              <text class="sub" x="180" y="220">test that fails on broken, passes on fix</text>
-              <path class="ar" d="M180 234v20" /><path class="ah" d="M175 252l5 8 5-8z" />
-              <rect class="bx" x="12" y="264" width="160" height="70" rx="10" />
-              <text class="tx" x="92" y="292">Patch</text>
-              <text class="sub" x="92" y="312">worker agent</text>
-              <rect class="bx" x="188" y="264" width="160" height="70" rx="10" />
-              <text class="tx" x="268" y="292">Review</text>
-              <text class="sub" x="268" y="312">fresh agent</text>
-              <path class="ar" d="M180 346v20" /><path class="ah" d="M175 364l5 8 5-8z" />
-              <rect class="bx" x="12" y="376" width="336" height="70" rx="10" />
-              <text class="tx" x="180" y="404">Verify · Unit / SIL / Entwood</text>
-              <text class="sub" x="180" y="424">human merges when green</text>
-            </svg>
-            <div class="cards">
-              <div>
-                <h3>What the agent reads</h3>
-                <p>Stack trace, nearby functions, existing tests, thin AGENTS.md — <b>not</b> an SME essay on the whole driver.</p>
-              </div>
-              <div>
-                <h3>Example</h3>
-                <p>Peer-delete race CR → host unit or SIL scenario that trips it → patch → gates green.</p>
-              </div>
+            <div>
+              <h3>Org roles</h3>
+              <ul>
+                <li><b>Admins</b> — Enterprise Controls, models, MCP, retention</li>
+                <li><b>Maintainers</b> — repo <code>.factory/</code>, AGENTS.md, skills</li>
+                <li><b>Engineers</b> — start work, approve plans, merge, halt</li>
+                <li><b>Agents</b> — execute inside policy</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Droid</h3>
+              <p>Local agent runtime next to code (laptop, CI, VM, K8s). Code stays local unless selected context is sent to a configured model/gateway. OTEL out for platform.</p>
             </div>
           </div>
         </section>
 
-        <section class="section" id="feature" data-nav="Feature">
+        <section class="section" id="controls" data-nav="Controls">
           <div class="head">
-            <p class="head__eyebrow">Path B · Feature</p>
-            <h2>Intent in → behavior proven out. Write “done” before code.</h2>
-          </div>
-          <div class="x-scn">
-            <svg class="x-dia" viewBox="0 0 360 460" role="img" aria-label="Feature AI DLC path">
-              <rect class="bx" x="12" y="0" width="336" height="56" rx="10" />
-              <text class="tx" x="180" y="24">Feature ask</text>
-              <text class="sub" x="180" y="44">ticket · RFC · product intent</text>
-              <path class="ar" d="M180 58v20" /><path class="ah" d="M175 76l5 8 5-8z" />
-              <rect class="bx" x="12" y="88" width="336" height="56" rx="10" />
-              <text class="tx" x="180" y="112">Clarify</text>
-              <text class="sub" x="180" y="132">orchestrator asks until unambiguous</text>
-              <path class="ar" d="M180 146v20" /><path class="ah" d="M175 164l5 8 5-8z" />
-              <rect class="bx msg" x="12" y="176" width="336" height="56" rx="10" />
-              <text class="tx" x="180" y="200">Contract first</text>
-              <text class="sub" x="180" y="220">testable done bullets · scenarios</text>
-              <path class="ar" d="M180 234v20" /><path class="ah" d="M175 252l5 8 5-8z" />
-              <rect class="bx" x="12" y="264" width="160" height="70" rx="10" />
-              <text class="tx" x="92" y="292">Implement</text>
-              <text class="sub" x="92" y="312">tests then code</text>
-              <rect class="bx" x="188" y="264" width="160" height="70" rx="10" />
-              <text class="tx" x="268" y="292">Validate</text>
-              <text class="sub" x="268" y="312">fresh · black-box</text>
-              <path class="ar" d="M180 346v20" /><path class="ah" d="M175 364l5 8 5-8z" />
-              <rect class="bx" x="12" y="376" width="336" height="70" rx="10" />
-              <text class="tx" x="180" y="404">Verify · Unit / SIL / Entwood</text>
-              <text class="sub" x="180" y="424">human merges when contract holds</text>
-            </svg>
-            <div class="cards">
-              <div>
-                <h3>What replaces SME .md</h3>
-                <p>The validation contract + existing code patterns. SMEs only answer clarifying questions when the orchestrator is blocked.</p>
-              </div>
-              <div>
-                <h3>Example</h3>
-                <p>“Add Stage‑1 host coverage for H2N TX_STOPPED” → contract bullets → worker → ASan green → review → merge.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="section" id="shared" data-nav="Shared loop">
-          <div class="head">
-            <p class="head__eyebrow">Shared: review + test iteration</p>
-            <h2>Both paths use the same inner loop. That is the AI in AI DLC.</h2>
-          </div>
-          <ol class="timeline">
-            <li>
-              <p class="timeline__when">Change</p>
-              <div class="timeline__what">Worker agent edits against the contract (repro or done bullets).</div>
-            </li>
-            <li>
-              <p class="timeline__when">Review</p>
-              <div class="timeline__what">Fresh review agent reads the <b>diff + code + thin REVIEW.md</b> — not a per-module novel.</div>
-            </li>
-            <li>
-              <p class="timeline__when">Test</p>
-              <div class="timeline__what">Harness: Stage 1 Unit → Stage 2 SIL → Stage 3 Entwood only if residual.</div>
-            </li>
-            <li>
-              <p class="timeline__when">Iterate</p>
-              <div class="timeline__what">Red → fix feature → re-review → re-test until green or escalate to a human.</div>
-            </li>
-            <li>
-              <p class="timeline__when">Merge + learn</p>
-              <div class="timeline__what">Human merges. Escapes become one bullet in thin policy for the next AI DLC.</div>
-            </li>
-          </ol>
-        </section>
-
-        <section class="section" id="compare" data-nav="Compare">
-          <div class="head">
-            <p class="head__eyebrow">Side by side</p>
-            <h2>Crash fix vs feature — same AI DLC, different intake and contract</h2>
+            <p class="head__eyebrow">Enterprise Controls</p>
+            <h2>Org hard controls are a ceiling. A laptop cannot opt out.</h2>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th scope="col"></th><th scope="col">Crash fix</th><th scope="col">Feature</th></tr>
+                <tr><th scope="col">Level</th><th scope="col">Where</th><th scope="col">Wins when</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Starts with</th><td>Failure evidence</td><td>Intent / ticket</td></tr>
-                <tr><th scope="row">Contract</th><td>Repro that fails→passes</td><td>Done bullets before code</td></tr>
-                <tr><th scope="row">Change size</th><td>Usually small</td><td>Often multi-step</td></tr>
-                <tr><th scope="row">Review focus</th><td>Correctness · regressions</td><td>Design fit · coverage of contract</td></tr>
-                <tr><th scope="row">Verify</th><td>Regression + related scenarios</td><td>New tests + scenarios</td></tr>
-                <tr class="is-highlight"><th scope="row">AI role</th><td>Root-cause assist · patch · review</td><td>Clarify · contract · implement · validate</td></tr>
-                <tr><th scope="row">Human keep</th><td>Merge · nasty races · FW judgment</td><td>Merge · product ambiguity</td></tr>
+                <tr class="is-highlight"><th scope="row">Org</th><td>Managed settings / org bundle</td><td>Hard controls (models, MCP, sandbox, autonomy max, retention…)</td></tr>
+                <tr><th scope="row">Folder / Project</th><td><code>.factory/</code> in tree</td><td>Can extend; never weaken org hard controls</td></tr>
+                <tr><th scope="row">User</th><td><code>~/.factory/</code></td><td>Session defaults only inside ceilings</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fineprint" style="margin-top:16px">Hard controls: highest level wins. Session defaults: most-local wins. Same schema in every <code>.factory/</code> (<code>settings.json</code>, hooks, mcp, skills, commands).</p>
+        </section>
+
+        <section class="section" id="ladder" data-nav="Autonomy">
+          <div class="head">
+            <p class="head__eyebrow">Autonomy ladder</p>
+            <h2>Match autonomy to risk. Not everything is a Mission.</h2>
+          </div>
+          <ol class="timeline">
+            <li><p class="timeline__when">Skills / simple Droid</p><div class="timeline__what">Measurable short tasks. Interactive median ~8 min.</div></li>
+            <li><p class="timeline__when">Automations</p><div class="timeline__what">Recurring workflows with shared memory.</div></li>
+            <li><p class="timeline__when">Remote / Droid Computers</p><div class="timeline__what">Persistent long runs off the laptop.</div></li>
+            <li><p class="timeline__when">Missions</p><div class="timeline__what">Multi-agent, hours–days. Median ~2h; some &gt;24h. Needs contract + validation.</div></li>
+          </ol>
+        </section>
+
+        <section class="section" id="missions" data-nav="Missions">
+          <div class="head">
+            <p class="head__eyebrow">Missions — the core architecture</p>
+            <h2>One context window cannot hold a real project. Split roles. Reset context. Externalize state.</h2>
+            <p class="head__sub">Science: append-only trajectories + coherence-seeking → context dilution and self-review bias. Missions are the countermeasure.</p>
+          </div>
+          <div class="cards">
+            <div>
+              <h3>Orchestrator</h3>
+              <p>Clarifies until unambiguous. Writes <b>validation contract before features</b>. Decomposes milestones. Spawns fix features from validator gaps. Halts to human when blocked. Does not run validation itself.</p>
+            </div>
+            <div>
+              <h3>Worker</h3>
+              <p>Fresh context. One feature. <b>Tests first, then code.</b> Hands off when it believes done. Does not decide mission pass.</p>
+            </div>
+            <div>
+              <h3>Validator</h3>
+              <p>Fresh context. Scrutiny (code/trajectory) + black-box user testing vs contract (computer use). Surfaces issues only — <b>never patches</b>.</p>
+            </div>
+          </div>
+          <div class="x-scn" style="margin-top:28px">
+            <svg class="x-dia" viewBox="0 0 360 480" role="img" aria-label="Mission flow">
+              <rect class="bx" x="12" y="0" width="336" height="44" rx="10" /><text class="tx" x="180" y="28">User goal</text>
+              <path class="ar" d="M180 46v14" /><path class="ah" d="M175 58l5 7 5-7z" />
+              <rect class="bx msg" x="12" y="68" width="336" height="50" rx="10" /><text class="tx" x="180" y="90">validation-contract.md FIRST</text><text class="sub" x="180" y="108">testable VAL-* assertions</text>
+              <path class="ar" d="M180 120v14" /><path class="ah" d="M175 132l5 7 5-7z" />
+              <rect class="bx" x="12" y="142" width="336" height="50" rx="10" /><text class="tx" x="180" y="164">features.json · milestones</text><text class="sub" x="180" y="182">each feature claims assertions</text>
+              <path class="ar" d="M180 194v14" /><path class="ah" d="M175 206l5 7 5-7z" />
+              <rect class="bx" x="12" y="216" width="160" height="64" rx="10" /><text class="tx" x="92" y="244">Workers · TDD</text><text class="sub" x="92" y="262">fresh each</text>
+              <rect class="bx" x="188" y="216" width="160" height="64" rx="10" /><text class="tx" x="268" y="244">Shared state</text><text class="sub" x="268" y="262">AGENTS · knowledge</text>
+              <path class="ar" d="M180 292v14" /><path class="ah" d="M175 304l5 7 5-7z" />
+              <rect class="bx fw" x="12" y="314" width="336" height="50" rx="10" /><text class="tx" x="180" y="336">Validators · fresh</text><text class="sub" x="180" y="354">scrutiny + black-box</text>
+              <path class="ar" d="M180 366v14" /><path class="ah" d="M175 378l5 7 5-7z" />
+              <rect class="bx bad" x="12" y="388" width="336" height="70" rx="10" /><text class="tx" x="180" y="416">Gaps → fix features → re-validate</text><text class="sub" x="180" y="438">or halt to human</text>
+            </svg>
+            <div class="cards">
+              <div>
+                <h3>Published mission (Slack clone)</h3>
+                <ul>
+                  <li>16.5h · 185 agent runs</li>
+                  <li>Validation <b>37.2%</b> of time</li>
+                  <li>38.8k LOC · 52.5% tests · 89% coverage</li>
+                  <li>81 validator issues · 21 fix features (34% of impl)</li>
+                  <li>2–4 validation rounds per milestone</li>
+                </ul>
+              </div>
+              <div>
+                <h3>TDD × 2</h3>
+                <p>Mission: contract before features. Worker: tests before code. Black-box validators check behavior, not the author’s story.</p>
+              </div>
+              <div>
+                <h3>Safety</h3>
+                <p>OS sandbox (Seatbelt / bubblewrap / MXC) · hooks · MCP allowlists · Droid Shield. Deterministic gates before trusting the model. Org can lock sandbox as hard control.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="knowledge" data-nav="Knowledge">
+          <div class="head">
+            <p class="head__eyebrow">Knowledge — still no SME novel farm</p>
+            <h2>Thin always-on files. Fat procedures only as skills when invoked.</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Surface</th><th scope="col">For</th><th scope="col">Load</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">AGENTS.md</th><td>Build/test/edit/safety always-on</td><td>Startup — keep short</td></tr>
+                <tr><th scope="row">SKILL.md</th><td>Reusable workflows</td><td>Only when invoked</td></tr>
+                <tr><th scope="row">Mission state</th><td>Contract, features, knowledge lib</td><td>Role-sliced per run</td></tr>
+                <tr class="is-highlight"><th scope="row">Not this</th><td colspan="2">Per-module SME encyclopedias for every AI DLC</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <section class="section" id="say" data-nav="Say this">
+        <!-- ========== 3 REAL ORGS ========== -->
+        <section class="section" id="examples" data-nav="Examples">
           <div class="head">
-            <p class="head__eyebrow">Room script</p>
-            <h2>Four sentences. Then pick a crash or a feature and walk one loop.</h2>
+            <p class="head__eyebrow">Part 3 · Production examples</p>
+            <h2>Devin, Factory, Claude, Codex — real orgs, real numbers</h2>
           </div>
-          <div class="cards">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Org</th><th scope="col">System</th><th scope="col">What happened</th><th scope="col">AI DLC path</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Nubank</th><td>Devin</td><td>~100k ETL moves · 8–12× efficiency · ~20× cost</td><td>Feature</td></tr>
+                <tr><th scope="row">Goldman</th><td>Devin</td><td>Agent opens MRs · human + full CI before prod</td><td>Org controls</td></tr>
+                <tr><th scope="row">Comarch</th><td>Factory</td><td>XSLT 10k person-days→45d · DB mig 45d→6h</td><td>Feature</td></tr>
+                <tr><th scope="row">You.com</th><td>Factory</td><td>MCP timeout: Docker + repro · client root cause</td><td>Crash</td></tr>
+                <tr><th scope="row">HubSpot</th><td>Claude</td><td>7k+ AI PRs merged · 50k+ human PRs reviewed · hooks until green</td><td>Both</td></tr>
+                <tr><th scope="row">Spotify</th><td>Claude</td><td>650+/mo migration PRs · up to ~90% time saved</td><td>Feature</td></tr>
+                <tr><th scope="row">CircleCI</th><td>Claude</td><td>Chunk: fail→sandbox→green PR · 14h→18min</td><td>Crash</td></tr>
+                <tr><th scope="row">Datadog</th><td>Codex</td><td>~22% of replayed incidents would have been caught in review</td><td>Review</td></tr>
+                <tr class="is-highlight"><th scope="row">Rakuten</th><td>Codex</td><td>CI review + vulns · ~50% MTTR</td><td>Crash</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cards" style="margin-top:24px">
             <div>
-              <h3>1</h3>
-              <p>“AI DLC is our SDLC with agents inside — not a second process.”</p>
+              <h3>Devin shape</h3>
+              <p>Brain (cloud) + Devbox VM + snapshot sleep/wake. Junior-scale verifiable work at infinite parallel. Human merge.</p>
             </div>
             <div>
-              <h3>2</h3>
-              <p>“Work is either a crash fix or a feature. That is the fork.”</p>
+              <h3>Claude org pattern</h3>
+              <p>Wrap model in deterministic rails (create branch/PR in code, hooks block stop while red). LLM only where creative.</p>
             </div>
             <div>
-              <h3>3</h3>
-              <p>“Both share review + test iteration. Unit/SIL/HIL is how we prove — on both paths.”</p>
-            </div>
-            <div>
-              <h3>4</h3>
-              <p>“We do not staff an SME markdown farm. Code + contract + harness are enough to start.”</p>
+              <h3>Codex org pattern</h3>
+              <p>High-signal review + CI-native loops. Pair with a separate implementer so builder ≠ judge.</p>
             </div>
           </div>
+        </section>
+
+        <!-- ========== 4 BREAKAGE ========== -->
+        <section class="section" id="breakage" data-nav="Breakage">
+          <div class="head">
+            <p class="head__eyebrow">Part 4 · “Every fix breaks something else”</p>
+            <h2>Factory assumes breakage. It budgets validators and fix features instead of hoping.</h2>
+          </div>
+          <ul class="x-map" aria-label="Breakage">
+            <li class="x-map__head" aria-hidden="true"><span>Risk</span><span></span><span>Mechanism</span></li>
+            <li><span class="r">Silent regressions</span><span class="a" aria-hidden="true">→</span><span class="w">Contract + black-box validators every milestone</span></li>
+            <li><span class="r">Author blind spots</span><span class="a" aria-hidden="true">→</span><span class="w">Fresh validator; never self-grade</span></li>
+            <li><span class="r">Partial done</span><span class="a" aria-hidden="true">→</span><span class="w">Milestone blocked until validation passes</span></li>
+            <li><span class="r">Fix needs another fix</span><span class="a" aria-hidden="true">→</span><span class="w">Expect ~⅓ fix features — by design</span></li>
+            <li><span class="r">Unsafe tools</span><span class="a" aria-hidden="true">→</span><span class="w">OS sandbox + org hard controls + hooks</span></li>
+            <li><span class="r">Ambiguous blast radius</span><span class="a" aria-hidden="true">→</span><span class="w">Halt to human</span></li>
+          </ul>
           <div class="aside" style="margin-top:24px">
-            <h3>Companions</h3>
+            <h3>Bombadil mapping</h3>
+            <p class="fineprint">Your Unit → SIL → Entwood harness is the black-box validator surface. Wire it as milestone gates. Crash path = CircleCI-style fail→fix→re-run. Feature path = contract first + fresh review. Human still merges.</p>
+          </div>
+        </section>
+
+        <section class="section" id="steal" data-nav="Steal">
+          <div class="head">
+            <p class="head__eyebrow">What to copy first</p>
+            <h2>Five moves</h2>
+          </div>
+          <ol class="timeline">
+            <li><p class="timeline__when">1</p><div class="timeline__what">Crash AI DLC like CircleCI: red harness log → sandbox → patch → green draft change.</div></li>
+            <li><p class="timeline__when">2</p><div class="timeline__what">Feature AI DLC like Factory: done bullets before code; fresh validator; fix loop.</div></li>
+            <li><p class="timeline__when">3</p><div class="timeline__what">Review like Datadog + HubSpot: every change reviewed; hooks block “done” while red; incident/CR replay eval.</div></li>
+            <li><p class="timeline__when">4</p><div class="timeline__what">Fleet like Nubank/Spotify for mechanical migrations and test backfill.</div></li>
+            <li><p class="timeline__when">5</p><div class="timeline__what">Controls like Goldman: agent = employee that only opens MRs; same CI; human merge.</div></li>
+          </ol>
+        </section>
+
+        <section class="section" id="sources" data-nav="Sources">
+          <div class="head">
+            <p class="head__eyebrow">Sources</p>
+            <h2>Primary write-ups</h2>
+          </div>
+          <p class="fineprint">
+            Factory: factory.com/news/missions-architecture · software-factory · docs.factory.com/enterprise · sandbox · AGENTS.md · case-studies (Comarch, You.com).
+            Devin: docs.devin.ai · Nubank customer story · Goldman CIO interviews · Cognition 2025 review · cloud agents blog.
+            Claude: HubSpot Engineering cloud agents · Spotify / CircleCI on claude.com/customers.
+            Codex: openai.com/index/datadog · /rakuten.
+          </p>
+          <div class="aside" style="margin-top:24px">
+            <h3>Related (not this analysis)</h3>
             <p class="fineprint">
-              <a class="link" href="Three-Stages-Explained.html">Verification stages (Unit → SIL → HIL)</a> ·
-              <a class="link" href="Unit-Factory-Architecture.pptx">Clear PPT</a> ·
-              <a class="link" href="AI-Native-Factory-Research.md">Notes</a>
+              <a class="link" href="Three-Stages-Explained.html">Verification only: Unit → SIL → HIL</a> ·
+              <a class="link" href="Unit-Factory-Architecture.pptx">Clear architecture PPT</a> ·
+              <a class="link" href="AI-Native-Factory-Research.md">Citation notes</a>
             </p>
           </div>
         </section>
 
       </main>
       <footer class="foot">
-        <p><strong>AI DLC</strong> · SDLC with AI · crash-fix path · feature path · Bombadil Broadband</p>
+        <p><strong>One deep analysis</strong> · AI DLC · Factory · production examples · Bombadil Broadband</p>
         <nav aria-label="Related">
           <a href="Three-Stages-Explained.html">Verify stages</a>
           <a href="Unit-Factory-Architecture.pptx">Clear PPT</a>

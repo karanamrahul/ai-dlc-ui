@@ -1,17 +1,8 @@
-## Factory AI architecture (in depth)
-
-**[`Factory-Architecture-In-Depth.html`](Factory-Architecture-In-Depth.html)** — org loop, Droid, Enterprise Controls, autonomy ladder, Missions roles, safety, knowledge surfaces.
-
-## Deep review (Devin / Factory / Claude / Codex)
-
-**[`AI-DLC-Production-Deep-Review.html`](AI-DLC-Production-Deep-Review.html)**
-
 # Off-target unit testing
 
-## AI-native factory (new)
+## AI DLC deep analysis (one page)
 
-**[`AI-Native-Factory-Explained.html`](AI-Native-Factory-Explained.html)** — **AI DLC = SDLC with AI**; two paths (**crash fix** | **feature**); shared review+test loop; no SME .md farm. Notes: [`AI-Native-Factory-Research.md`](AI-Native-Factory-Research.md).
-
+**[`AI-DLC-Deep-Analysis.html`](AI-DLC-Deep-Analysis.html)** — single deep analysis: AI DLC (crash fix | feature), Factory org architecture in depth, Devin/Claude/Codex production examples, breakage controls. Notes: [`AI-Native-Factory-Research.md`](AI-Native-Factory-Research.md).
 
 ## Explain Stage 1 / 2 / 3 to the team
 

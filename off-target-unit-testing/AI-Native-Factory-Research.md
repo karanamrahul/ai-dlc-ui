@@ -1,6 +1,10 @@
+# AI DLC — research notes
+
+**Single HTML:** [`AI-DLC-Deep-Analysis.html`](AI-DLC-Deep-Analysis.html)
+
 # AI DLC — crash-fix path & feature path
 
-Companion: [`AI-Native-Factory-Explained.html`](AI-Native-Factory-Explained.html).
+Companion: [`AI-DLC-Deep-Analysis.html`](AI-DLC-Deep-Analysis.html).
 
 Lore: **Bombadil Broadband** · **Bree SDK** · **Entwood** boards.
 
@@ -35,7 +39,7 @@ Knowledge = indexed codebase + ticket/diff + harness + thin `AGENTS.md`/`REVIEW.
 
 ## Deep review page
 
-See [`AI-DLC-Production-Deep-Review.html`](AI-DLC-Production-Deep-Review.html) for production examples:
+See [`AI-DLC-Deep-Analysis.html`](AI-DLC-Deep-Analysis.html) for production examples:
 
 | Example | Path | System |
 |---------|------|--------|
