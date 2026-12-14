@@ -1,3 +1,7 @@
+## Factory AI architecture (in depth)
+
+**[`Factory-Architecture-In-Depth.html`](Factory-Architecture-In-Depth.html)** — org loop, Droid, Enterprise Controls, autonomy ladder, Missions roles, safety, knowledge surfaces.
+
 ## Deep review (Devin / Factory / Claude / Codex)
 
 **[`AI-DLC-Production-Deep-Review.html`](AI-DLC-Production-Deep-Review.html)**
