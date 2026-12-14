@@ -880,13 +880,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
         <section class="hero">
           <div class="hero__copy">
-            <p class="hero__eyebrow">QSDK 12.5 · Off-target testing · For the team</p>
+            <p class="hero__eyebrow">Bree SDK 12.5 · Off-target testing · For the team</p>
             <h1>Three stages. One idea.</h1>
             <p class="hero__sub">
               Catch most bugs on a laptop. Use the board only for what physics can prove.
               Stage 1 and Stage 2 are primary. Stage 3 is residual.
             </p>
-            <p class="hero__meta">Unit on host · SIL in QEMU / sim · HIL on Alder boards</p>
+            <p class="hero__meta">Unit on host · SIL in QEMU / sim · HIL on Entwood boards</p>
           </div>
           <aside class="callout" aria-label="How to present this">
             <p class="callout__head">How to walk the room</p>
@@ -901,7 +901,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         <section class="stats" aria-label="One number per stage">
           <div class="stat"><span class="stat__fig">1</span><span class="stat__label">Unit · every patch · no board</span></div>
           <div class="stat"><span class="stat__fig">2</span><span class="stat__label">SIL · merge / nightly · QEMU or sim</span></div>
-          <div class="stat"><span class="stat__fig">3</span><span class="stat__label">HIL · selected · real Alder</span></div>
+          <div class="stat"><span class="stat__fig">3</span><span class="stat__label">HIL · selected · real Entwood</span></div>
           <div class="stat"><span class="stat__fig">↓</span><span class="stat__label">Board time shrinks over time</span></div>
         </section>
 
@@ -909,7 +909,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           <div class="head">
             <p class="head__eyebrow">The pitch in 20 seconds</p>
             <h2>Same pyramid every serious embedded team uses. Applied to our Wi‑Fi + NSS stack.</h2>
-            <p class="head__sub">Pigweed, Zephyr, FreeRTOS, Intel iwlwifi already do Stage 1 hard. We add Stage 2 SIL before Alder.</p>
+            <p class="head__sub">Pigweed, Zephyr, FreeRTOS, Intel iwlwifi already do Stage 1 hard. We add Stage 2 SIL before Entwood.</p>
           </div>
           <ul class="x-map" aria-label="What you say vs what it means">
             <li class="x-map__head" aria-hidden="true"><span>You say</span><span></span><span>They hear</span></li>
@@ -1072,7 +1072,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               </div>
               <div>
                 <h3>Script for this slide</h3>
-                <p>“Stage 2 is not unit tests with a longer name. It is the image, netifd, hostapd, and offload counters — before we burn an Alder night.”</p>
+                <p>“Stage 2 is not unit tests with a longer name. It is the image, netifd, hostapd, and offload counters — before we burn an Entwood night.”</p>
               </div>
               <div>
                 <h3>Live proof already run</h3>
@@ -1096,7 +1096,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         <section class="section" id="stage3" data-nav="Stage 3">
           <div class="head">
             <p class="head__eyebrow">Stage 3 · HIL · secondary · selected</p>
-            <h2>Real Alder boards. Only the residual set Stage 1–2 cannot see.</h2>
+            <h2>Real Entwood boards. Only the residual set Stage 1–2 cannot see.</h2>
             <p class="head__sub">Same scenario names. Real radios. CLDI impact picks which ones run.</p>
           </div>
 
@@ -1121,7 +1121,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             <div class="cards">
               <div>
                 <h3>Script for this slide</h3>
-                <p>“We are not deleting board testing. We are starving it of easy bugs so Alder nights hunt real physics.”</p>
+                <p>“We are not deleting board testing. We are starving it of easy bugs so Entwood nights hunt real physics.”</p>
               </div>
               <div>
                 <h3>When Stage 3 is mandatory</h3>
@@ -1152,7 +1152,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               </thead>
               <tbody>
                 <tr><th scope="row">When</th><td>Every patch</td><td>Merge / nightly</td><td>Selected / nightly</td></tr>
-                <tr><th scope="row">Hardware</th><td>None</td><td>None (QEMU / sim)</td><td>2× Alder</td></tr>
+                <tr><th scope="row">Hardware</th><td>None</td><td>None (QEMU / sim)</td><td>2× Entwood</td></tr>
                 <tr><th scope="row">What runs</th><td>One .c + fakes + ASan</td><td>Full image + hwsim / sim scenarios</td><td>Same scenarios, real radio</td></tr>
                 <tr><th scope="row">Catches</th><td>Ring math, TLV, state bugs</td><td>Image, hostapd, offload counters</td><td>FW, DMA, RF, line-rate</td></tr>
                 <tr><th scope="row">Misses</th><td>Full image, real FW</td><td>Real FW / RF / DMA</td><td>—</td></tr>
@@ -1200,7 +1200,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
       </main>
       <footer class="foot">
-        <p><strong>Three stages</strong> · Unit → SIL → HIL · primary off-target, residual on Alder</p>
+        <p><strong>Three stages</strong> · Unit → SIL → HIL · primary off-target, residual on Entwood</p>
         <nav aria-label="Related">
           <a href="Unit-Factory-Architecture.pptx">Clear PPT</a>
           <a href="Unit-Factory-Explained.html">Full explained</a>

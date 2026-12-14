@@ -190,7 +190,7 @@ def slide2_stages(prs):
     add_title(
         slide,
         "2 · Three stages — what runs where",
-        "Stage 1+2 = primary CI. Stage 3 = residual physics on Alder boards.",
+        "Stage 1+2 = primary CI. Stage 3 = residual physics on Entwood boards.",
     )
     w, h, y = Inches(3.95), Inches(5.0), Inches(1.05)
     add_box(slide, Inches(0.35), y, w, h, "STAGE 1 — UNIT (primary)", [
@@ -239,7 +239,7 @@ def slide2_stages(prs):
         "HOW: same scenario IDs as SIL",
         "  CLDI impact selects which run",
         "",
-        "NOT shown live here (no Alder",
+        "NOT shown live here (no Entwood",
         "  attached to this agent).",
         "  Goal: shrink this set over time.",
     ], COL_HIL, title_size=13)
@@ -337,7 +337,7 @@ def slide4_live_srng(prs):
         "",
         "NEXT for WLAN HAL:",
         "  · More ring types (REO/TCL/CE)",
-        "  · Golden MMIO init traces from Alder",
+        "  · Golden MMIO init traces from Entwood",
         "  · Mull on changed ring lines in Gerrit",
         "",
         "THIS IS NOT:",
@@ -407,7 +407,7 @@ def slide6_stage2_sil(prs):
     add_box(slide, Inches(0.3), Inches(0.95), Inches(6.35), Inches(3.35),
             "How to stand up Stage 2 (checklist)", [
         "A. QEMU OpenWrt image",
-        "   1. Build target x86/64 (or armsr) from QSDK/OpenWrt",
+        "   1. Build target x86/64 (or armsr) from Bree SDK/OpenWrt",
         "   2. Enable kmod-mac80211-hwsim, hostapd, ubus, netifd",
         "   3. qemu-system-x86_64 -nographic … boot rootfs",
         "   4. Smoke: ubus call system board",
@@ -439,8 +439,8 @@ def slide6_stage2_sil(prs):
         "Presubmit: Stage 1 selected unit tests (SRNG/NSS/KUnit) + optional QEMU boot smoke",
         "Merge/nightly: Stage 2 full — QEMU image + hwsim MLO pack + testbed scenarios (incl. nss_offload_traffic)",
         "Gerrit comment: unit JUnit + SIL compare JSON (throughput/nss/peer_leak gates) + link to artifacts",
-        "Label every sim artifact SIMULATED (testbed already does) so nobody confuses it with Alder HIL",
-        "When Alder exists: same scenario IDs, --backend ssh, Stage 3 residual only",
+        "Label every sim artifact SIMULATED (testbed already does) so nobody confuses it with Entwood HIL",
+        "When Entwood exists: same scenario IDs, --backend ssh, Stage 3 residual only",
     ], COL_STEP, title_size=12)
     add_footer(slide, "Live SIL log: experiments/live-sil-*.txt · cldi-testbed --backend sim · QEMU hwsim is the production OpenWrt path")
 

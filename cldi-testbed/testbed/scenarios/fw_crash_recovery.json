@@ -80,7 +80,7 @@
           "ath11k": "echo assert > /sys/kernel/debug/ath11k/*/simulate_fw_crash",
           "ath12k": "echo assert > {debugfs_dev}/simulate_fw_crash"
         },
-        "placeholder": "debugfs path differs per kernel/QSDK; ath12k simulate_fw_crash availability not verified",
+        "placeholder": "debugfs path differs per kernel/Bree SDK; ath12k simulate_fw_crash availability not verified",
         "wait_s": 30
       },
       {

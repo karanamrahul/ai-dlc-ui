@@ -880,13 +880,13 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
 
         <section class="hero">
           <div class="hero__copy">
-            <p class="hero__eyebrow">For Rahul · QSDK 12.5 · Unit Factory</p>
+            <p class="hero__eyebrow">For the Fellowship · Bree SDK 12.5 · Unit Factory</p>
             <h1>Off-target unit testing, explained like the stack itself</h1>
             <p class="hero__sub">
               Catch host, ring, and message bugs on a laptop before a board ever boots.
               Stage 1 unit + Stage 2 SIL are primary. Stage 3 HIL is only residual physics.
             </p>
-            <p class="hero__meta">Host · WLAN FW contract · NSS host rings · OpenWrt SIL · Alder HIL</p>
+            <p class="hero__meta">Host · WLAN FW contract · NSS host rings · OpenWrt SIL · Entwood HIL</p>
           </div>
           <aside class="callout" aria-label="Live proof">
             <p class="callout__head"><span class="hark-mark" data-size="16"></span> Live on this machine</p>
@@ -909,7 +909,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
           <div class="head">
             <p class="head__eyebrow">The idea in one sentence</p>
             <h2>Test the algorithm on the host. Stub the hardware. Keep the board for what only physics can prove.</h2>
-            <p class="head__sub">Same pyramid Pigweed, Zephyr, FreeRTOS, and Intel iwlwifi already use. Applied to QSDK Wi‑Fi + NSS.</p>
+            <p class="head__sub">Same pyramid Pigweed, Zephyr, FreeRTOS, and Intel iwlwifi already use. Applied to Bree SDK Wi‑Fi + NSS.</p>
           </div>
           <ul class="x-map" aria-label="Board vs host">
             <li class="x-map__head" aria-hidden="true"><span>On the board today</span><span></span><span>In the Unit Factory</span></li>
@@ -960,7 +960,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               <g transform="translate(0,448)">
                 <rect class="ln" width="360" height="96" rx="12" />
                 <text class="lb" x="14" y="16">FIRMWARE · STAGE 3 HIL (+ STAGE 1 STUB)</text>
-                <rect class="bx fw" x="12" y="26" width="160" height="58" rx="8" /><text class="tx" x="92" y="50">WLAN FW</text><text class="sub" x="92" y="70">real on Alder</text>
+                <rect class="bx fw" x="12" y="26" width="160" height="58" rx="8" /><text class="tx" x="92" y="50">WLAN FW</text><text class="sub" x="92" y="70">real on Entwood</text>
                 <rect class="bx fw" x="188" y="26" width="160" height="58" rx="8" /><text class="tx" x="268" y="50">NSS FW</text><text class="sub" x="268" y="70">stub in unit</text>
               </g>
               <g transform="translate(0,554)">
@@ -981,7 +981,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
               </div>
               <div>
                 <h3>Stage 3 HIL</h3>
-                <p>Real Alder boards. Only what 1–2 cannot see: RF, DMA, real FW assert, NSS line-rate.</p>
+                <p>Real Entwood boards. Only what 1–2 cannot see: RF, DMA, real FW assert, NSS line-rate.</p>
               </div>
             </div>
           </div>
@@ -1008,7 +1008,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
             <div>
               <p class="x-tag"><span class="pill">SECONDARY · selected</span></p>
               <h3>3 · HIL</h3>
-              <p>Alder DUT + peer. CLDI impact picks the residual set. Same gates, real radios.</p>
+              <p>Entwood DUT + peer. CLDI impact picks the residual set. Same gates, real radios.</p>
               <p class="fineprint">Not run on this agent — no board attached</p>
             </div>
           </div>
@@ -1242,8 +1242,8 @@ hlos_index = (hlos_index+1) % size;</p>
                 <tr><th scope="row">slo_assoc_basic</th><td>KUnit / vdev oracles</td><td>hwsim + testbed</td><td>Always smoke</td><td>Always run</td></tr>
                 <tr><th scope="row">peer_churn</th><td>peer state machine</td><td>sim / hwsim</td><td>50 cycles</td><td>All drivers</td></tr>
                 <tr><th scope="row">mlo_link_churn</th><td>ML peer helpers</td><td>hostapd test_eht</td><td>ath12k boards</td><td>ath12k</td></tr>
-                <tr class="is-highlight"><th scope="row">nss_offload_traffic</th><td><b>H2N/N2H rings live</b></td><td><b>sim WARN −7.6%</b></td><td>QSDK boards</td><td>QSDK · NSS</td></tr>
-                <tr><th scope="row">skb_recycler_stress</th><td>pool math</td><td>sim</td><td>Board-only depth</td><td>QSDK</td></tr>
+                <tr class="is-highlight"><th scope="row">nss_offload_traffic</th><td><b>H2N/N2H rings live</b></td><td><b>sim WARN −7.6%</b></td><td>Bree SDK boards</td><td>Bree SDK · NSS</td></tr>
+                <tr><th scope="row">skb_recycler_stress</th><td>pool math</td><td>sim</td><td>Board-only depth</td><td>Bree SDK</td></tr>
                 <tr><th scope="row">fw_crash_recovery</th><td>host recovery paths</td><td>stub crash</td><td>Real FW assert</td><td>All</td></tr>
                 <tr><th scope="row">apss_crash_recovery</th><td>—</td><td>limited</td><td>pstore / ramdump</td><td>Destructive</td></tr>
                 <tr><th scope="row">rekey_gtk</th><td>key TLV</td><td>hwsim</td><td>Real air</td><td>All</td></tr>

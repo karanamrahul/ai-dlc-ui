@@ -50,7 +50,7 @@ def applicable(s, dut, allow_destructive=False):
     if dut.driver not in a.get("drivers", DRIVERS):
         return False, f"not applicable to {dut.driver} (applies to {', '.join(a['drivers'])})"
     if a.get("requires_qsdk") and not dut.qsdk:
-        return False, "QSDK-only scenario; DUT is not marked qsdk"
+        return False, "Bree SDK-only scenario; DUT is not marked qsdk"
     missing = set(a.get("requires_caps", [])) - dut.caps
     if missing:
         return False, f"DUT lacks capabilities {sorted(missing)}"

@@ -1,4 +1,4 @@
-"""Talk to Alder boards over SSH, or fall back to fixture mode."""
+"""Talk to Entwood boards over SSH, or fall back to fixture mode."""
 
 from __future__ import annotations
 

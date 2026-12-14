@@ -205,13 +205,13 @@ body.dark .pills button.on{background:#eef1f5;color:#12151a}
 
 <main>
   <header class="hero" id="top">
-    <span class="badge">For Rahul · QSDK 12.5 · 2 Alder boards</span>
+    <span class="badge">For the Fellowship · Bree SDK 12.5 · 2 Entwood boards</span>
     <h1>Wi-Fi Patch QA: How Every Scenario Connects</h1>
     <p class="lede">Testing a patch has two halves. Static, with no board: what the patch touches and where the same bug may live. Dynamic, on the boards: only the scenarios it touches, baseline then patched, judged by gates.</p>
     <p class="stackline">Host driver ath10k/ath11k/ath12k · WLAN FW · NSS + NSS FW · SKB recycler</p>
     <aside class="next">
       <div class="k">Next step</div>
-      <p>Run the testbed on the Alder boards with a baseline image. Start with <span class="mono">slo_assoc_basic</span> and <span class="mono">peer_churn</span>.</p>
+      <p>Run the testbed on the Entwood boards with a baseline image. Start with <span class="mono">slo_assoc_basic</span> and <span class="mono">peer_churn</span>.</p>
       <a href="#start">Start on the boards</a>
     </aside>
   </header>
@@ -268,8 +268,8 @@ body.dark .pills button.on{background:#eef1f5;color:#12151a}
 
   <section id="drivers">
     <div class="eyebrow">Scenario × driver</div>
-    <h2>Most scenarios apply to every driver; MLO and the QSDK parts do not.</h2>
-    <p class="sub">On the Alder boards (assumed ath12k-class), every “all” row runs on ath12k only.</p>
+    <h2>Most scenarios apply to every driver; MLO and the Bree SDK parts do not.</h2>
+    <p class="sub">On the Entwood boards (assumed ath12k-class), every “all” row runs on ath12k only.</p>
     <table>
       <thead><tr><th>Scenario</th><th>Drivers</th><th>Caps</th><th>Sim verdict</th></tr></thead>
       <tbody id="drivers-body"></tbody>
@@ -283,7 +283,7 @@ body.dark .pills button.on{background:#eef1f5;color:#12151a}
       <div class="board"><b id="k-commits">6</b><span>Upstream commits analyzed (Hark static)</span></div>
       <div class="board"><b id="k-faults">4</b><span>Seeded faults in this sim</span></div>
       <div class="board"><b id="k-fired">—</b><span>Gates that fired</span></div>
-      <div class="board"><b id="k-boards">0</b><span>Runs on Alder boards</span></div>
+      <div class="board"><b id="k-boards">0</b><span>Runs on Entwood boards</span></div>
     </div>
     <div class="grid-3">
       <div class="board">
@@ -295,7 +295,7 @@ body.dark .pills button.on{background:#eef1f5;color:#12151a}
         <p>Four seeded faults; with faults off, five seeds all compared PASS.</p>
       </div>
       <div class="board">
-        <h3>NOT YET · On the Alder boards</h3>
+        <h3>NOT YET · On the Entwood boards</h3>
         <p>Fill boards.json VERIFY fields, enable kmemleak/GCOV, then run baseline twice.</p>
       </div>
     </div>
@@ -305,13 +305,13 @@ body.dark .pills button.on{background:#eef1f5;color:#12151a}
     <div class="eyebrow">Start on the boards</div>
     <h2>Five steps from a blank testbed to a CI gate.</h2>
     <div class="steps">
-      <div class="step"><div class="n">01</div><div><h3>Configure — fill boards.json</h3><p>IPs, interfaces, driver, QSDK flags. Replace every VERIFY.</p></div></div>
+      <div class="step"><div class="n">01</div><div><h3>Configure — fill boards.json</h3><p>IPs, interfaces, driver, Bree SDK flags. Replace every VERIFY.</p></div></div>
       <div class="step"><div class="n">02</div><div><h3>Debug image — enable kmemleak and GCOV</h3><p>On the debug image only. Throughput compares use a separate image without them.</p></div></div>
       <div class="step"><div class="n">03</div><div><h3>Baseline — run slo_assoc_basic + peer_churn twice</h3><p>Confirm the noise is low before you trust the gates.</p></div></div>
       <div class="step"><div class="n">04</div><div><h3>Prove the gates — known-bad historical patch</h3><p>Confirm the gates fire. The sim candidate already seeds four faults for pipeline check.</p></div></div>
       <div class="step"><div class="n">05</div><div><h3>CI — wire into Gerrit</h3><p class="mono">patch_impact → testbed select → run → compare</p></div></div>
     </div>
-    <div class="note">Static results are REAL on upstream Linux; testbed results in this package are SIMULATED. Nothing has run on the Alder boards yet.</div>
+    <div class="note">Static results are REAL on upstream Linux; testbed results in this package are SIMULATED. Nothing has run on the Entwood boards yet.</div>
     <div class="links">
       <a class="primary" href="#gates">Open sim compare</a>
       <a href="../runs/sim-demo/report.md">Full Markdown report</a>
@@ -398,7 +398,7 @@ const SCEN_UI = {
     static:null
   },
   skb_rec: {
-    id:"skb_recycler_stress", label:"SKB recycler", badge:"QSDK",
+    id:"skb_recycler_stress", label:"SKB recycler", badge:"Bree SDK",
     title:"SKB recycler stress",
     blurb:"Burst traffic; recycler pool must refill after cooldown.",
     breaks:["Pool does not return to baseline (seeded).","skbuff_head_cache slope FAIL."],
@@ -406,7 +406,7 @@ const SCEN_UI = {
     static:null
   },
   nss: {
-    id:"nss_offload_traffic", label:"NSS offload", badge:"QSDK",
+    id:"nss_offload_traffic", label:"NSS offload", badge:"Bree SDK",
     title:"NSS offload traffic",
     blurb:"iperf through NSS wifili path; throughput and NSS counters vs baseline.",
     breaks:["7% tcp_dl dip → WARN","wifili.tx_drops spike → WARN"],

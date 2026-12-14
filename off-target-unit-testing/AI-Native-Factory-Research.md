@@ -1,39 +1,57 @@
-# AI-native software factory — research notes
+# AI DLC — code review & test iteration (no SME markdown farm)
 
-Purpose: architecture inputs for automating AI-native development at Qualcomm.
-Companion visual: [`AI-Native-Factory-Explained.html`](AI-Native-Factory-Explained.html).
+Companion: [`AI-Native-Factory-Explained.html`](AI-Native-Factory-Explained.html).
 
-## Sources (primary)
+Lore names in this repo: **Bombadil Broadband** (org), **Bree SDK** (platform tree), **Entwood** (lab boards).
 
-| System | What we took | Link |
-|--------|----------------|------|
-| **Devin / Cognition** | Brain + isolated Devbox VM; snapshot sleep/wake across CI/review; org orchestration + identity/audit; junior-scale verifiable work at parallel; humans for ambiguity | [Enterprise deployment](https://docs.devin.ai/enterprise/deployment/overview), [Cloud agents lessons](https://cognition.com/blog/what-we-learned-building-cloud-agents), [2025 performance review](https://cognition.com/blog/devin-annual-performance-review-2025), [Blockdiff / otterlink](https://cognition.com/blog/blockdiff) |
-| **Factory** | Software factory loop; Missions = orchestrator / workers / independent validators; validation contract **before** features; externalized shared state; model specialization; autonomy spectrum; enterprise hierarchical controls | [Factory 2.0](https://factory.com/news/software-factory), [Missions architecture](https://factory.com/news/missions-architecture), [Enterprise docs](https://docs.factory.com/enterprise) |
-| **Google software factory** | Tech-lead orchestrator; DEV session vs fresh QA session; black-box tests from spec only; remediation loop with new QA session each round | [Codelab](https://codelabs.developers.google.com/codelabs/software-factory-end-to-end) |
-| **Microsoft agentic SDLC** | Spec as source of truth; assessor → specifier → generator; resolution gates | [Agentic platform](https://developer.microsoft.com/blog/learn-from-microsoft-transform-software-development-through-an-agentic-platform/), [agentic-sdlc-starter](https://github.com/microsoft/agentic-sdlc-starter) |
-| **OpenSearch “Ralph”** | Harness-first: live local stack; coordinator + parallel developers + QA + validator; catch integration in seconds | [Blog](https://opensearch.org/blog/harness-first-agentic-sdlc-how-opensearch-builds-software-using-its-own-search-engine/) |
-| **AI-SDLC protocol (arxiv)** | Producer ≠ reviewer at infrastructure level; validator quorum; disagreement → human | [arXiv](https://arxiv.org/html/2606.20615v1) |
+## The question
 
-## Non‑negotiable design rules (org level)
+Can we run AI development life-cycles (build → review → test → fix) on a complete codebase **without** asking every subject-matter expert to write `.md` files per module / per DLC?
 
-1. **Isolation** — Agent execution gets its own kernel (VM or equivalent), not a shared-kernel multi-tenant container for untrusted code.
-2. **Contract before code** — Behavioral assertions define done before workers implement.
-3. **Builder ≠ judge** — Validators start with fresh context; they do not patch; orchestrator issues fix work.
-4. **Async survival** — Snapshot/sleep across Gerrit CI and review; do not burn compute waiting.
-5. **Verifiability gate** — Autonomy only where harness can PASS/FAIL (Unit Factory Stage 1–2, then residual HIL).
-6. **Human merge** — Especially near proprietary WLAN/NSS FW and RF.
-7. **Learn the corpus** — Escaped CRs, twins, and gate failures feed the next contract library.
+**Yes.** That is how production systems ship.
 
-## Qualcomm Wave 1 backlog (recommended)
+## How knowledge works without SME novels
 
-- Agent VM image with QSDK host toolchain + `compile_commands.json`
-- Mission template: “add Stage‑1 host test for TU X” with ASan contract
-- Fleet: Coverity/SAST fix PRs with human merge
-- CLDI impact → scenario selection draft comments on Gerrit
-- First-pass review agent (comment only)
+| Layer | Source | Human cost |
+|-------|--------|------------|
+| Codebase index / auto-wiki | Source, headers, tests, call graphs (DeepWiki-style) | Near zero after connect repo |
+| Per-change brief | Ticket + diff + linked crash/CR | Already exists |
+| Harness truth | Unit / ASan / SIL gates / CI logs | Already the definition of done |
+| Thin policy | One `AGENTS.md` + optional `REVIEW.md` | Small, Fellowship-owned |
+| Escape learning | One bullet when a bug slips | Only on failures |
 
-## What not to automate first
+SMEs do **not** author per-DLC design encyclopedias. They merge, and occasionally append anti-patterns to the thin policy.
 
-- Silent FW binary changes
-- RF / HIL without human scenario ownership
-- Ambiguous cross-layer architecture redesigns without a written contract
+## Code review loop
+
+1. Change opens on the forge  
+2. Review agent reads **diff + nearby code + thin REVIEW/AGENTS** (Devin Review pattern)  
+3. CI / Unit Factory / SIL run  
+4. Optional auto-fix for clear failures  
+5. Human merges; wrong agent call → one policy bullet  
+
+Refs: [Devin Review](https://docs.devin.ai/work-with-devin/devin-review), [AGENTS.md](https://docs.devin.ai/onboard-devin/agents-md), [DeepWiki](https://docs.devin.ai/work-with-devin/deepwiki)
+
+## Test iteration loop
+
+Factory Missions / Google software-factory pattern:
+
+1. Contract from ticket + gates (not SME prose)  
+2. Worker: tests first, then code (fresh context)  
+3. Harness judges  
+4. **Fresh** validator — never the builder — checks contract  
+5. Fix features until pass or escalate  
+
+Refs: [Factory Missions](https://factory.com/news/missions-architecture), [Google software factory](https://codelabs.developers.google.com/codelabs/software-factory-end-to-end)
+
+## What not to do
+
+- Staff a documentation factory before agents can work  
+- Block Wave 1 on “complete module markdown coverage”  
+- Let the implementing agent be the final judge of its own tests  
+
+## Wave 1 (Bombadil)
+
+- Repo index + thin AGENTS/REVIEW  
+- Review agent comments on forge (no merge rights)  
+- Worker ↔ Stage 1/2 harness loop on host-safe changes  

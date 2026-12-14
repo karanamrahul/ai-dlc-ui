@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Off-Target Unit Testing — OpenWrt / QSDK Wi-Fi Stack</title>
+<title>Off-Target Unit Testing — OpenWrt / Bree SDK Wi-Fi Stack</title>
 <style>
 :root{
   --bg:#0b0d12; --pan:#12151c; --pan2:#181c25; --ln:#252a36;
@@ -178,7 +178,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="eyebrow">CLDI · OpenWrt / QSDK · Off-target unit factory · v1.7</div>
+    <div class="eyebrow">CLDI · OpenWrt / Bree SDK · Off-target unit factory · v1.7</div>
     <h1>Production-grade unit testing <span class="hl">without a board</span> — for the whole Wi-Fi stack</h1>
     <p class="lede">
       Unit + QEMU/hwsim SIL first, boards last — the same pyramid Google Pigweed, Zephyr,
@@ -204,7 +204,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
       <div class="metric"><b>858</b><span>unique undef symbols across 46 ath12k TUs (seam cost)</span></div>
       <div class="metric"><b>5 021</b><span>SRNG host checks under ASan · 0 failures</span></div>
       <div class="metric"><b>SIL</b><span>QEMU OpenWrt + hwsim MLO is the simulator — not a greenfield build</span></div>
-      <div class="metric"><b>HIL last</b><span>Alder boards only for RF / DMA / real FW residual</span></div>
+      <div class="metric"><b>HIL last</b><span>Entwood boards only for RF / DMA / real FW residual</span></div>
     </div>
   </header>
 
@@ -232,7 +232,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
     </p>
     <div class="grid2">
       <div class="card">
-        <h3>Test pyramid (CLDI / QSDK)</h3>
+        <h3>Test pyramid (CLDI / Bree SDK)</h3>
         <div class="pyramid">
           <div class="pyr u">
             <div class="lvl">Layer 1 · primary · every patch</div>
@@ -250,7 +250,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
           <div class="arrow-down">↓ only what SIL cannot see ↓</div>
           <div class="pyr h">
             <div class="lvl">Layer 3 · secondary · selected / nightly</div>
-            <strong>HIL — Alder / IPQ boards</strong>
+            <strong>HIL — Entwood / IPQ boards</strong>
             <p>Real WLAN FW · NSS datapath · RF · suspend/thermal · DMA coherency · serial crash capture</p>
             <div class="when">Budget: scarce · CLDI impact selects which scenarios run</div>
           </div>
@@ -335,7 +335,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
       <div class="step-row">
         <div>
           <h4>Build an OpenWrt SIL image for QEMU</h4>
-          <p>Target <code>x86/64</code> (fast CI) and later <code>armsr/armv8</code> (closer to APSS). Enable <code>kmod-mac80211-hwsim</code>, hostapd/wpa_supplicant, ubus, netifd. Produce a reproducible rootfs/sysupgrade artifact from the same QSDK/OpenWrt tree you ship.</p>
+          <p>Target <code>x86/64</code> (fast CI) and later <code>armsr/armv8</code> (closer to APSS). Enable <code>kmod-mac80211-hwsim</code>, hostapd/wpa_supplicant, ubus, netifd. Produce a reproducible rootfs/sysupgrade artifact from the same Bree SDK/OpenWrt tree you ship.</p>
         </div>
       </div>
       <div class="step-row">
@@ -371,7 +371,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
       <div class="step-row">
         <div>
           <h4>HIL residual only (after SIL is green)</h4>
-          <p>Alder/IPQ lab: real FW crash, NSS throughput/offload, RF, suspend. Drive from the same scenario IDs as SIL; anything that can move to hwsim or unit <b>must</b> move. Measure escaped-CR rate QoQ — that is the perfection metric, not board hours.</p>
+          <p>Entwood/IPQ lab: real FW crash, NSS throughput/offload, RF, suspend. Drive from the same scenario IDs as SIL; anything that can move to hwsim or unit <b>must</b> move. Measure escaped-CR rate QoQ — that is the perfection metric, not board hours.</p>
         </div>
       </div>
     </div>
@@ -389,7 +389,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
   </section>
 
   <section id="fw-nss">
-    <h2>Simulating Qualcomm WLAN FW, NSS FW, and hardware-specific pieces</h2>
+    <h2>Simulating Bombadil Broadband WLAN FW, NSS FW, and hardware-specific pieces</h2>
     <p class="sub">
       You do not need a perfect virtual IPQ. Simulate at the <b>boundary that owns the bug class</b>:
       message contracts and state machines first, register/ring traces next, binary rehost or vendor ISS only if you get the blobs and tools.
@@ -511,7 +511,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
           </tr>
           <tr>
             <td>RF / silicon physics</td>
-            <td><b>⑤ HIL</b> on Alder/IPQ</td>
+            <td><b>⑤ HIL</b> on Entwood/IPQ</td>
             <td>Real asserts, offload under load, regulatory</td>
             <td>— (this is the residual)</td>
           </tr>
@@ -524,7 +524,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
       <div class="step-row">
         <div>
           <h4>Corpus first (week 1)</h4>
-          <p>Export WMI/HTT/NSS captures from CRs and Alder runs into a versioned <code>contract/</code> tree (bytes + expected decode). Same files feed unit tests, the message stub, and fuzzers. No simulator code yet — just truth on disk.</p>
+          <p>Export WMI/HTT/NSS captures from CRs and Entwood runs into a versioned <code>contract/</code> tree (bytes + expected decode). Same files feed unit tests, the message stub, and fuzzers. No simulator code yet — just truth on disk.</p>
         </div>
       </div>
       <div class="step-row">
@@ -548,13 +548,13 @@ svg.arch{width:100%; min-width:720px; height:auto}
       <div class="step-row">
         <div>
           <h4>RTOS-shim unit tests for FW / NSS logic you can build</h4>
-          <p>Whatever Qualcomm trees you may compile: TLV encode/decode, peer tables, classifiers — on host clang with ASan/libFuzzer. Shim vendor intrinsics; skip the rest until an ISS appears. Share the contract corpus with the stub so host and “FW logic” never drift silently.</p>
+          <p>Whatever Bombadil Broadband trees you may compile: TLV encode/decode, peer tables, classifiers — on host clang with ASan/libFuzzer. Shim vendor intrinsics; skip the rest until an ISS appears. Share the contract corpus with the stub so host and “FW logic” never drift silently.</p>
         </div>
       </div>
       <div class="step-row">
         <div>
           <h4>Optional deep rehost / vendor ISS (phase 3+)</h4>
-          <p>If a Qualcomm instruction-set simulator or redistributable FW image+symbols exists: plug it behind the same transport API as the message stub so CI can switch stub ↔ ISS. Academic rehosting (replace HAL with host models) is R&amp;D for fuzzing blobs — never block Gerrit on it until flake &lt;1%.</p>
+          <p>If a Bombadil Broadband instruction-set simulator or redistributable FW image+symbols exists: plug it behind the same transport API as the message stub so CI can switch stub ↔ ISS. Academic rehosting (replace HAL with host models) is R&amp;D for fuzzing blobs — never block Gerrit on it until flake &lt;1%.</p>
         </div>
       </div>
       <div class="step-row">
@@ -582,7 +582,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
           <li>Closed WLAN/NSS blobs ≠ perfect virtual chip</li>
           <li>Stub fidelity is only as good as corpus + fault models</li>
           <li>Fake rings can lie — validate with rig traces</li>
-          <li>Line-rate NSS and RF stay on Alder</li>
+          <li>Line-rate NSS and RF stay on Entwood</li>
           <li>Big companies fake <b>interfaces</b> too (Pigweed backends, Zephyr emulators, KUnit transport stubs)</li>
         </ul>
       </div>
@@ -793,7 +793,7 @@ svg.arch{width:100%; min-width:720px; height:auto}
 
   <section id="openwrt">
     <h2>OpenWrt-specific path</h2>
-    <p class="sub">v1.0 was stack-generic. On QSDK/OpenWrt these five facts change how you hook the factory.</p>
+    <p class="sub">v1.0 was stack-generic. On Bree SDK/OpenWrt these five facts change how you hook the factory.</p>
     <div class="tech">
       <div class="card"><h3>1. Package test switch</h3><p><code class="mono">libubox</code>/<code class="mono">ubus</code> already use <code class="mono">-DUNIT_TESTING=ON</code>, CTest, cram, and <code class="mono">*-san</code> ASan/UBSan builds. Copy that Makefile pattern for owned packages.</p></div>
       <div class="card"><h3>2. hostapd hwsim</h3><p>Full association/rekey suite plus <b>EHT/MLO</b> (<code class="mono">test_eht.py</code>). Run via <code class="mono">parallel-vm.py</code>. This is your userspace contract suite.</p></div>

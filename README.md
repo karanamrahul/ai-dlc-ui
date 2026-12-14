@@ -53,9 +53,9 @@ python3 -m testbed run --backend sim --build candidate --allow-destructive --out
 python3 -m testbed compare runs/demo/baseline runs/demo/candidate --out runs/demo
 ```
 
-**Nothing has run on the Alder boards yet** — fill every `VERIFY` in `boards.json` first.
+**Nothing has run on the Entwood boards yet** — fill every `VERIFY` in `boards.json` first.
 
-## Off-target unit testing (OpenWrt / QSDK Wi-Fi)
+## Off-target unit testing (OpenWrt / Bree SDK Wi-Fi)
 
 Production-grade host testing research for the whole WLAN stack (host, FW, NSS, HAL, userspace).
 

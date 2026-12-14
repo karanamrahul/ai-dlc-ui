@@ -244,7 +244,7 @@ class SimWorld:
                 f"peer {m} vdev_id 0 link_id {lnk}\n" for m, lnk in self.drv_peers),
             "/proc/net/skb_recycler/pool_stats": lambda: "".join(f"cpu{i}_pool_count: {n + int(self._noise(3))}\n"
                                                                  for i, n in enumerate(self.pool)),
-            "/etc/openwrt_version": lambda: f"QSDK 12.5 SIMULATED image ({self.build})\n",
+            "/etc/openwrt_version": lambda: f"Bree SDK 12.5 SIMULATED image ({self.build})\n",
         }
         for name in ("n2h", "wifili", "drv"):
             f[f"/sys/kernel/debug/qca-nss-drv/stats/{name}"] = (

@@ -1,7 +1,7 @@
 {
-  "_doc": "Lab topology. Values marked VERIFY are assumptions about Rahul's Alder boards / QSDK 12.5 image, not checked on hardware.",
+  "_doc": "Lab topology. Values marked VERIFY are assumptions about the Fellowship's Entwood boards / Bree SDK 12.5 image, not checked on hardware.",
   "dut": {
-    "name": "alder-1",
+    "name": "entwood-1",
     "role": "ap",
     "transport": "ssh",
     "ssh": {
@@ -19,7 +19,7 @@
     },
     "driver": "ath11k",
     "chip": "QCN9074 (example)",
-    "platform": "IPQ95xx 'Alder' reference board (VERIFY)",
+    "platform": "IPQ95xx 'Entwood' reference board (VERIFY)",
     "qsdk": false,
     "capabilities": [
       "dfs"

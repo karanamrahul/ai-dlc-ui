@@ -1,4 +1,4 @@
-# Off-Target Unit Testing for OpenWrt / QSDK Wi-Fi — Research Addendum
+# Off-Target Unit Testing for OpenWrt / Bree SDK Wi-Fi — Research Addendum
 
 **Status:** v1.3 research addendum to *Off-Target Unit Testing for the Whole Wi-Fi Stack* (Rahul Karanam, CLDI, 11 Dec 2026)  
 **This package:** measured experiments on upstream Linux **v7.4-rc6**, fact-check of the 17 citations, OpenWrt-specific path, **unit→SIL→HIL strategy**, simulator build steps, **WLAN FW / NSS / HAL simulation boundaries**, and interactive visuals (`index.html`).  
@@ -6,7 +6,7 @@
 
 ## One-paragraph verdict
 
-The v1.0 architecture is directionally right and production-grade in spirit: **seams → host platforms → generated fakes → human oracles + filtered LLM drafts → sanitizers/fuzz/mutation → impact-based selection → cross-branch CR replay**. Primary CI should be **Unit Factory + OpenWrt SIL** (QEMU image + mac80211_hwsim / hostapd hwsim); **HIL on Alder boards is residual**. What this research changes vs a board-first plan is the *kernel path* (prefer **KUnit/UML** for driver lifecycle; userspace shim for pure-logic HAL/TLV), the *OpenWrt integration points* (package `UNIT_TESTING`, hostapd hwsim, Config-kernel.in gaps), and a handful of **citation corrections**. Measured today: **146/146** cfg80211+mac80211 KUnit cases pass under UML with no hardware; ath12k exposes **~858 unique undefined symbols across 46 TUs** (seam cost); a transcribed SRNG host test runs **5021 checks under ASan with 0 failures**.
+The v1.0 architecture is directionally right and production-grade in spirit: **seams → host platforms → generated fakes → human oracles + filtered LLM drafts → sanitizers/fuzz/mutation → impact-based selection → cross-branch CR replay**. Primary CI should be **Unit Factory + OpenWrt SIL** (QEMU image + mac80211_hwsim / hostapd hwsim); **HIL on Entwood boards is residual**. What this research changes vs a board-first plan is the *kernel path* (prefer **KUnit/UML** for driver lifecycle; userspace shim for pure-logic HAL/TLV), the *OpenWrt integration points* (package `UNIT_TESTING`, hostapd hwsim, Config-kernel.in gaps), and a handful of **citation corrections**. Measured today: **146/146** cfg80211+mac80211 KUnit cases pass under UML with no hardware; ath12k exposes **~858 unique undefined symbols across 46 TUs** (seam cost); a transcribed SRNG host test runs **5021 checks under ASan with 0 failures**.
 
 ## 0. High-level strategy (unit → SIL → HIL)
 
@@ -14,11 +14,11 @@ The v1.0 architecture is directionally right and production-grade in spirit: **s
 |---|---|---|
 | **1. Unit (primary)** | Off-target Unit Factory: KUnit/UML, host shim, ASan, fuzz, CR regressions | Every patch (selected), p90 &lt; 10 min |
 | **2. SIL (primary)** | QEMU OpenWrt (`x86/64`, later `armsr`) + `mac80211_hwsim` + hostapd hwsim (EHT/MLO) + ubus/netifd smoke | Merge / nightly; optional fast boot smoke on patch |
-| **3. HIL (secondary)** | Real Alder/IPQ: WLAN FW, NSS, RF, DMA, suspend | Selected by CLDI impact; nightly residual |
+| **3. HIL (secondary)** | Real Entwood/IPQ: WLAN FW, NSS, RF, DMA, suspend | Selected by CLDI impact; nightly residual |
 
 You do not invent a greenfield “OpenWrt simulator.” Compose **QEMU + hwsim + Unit Factory** — that composition *is* the simulator. Same pyramid as Pigweed (host first), Zephyr (`native_sim` + Twister), FreeRTOS (CMock + POSIX sim), Project Mu (host tests required), Intel wireless (KUnit under UML), and OpenWrt/hostapd (QEMU + hwsim). Step-by-step SIL build order is in `index.html` § Simulator steps.
 
-### 0.1 Qualcomm WLAN FW / NSS / hardware-specific simulation
+### 0.1 Bombadil Broadband WLAN FW / NSS / hardware-specific simulation
 
 Closed firmware means no perfect virtual IPQ on day 1. Simulate at the boundary:
 
@@ -28,7 +28,7 @@ Closed firmware means no perfect virtual IPQ on day 1. Simulate at the boundary:
 | **② HAL + NSS fakes** | Register-file, SRNG RAM, fake shm rings, golden MMIO traces | Programming order, ring math, NSS control path |
 | **③ FW/NSS logic on host** | RTOS shim for buildable `.c` (parsers, tables, classifiers) | ASan/fuzz/CBMC on firmware logic |
 | **④ Optional ISS / rehost** | Vendor ISS or HALucinator-class binary rehost | R&D / deep fuzz — not primary Gerrit gate |
-| **⑤ HIL residual** | Real Alder FW assert, NSS load, RF, DMA | Physics only |
+| **⑤ HIL residual** | Real Entwood FW assert, NSS load, RF, DMA | Physics only |
 
 Diagram, fidelity table, and phased steps: `index.html` § FW / NSS sim.
 
@@ -80,11 +80,11 @@ Raw JSON: `experiments/seams-refined.json`. KUnit suite list: `experiments/kunit
 | Surface | Primary host | Why |
 |---|---|---|
 | Peer/MLO lifecycle, crash recovery, mac80211 callbacks, RCU-ish paths | **KUnit under UML** (and `kunit.py --arch=x86_64` when you need KASAN/KCSAN) | Matches Intel iwlwifi + mac80211/cfg80211; static stubs (`kunit_activate_static_stub`); VISIBLE_IF_KUNIT; real `sk_buff` / locking semantics |
-| SRNG index math, TLV encode/decode, pure tables, idempotent helpers | **Userspace link-seam** (this repo’s `poc-srng/`) | Tiny binaries, ASan/UBSan/libFuzzer trivial, content-keyed cache, works on **5.4-era** QSDK trees where KUnit may be absent |
+| SRNG index math, TLV encode/decode, pure tables, idempotent helpers | **Userspace link-seam** (this repo’s `poc-srng/`) | Tiny binaries, ASan/UBSan/libFuzzer trivial, content-keyed cache, works on **5.4-era** Bree SDK trees where KUnit may be absent |
 
 v1.0’s “kernel shim as the only path” is still valid as a *fallback* for vendor trees, but it is the expensive way to get lifecycle fidelity. Prefer KUnit where the kernel is ≥5.5 or where you can carry KUnit tests against a newer backports tree.
 
-### 3.2 OpenWrt / QSDK integration (missing from v1.0)
+### 3.2 OpenWrt / Bree SDK integration (missing from v1.0)
 
 1. **Userspace daemons already have a pattern:** `libubox` / `ubus` gate tests with `-DUNIT_TESTING=ON`, ship CTest + **cram** shell tests, and build `*-san` binaries with `-fsanitize=undefined,address,leak`. Mirror that in any OpenWrt package Makefile you own (`CMAKE_OPTIONS += -DUNIT_TESTING=ON` + a `Build/Check` or CI job). netifd today has **no** unit-test hook — opportunity, not blocker.
 2. **Do not reinvent hostapd:** upstream `tests/hwsim` already covers association/rekey and **EHT/MLO** (`test_eht.py`, `HWSimRadio(use_mlo=True)`), runnable via `tests/hwsim/vm/parallel-vm.py`. Treat hwsim as the userspace/MLO contract suite; put unit tests under it, not beside a second framework.
@@ -129,14 +129,14 @@ Aligned with Google’s public guidance ([Code Coverage Best Practices](https://
 |---|---|
 | 0 (w1–2) | Ship `poc-srng`-style host tests for HAL ring + one TLV; stand up **mac80211/cfg80211 KUnit** in CI (proven today); one ath12k KUnit fixture sketch for peer or recovery; 5 CR regressions |
 | 1 (w3–6) | RTOS shim for FW; **shared WMI/HTT corpus**; Gerrit Checks comment; cross-branch replay; wire `UNIT_TESTING` into owned OpenWrt packages |
-| 2 (m2–3) | Full seam scan over QSDK `compile_commands.json`; NSS; nightly fuzz; hostapd hwsim MLO job in the same dashboard |
+| 2 (m2–3) | Full seam scan over Bree SDK `compile_commands.json`; NSS; nightly fuzz; hostapd hwsim MLO job in the same dashboard |
 | 3 (m4–6) | Diff mutation; CBMC on parsers; catching tests; escaped-CR dashboard; optional OpenWrt `KERNEL_KUNIT` Kconfig patch upstream |
 
 ---
 
 ## 5. Honest limits (unchanged, restated)
 
-Off-target will not see real RF, DMA coherency, or FW/HW races — Alder boards stay. Fakes can lie — validate smart fakes against rig traces. Vendor FW toolchains may block host clang — shim intrinsics or skip. LLM tests are shallow without mutant/coverage filters.
+Off-target will not see real RF, DMA coherency, or FW/HW races — Entwood boards stay. Fakes can lie — validate smart fakes against rig traces. Vendor FW toolchains may block host clang — shim intrinsics or skip. LLM tests are shallow without mutant/coverage filters.
 
 ---
 
