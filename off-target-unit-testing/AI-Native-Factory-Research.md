@@ -32,3 +32,19 @@ Knowledge = indexed codebase + ticket/diff + harness + thin `AGENTS.md`/`REVIEW.
 
 - [`Three-Stages-Explained.html`](Three-Stages-Explained.html) — verification only (Unit / SIL / HIL)
 - [`Unit-Factory-Architecture.pptx`](Unit-Factory-Architecture.pptx) — clear architecture deck
+
+## Deep review page
+
+See [`AI-DLC-Production-Deep-Review.html`](AI-DLC-Production-Deep-Review.html) for production examples:
+
+| Example | Path | System |
+|---------|------|--------|
+| Nubank ETL migration 8–12× | Feature | Devin |
+| Goldman pilot / human+CI merge | Org controls | Devin |
+| Comarch XSLT 10k person-days → 45 days | Feature | Factory Missions |
+| You.com MCP timeout | Crash/debug | Factory |
+| HubSpot 7k AI PRs / 50k reviews | Feature + review | Claude harness |
+| Spotify 650+/mo migration PRs | Feature | Claude Agent SDK |
+| CircleCI Chunk fail→green PR | Crash | Claude |
+| Datadog 22% incident catch in replay | Review | Codex |
+| Rakuten ~50% MTTR | Crash/ops | Codex |
