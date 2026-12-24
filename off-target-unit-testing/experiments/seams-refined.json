@@ -1,0 +1,1542 @@
+{
+  "ath12k": {
+    "tu_count": 46,
+    "unique_undef": 858,
+    "families": {
+      "print": 822,
+      "other": 247,
+      "locking": 112,
+      "mac80211": 77,
+      "alloc": 69,
+      "misc_kernel": 54,
+      "skb": 53,
+      "bus": 39,
+      "dma_mmio": 33,
+      "work_timer": 19,
+      "trace": 8,
+      "debugfs": 7,
+      "firmware": 4
+    },
+    "top_tus": [
+      {
+        "file": "mac.o",
+        "n": 196,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__cfg80211_get_bss",
+          "__ieee80211_iterate_stations",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__msecs_to_jiffies",
+          "__rcu_read_lock",
+          "__rcu_read_unlock"
+        ]
+      },
+      {
+        "file": "core.o",
+        "n": 111,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__this_module",
+          "__wake_up",
+          "_ctype",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "alloc_workqueue_noprof"
+        ]
+      },
+      {
+        "file": "pci.o",
+        "n": 96,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__const_udelay",
+          "__irq_apply_affinity_hint",
+          "__napi_schedule",
+          "__netif_napi_del_locked",
+          "__pci_register_driver",
+          "__this_module",
+          "_dev_err",
+          "_printk",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh"
+        ]
+      },
+      {
+        "file": "wmi.o",
+        "n": 90,
+        "sample": [
+          "__SCK__tp_func_ath12k_wmi_diag",
+          "__SCT__tp_func_ath12k_wmi_diag",
+          "__ath12k_dbg",
+          "__ath12k_mac_scan_finish",
+          "__ath12k_warn",
+          "__cpu_online_mask",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__local_bh_enable_ip",
+          "__preempt_count",
+          "__rcu_read_lock"
+        ]
+      },
+      {
+        "file": "wifi7/hw.o",
+        "n": 86,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_debugfs_link_sta_op_add",
+          "ath12k_debugfs_op_vif_add",
+          "ath12k_dp_link_peer_find_by_addr",
+          "ath12k_dp_peer_find_by_addr",
+          "ath12k_dp_rxdma_ring_sel_config_qcc2072",
+          "ath12k_dp_rxdma_ring_sel_config_qcn9274",
+          "ath12k_dp_rxdma_ring_sel_config_wcn7850"
+        ]
+      },
+      {
+        "file": "wifi7/dp_rx.o",
+        "n": 80,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_dbg_dump",
+          "ath12k_debug_mask",
+          "ath12k_dp_get_rx_desc"
+        ]
+      },
+      {
+        "file": "dp_rx.o",
+        "n": 51,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_cache_noprof",
+          "__netdev_alloc_skb",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_dbg_dump",
+          "ath12k_debug_mask",
+          "ath12k_dp_link_peer_find_by_vdev_and_addr",
+          "ath12k_dp_mon_buf_replenish",
+          "ath12k_dp_mon_status_bufs_replenish"
+        ]
+      },
+      {
+        "file": "wifi7/dp_tx.o",
+        "n": 51,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__netdev_alloc_skb",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__wake_up",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_dbg_dump",
+          "ath12k_debug_mask",
+          "ath12k_dp_get_tx_desc"
+        ]
+      },
+      {
+        "file": "dp.o",
+        "n": 48,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__init_waitqueue_head",
+          "__kmalloc_large_noprof",
+          "__kmalloc_noprof",
+          "__wake_up",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_dp_link_peer_find_by_vdev_and_addr",
+          "ath12k_dp_link_peer_rhash_tbl_destroy",
+          "ath12k_dp_link_peer_rhash_tbl_init"
+        ]
+      },
+      {
+        "file": "wifi7/dp_mon.o",
+        "n": 45,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__dma_sync_single_for_cpu",
+          "__kmalloc_cache_noprof",
+          "__netdev_alloc_skb",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debug_mask",
+          "ath12k_dp_get_rx_desc",
+          "ath12k_dp_link_peer_find_by_peerid"
+        ]
+      },
+      {
+        "file": "debugfs.o",
+        "n": 43,
+        "sample": [
+          "__ath12k_warn",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__this_module",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath12k_debugfs_htt_stats_register",
+          "ath12k_dp_tx_htt_rx_filter_setup",
+          "ath12k_fw_stats_init"
+        ]
+      },
+      {
+        "file": "qmi.o",
+        "n": 41,
+        "sample": [
+          "__ath12k_dbg",
+          "__ath12k_warn",
+          "__kmalloc_cache_noprof",
+          "_raw_spin_lock",
+          "_raw_spin_unlock",
+          "alloc_workqueue_noprof",
+          "ath12k_acpi_check_bdf_variant_name",
+          "ath12k_acpi_start",
+          "ath12k_core_check_dt",
+          "ath12k_core_check_smbios",
+          "ath12k_core_fetch_bdf",
+          "ath12k_core_fetch_regdb"
+        ]
+      }
+    ],
+    "easiest_tus": [
+      {
+        "file": "wifi7/hal_tx.o",
+        "n": 0,
+        "hard": 0,
+        "families": {}
+      },
+      {
+        "file": "wifi7/mhi.o",
+        "n": 0,
+        "hard": 0,
+        "families": {}
+      },
+      {
+        "file": "wifi7/wmi.o",
+        "n": 1,
+        "hard": 0,
+        "families": {
+          "print": 1
+        }
+      },
+      {
+        "file": "coredump.o",
+        "n": 2,
+        "hard": 0,
+        "families": {
+          "print": 1,
+          "other": 1
+        }
+      },
+      {
+        "file": "wifi7/ce.o",
+        "n": 2,
+        "hard": 0,
+        "families": {
+          "print": 2
+        }
+      },
+      {
+        "file": "wifi7/core.o",
+        "n": 6,
+        "hard": 0,
+        "families": {
+          "other": 1,
+          "print": 5
+        }
+      },
+      {
+        "file": "fw.o",
+        "n": 7,
+        "hard": 0,
+        "families": {
+          "print": 6,
+          "firmware": 1
+        }
+      },
+      {
+        "file": "debug.o",
+        "n": 8,
+        "hard": 0,
+        "families": {
+          "other": 3,
+          "print": 5
+        }
+      },
+      {
+        "file": "wifi7/hal_rx.o",
+        "n": 10,
+        "hard": 0,
+        "families": {
+          "print": 8,
+          "locking": 2
+        }
+      },
+      {
+        "file": "acpi.o",
+        "n": 12,
+        "hard": 0,
+        "families": {
+          "print": 6,
+          "other": 5,
+          "alloc": 1
+        }
+      },
+      {
+        "file": "trace.o",
+        "n": 14,
+        "hard": 0,
+        "families": {
+          "other": 6,
+          "locking": 1,
+          "trace": 7
+        }
+      },
+      {
+        "file": "debugfs_sta.o",
+        "n": 15,
+        "hard": 0,
+        "families": {
+          "alloc": 2,
+          "other": 5,
+          "locking": 4,
+          "print": 3,
+          "debugfs": 1
+        }
+      }
+    ],
+    "top_symbols": [
+      {
+        "sym": "__ath12k_warn",
+        "tus": 30,
+        "fam": "print"
+      },
+      {
+        "sym": "_raw_spin_lock_bh",
+        "tus": 26,
+        "fam": "locking"
+      },
+      {
+        "sym": "_raw_spin_unlock_bh",
+        "tus": 26,
+        "fam": "locking"
+      },
+      {
+        "sym": "__ath12k_dbg",
+        "tus": 24,
+        "fam": "print"
+      },
+      {
+        "sym": "ath12k_debug_mask",
+        "tus": 24,
+        "fam": "print"
+      },
+      {
+        "sym": "kfree",
+        "tus": 23,
+        "fam": "alloc"
+      },
+      {
+        "sym": "ath12k_err",
+        "tus": 16,
+        "fam": "print"
+      },
+      {
+        "sym": "kmalloc_caches",
+        "tus": 15,
+        "fam": "alloc"
+      },
+      {
+        "sym": "__kmalloc_cache_noprof",
+        "tus": 15,
+        "fam": "alloc"
+      },
+      {
+        "sym": "__rcu_read_unlock",
+        "tus": 13,
+        "fam": "locking"
+      },
+      {
+        "sym": "__rcu_read_lock",
+        "tus": 13,
+        "fam": "locking"
+      },
+      {
+        "sym": "dma_unmap_page_attrs",
+        "tus": 12,
+        "fam": "dma_mmio"
+      },
+      {
+        "sym": "wait_for_completion_timeout",
+        "tus": 11,
+        "fam": "misc_kernel"
+      },
+      {
+        "sym": "mutex_unlock",
+        "tus": 11,
+        "fam": "locking"
+      },
+      {
+        "sym": "mutex_lock",
+        "tus": 11,
+        "fam": "locking"
+      },
+      {
+        "sym": "dev_kfree_skb_any_reason",
+        "tus": 10,
+        "fam": "skb"
+      },
+      {
+        "sym": "__SCT__WARN_trap",
+        "tus": 10,
+        "fam": "other"
+      },
+      {
+        "sym": "__kmalloc_noprof",
+        "tus": 10,
+        "fam": "alloc"
+      },
+      {
+        "sym": "skb_put",
+        "tus": 10,
+        "fam": "skb"
+      },
+      {
+        "sym": "dev_driver_string",
+        "tus": 9,
+        "fam": "other"
+      },
+      {
+        "sym": "ath12k_hal_srng_access_end",
+        "tus": 9,
+        "fam": "print"
+      },
+      {
+        "sym": "ath12k_hal_srng_src_get_next_entry",
+        "tus": 9,
+        "fam": "print"
+      },
+      {
+        "sym": "ath12k_hal_srng_access_begin",
+        "tus": 9,
+        "fam": "print"
+      },
+      {
+        "sym": "page_offset_base",
+        "tus": 8,
+        "fam": "other"
+      },
+      {
+        "sym": "vmemmap_base",
+        "tus": 8,
+        "fam": "other"
+      },
+      {
+        "sym": "phys_base",
+        "tus": 8,
+        "fam": "other"
+      },
+      {
+        "sym": "is_vmalloc_addr",
+        "tus": 8,
+        "fam": "other"
+      },
+      {
+        "sym": "dma_map_page_attrs",
+        "tus": 8,
+        "fam": "dma_mmio"
+      },
+      {
+        "sym": "ath12k_dbg_dump",
+        "tus": 8,
+        "fam": "print"
+      },
+      {
+        "sym": "complete",
+        "tus": 8,
+        "fam": "misc_kernel"
+      }
+    ]
+  },
+  "ath11k": {
+    "tu_count": 30,
+    "unique_undef": 729,
+    "families": {
+      "print": 567,
+      "other": 241,
+      "locking": 82,
+      "mac80211": 60,
+      "misc_kernel": 58,
+      "alloc": 55,
+      "bus": 42,
+      "trace": 38,
+      "dma_mmio": 35,
+      "skb": 31,
+      "work_timer": 26,
+      "debugfs": 8,
+      "firmware": 4
+    },
+    "top_tus": [
+      {
+        "file": "mac.o",
+        "n": 194,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath11k_dbg",
+          "__cfg80211_get_bss",
+          "__ieee80211_iterate_stations",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__ipv6_addr_type",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__msecs_to_jiffies",
+          "__rcu_read_lock",
+          "__rcu_read_unlock"
+        ]
+      },
+      {
+        "file": "core.o",
+        "n": 136,
+        "sample": [
+          "__ath11k_dbg",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "_ctype",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "alloc_workqueue_noprof"
+        ]
+      },
+      {
+        "file": "dp_rx.o",
+        "n": 111,
+        "sample": [
+          "__SCK__tp_func_ath11k_htt_pktlog",
+          "__SCK__tp_func_ath11k_htt_ppdu_stats",
+          "__SCK__tp_func_ath11k_htt_rxdesc",
+          "__SCT__WARN_trap",
+          "__SCT__tp_func_ath11k_htt_pktlog",
+          "__SCT__tp_func_ath11k_htt_ppdu_stats",
+          "__SCT__tp_func_ath11k_htt_rxdesc",
+          "__ath11k_dbg",
+          "__cpu_online_mask",
+          "__dma_sync_single_for_cpu",
+          "__dma_sync_single_for_device",
+          "__kmalloc_cache_noprof"
+        ]
+      },
+      {
+        "file": "pci.o",
+        "n": 92,
+        "sample": [
+          "__ath11k_dbg",
+          "__const_udelay",
+          "__irq_apply_affinity_hint",
+          "__pci_register_driver",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "_dev_err",
+          "_printk",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_ce_alloc_pipes",
+          "ath11k_ce_free_pipes"
+        ]
+      },
+      {
+        "file": "wmi.o",
+        "n": 84,
+        "sample": [
+          "__SCK__tp_func_ath11k_ps_timekeeper",
+          "__SCK__tp_func_ath11k_wmi_cmd",
+          "__SCK__tp_func_ath11k_wmi_diag",
+          "__SCK__tp_func_ath11k_wmi_event",
+          "__SCT__tp_func_ath11k_ps_timekeeper",
+          "__SCT__tp_func_ath11k_wmi_cmd",
+          "__SCT__tp_func_ath11k_wmi_diag",
+          "__SCT__tp_func_ath11k_wmi_event",
+          "__ath11k_dbg",
+          "__ath11k_mac_scan_finish",
+          "__cpu_online_mask",
+          "__init_swait_queue_head"
+        ]
+      },
+      {
+        "file": "dp.o",
+        "n": 59,
+        "sample": [
+          "__ath11k_dbg",
+          "__init_waitqueue_head",
+          "__kmalloc_large_noprof",
+          "__msecs_to_jiffies",
+          "__tracepoint_ath11k_log_dbg",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debug_mask",
+          "ath11k_debugfs_unregister",
+          "ath11k_dp_htt_htc_t2h_msg_handler",
+          "ath11k_dp_process_reo_status",
+          "ath11k_dp_process_rx"
+        ]
+      },
+      {
+        "file": "dp_tx.o",
+        "n": 54,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath11k_dbg",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "_raw_spin_lock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock",
+          "_raw_spin_unlock_bh",
+          "ath11k_dbg_dump",
+          "ath11k_debug_mask"
+        ]
+      },
+      {
+        "file": "debugfs.o",
+        "n": 51,
+        "sample": [
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__this_module",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debugfs_htt_stats_init",
+          "ath11k_dp_tx_htt_h2t_ppdu_stats_req",
+          "ath11k_dp_tx_htt_rx_filter_setup",
+          "ath11k_err",
+          "ath11k_fw_stats_bcn_free",
+          "ath11k_info",
+          "ath11k_mac_fw_stats_request"
+        ]
+      },
+      {
+        "file": "qmi.o",
+        "n": 51,
+        "sample": [
+          "__ath11k_dbg",
+          "__kmalloc_cache_noprof",
+          "__this_module",
+          "__tracepoint_ath11k_log_dbg",
+          "__wake_up",
+          "_raw_spin_lock",
+          "_raw_spin_unlock",
+          "alloc_workqueue_noprof",
+          "ath11k_core_check_dt",
+          "ath11k_core_check_smbios",
+          "ath11k_core_coldboot_cal_support",
+          "ath11k_core_fetch_bdf"
+        ]
+      },
+      {
+        "file": "ce.o",
+        "n": 44,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath11k_dbg",
+          "__kmalloc_noprof",
+          "__netdev_alloc_skb",
+          "__tracepoint_ath11k_log_dbg",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debug_mask",
+          "ath11k_dp_htt_htc_t2h_msg_handler",
+          "ath11k_dp_shadow_init_timer",
+          "ath11k_dp_shadow_start_timer",
+          "ath11k_dp_shadow_stop_timer"
+        ]
+      },
+      {
+        "file": "pcic.o",
+        "n": 35,
+        "sample": [
+          "__ath11k_dbg",
+          "__napi_schedule",
+          "__netif_napi_del_locked",
+          "__tasklet_schedule",
+          "__tracepoint_ath11k_log_dbg",
+          "alloc_netdev_dummy",
+          "ath11k_ce_cleanup_pipes",
+          "ath11k_ce_get_attr_flags",
+          "ath11k_ce_per_engine_service",
+          "ath11k_ce_rx_post_buf",
+          "ath11k_debug_mask",
+          "ath11k_dp_service_srng"
+        ]
+      },
+      {
+        "file": "dbring.o",
+        "n": 33,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath11k_debugfs_add_dbring_entry",
+          "ath11k_dp_srng_cleanup",
+          "ath11k_dp_srng_setup",
+          "ath11k_hal_rx_buf_addr_info_set",
+          "ath11k_hal_srng_access_begin"
+        ]
+      }
+    ],
+    "easiest_tus": [
+      {
+        "file": "coredump.o",
+        "n": 2,
+        "hard": 0,
+        "families": {
+          "print": 1,
+          "other": 1
+        }
+      },
+      {
+        "file": "hal_tx.o",
+        "n": 2,
+        "hard": 0,
+        "families": {
+          "print": 2
+        }
+      },
+      {
+        "file": "fw.o",
+        "n": 8,
+        "hard": 0,
+        "families": {
+          "print": 6,
+          "trace": 1,
+          "firmware": 1
+        }
+      },
+      {
+        "file": "hal_rx.o",
+        "n": 13,
+        "hard": 0,
+        "families": {
+          "print": 10,
+          "trace": 1,
+          "locking": 2
+        }
+      },
+      {
+        "file": "trace.o",
+        "n": 14,
+        "hard": 0,
+        "families": {
+          "other": 6,
+          "locking": 1,
+          "trace": 7
+        }
+      },
+      {
+        "file": "debugfs_htt_stats.o",
+        "n": 21,
+        "hard": 0,
+        "families": {
+          "other": 7,
+          "locking": 6,
+          "print": 4,
+          "misc_kernel": 2,
+          "debugfs": 1,
+          "alloc": 1
+        }
+      },
+      {
+        "file": "debug.o",
+        "n": 25,
+        "hard": 0,
+        "families": {
+          "other": 15,
+          "trace": 5,
+          "print": 5
+        }
+      },
+      {
+        "file": "peer.o",
+        "n": 30,
+        "hard": 0,
+        "families": {
+          "print": 5,
+          "alloc": 3,
+          "other": 12,
+          "locking": 7,
+          "trace": 1,
+          "misc_kernel": 2
+        }
+      },
+      {
+        "file": "debugfs_sta.o",
+        "n": 32,
+        "hard": 0,
+        "families": {
+          "print": 12,
+          "alloc": 4,
+          "other": 9,
+          "trace": 1,
+          "locking": 4,
+          "debugfs": 1,
+          "misc_kernel": 1
+        }
+      },
+      {
+        "file": "hw.o",
+        "n": 2,
+        "hard": 1,
+        "families": {
+          "skb": 1,
+          "other": 1
+        }
+      },
+      {
+        "file": "p2p.o",
+        "n": 5,
+        "hard": 1,
+        "families": {
+          "alloc": 2,
+          "locking": 2,
+          "mac80211": 1
+        }
+      },
+      {
+        "file": "thermal.o",
+        "n": 16,
+        "hard": 1,
+        "families": {
+          "locking": 4,
+          "print": 4,
+          "misc_kernel": 2,
+          "bus": 1,
+          "other": 5
+        }
+      }
+    ],
+    "top_symbols": [
+      {
+        "sym": "ath11k_warn",
+        "tus": 24,
+        "fam": "print"
+      },
+      {
+        "sym": "_raw_spin_lock_bh",
+        "tus": 20,
+        "fam": "locking"
+      },
+      {
+        "sym": "_raw_spin_unlock_bh",
+        "tus": 20,
+        "fam": "locking"
+      },
+      {
+        "sym": "__tracepoint_ath11k_log_dbg",
+        "tus": 20,
+        "fam": "trace"
+      },
+      {
+        "sym": "__ath11k_dbg",
+        "tus": 19,
+        "fam": "print"
+      },
+      {
+        "sym": "ath11k_debug_mask",
+        "tus": 19,
+        "fam": "print"
+      },
+      {
+        "sym": "kfree",
+        "tus": 17,
+        "fam": "alloc"
+      },
+      {
+        "sym": "ath11k_err",
+        "tus": 14,
+        "fam": "print"
+      },
+      {
+        "sym": "kmalloc_caches",
+        "tus": 12,
+        "fam": "alloc"
+      },
+      {
+        "sym": "__kmalloc_cache_noprof",
+        "tus": 12,
+        "fam": "alloc"
+      },
+      {
+        "sym": "jiffies",
+        "tus": 11,
+        "fam": "misc_kernel"
+      },
+      {
+        "sym": "wait_for_completion_timeout",
+        "tus": 10,
+        "fam": "misc_kernel"
+      },
+      {
+        "sym": "mutex_unlock",
+        "tus": 10,
+        "fam": "locking"
+      },
+      {
+        "sym": "mutex_lock",
+        "tus": 10,
+        "fam": "locking"
+      },
+      {
+        "sym": "__kmalloc_noprof",
+        "tus": 8,
+        "fam": "alloc"
+      },
+      {
+        "sym": "dma_unmap_page_attrs",
+        "tus": 8,
+        "fam": "dma_mmio"
+      },
+      {
+        "sym": "complete",
+        "tus": 8,
+        "fam": "misc_kernel"
+      },
+      {
+        "sym": "page_offset_base",
+        "tus": 7,
+        "fam": "other"
+      },
+      {
+        "sym": "dev_driver_string",
+        "tus": 7,
+        "fam": "other"
+      },
+      {
+        "sym": "vmemmap_base",
+        "tus": 7,
+        "fam": "other"
+      },
+      {
+        "sym": "phys_base",
+        "tus": 7,
+        "fam": "other"
+      },
+      {
+        "sym": "ath11k_dbg_dump",
+        "tus": 7,
+        "fam": "print"
+      },
+      {
+        "sym": "queue_work_on",
+        "tus": 7,
+        "fam": "work_timer"
+      },
+      {
+        "sym": "ath11k_hal_srng_src_get_next_entry",
+        "tus": 6,
+        "fam": "print"
+      },
+      {
+        "sym": "__SCT__WARN_trap",
+        "tus": 6,
+        "fam": "other"
+      },
+      {
+        "sym": "ath11k_hal_srng_access_begin",
+        "tus": 6,
+        "fam": "print"
+      },
+      {
+        "sym": "ath11k_hal_srng_access_end",
+        "tus": 6,
+        "fam": "print"
+      },
+      {
+        "sym": "skb_put",
+        "tus": 6,
+        "fam": "skb"
+      },
+      {
+        "sym": "is_vmalloc_addr",
+        "tus": 6,
+        "fam": "other"
+      },
+      {
+        "sym": "dma_map_page_attrs",
+        "tus": 6,
+        "fam": "dma_mmio"
+      }
+    ]
+  },
+  "ath10k": {
+    "tu_count": 22,
+    "unique_undef": 500,
+    "families": {
+      "print": 341,
+      "other": 203,
+      "mac80211": 75,
+      "locking": 70,
+      "skb": 50,
+      "alloc": 45,
+      "misc_kernel": 38,
+      "dma_mmio": 31,
+      "work_timer": 21,
+      "bus": 17,
+      "firmware": 4,
+      "debugfs": 3
+    },
+    "top_tus": [
+      {
+        "file": "core.o",
+        "n": 128,
+        "sample": [
+          "__ath10k_dbg",
+          "__init_swait_queue_head",
+          "__init_waitqueue_head",
+          "__this_module",
+          "__wake_up",
+          "_ath10k_coredump_get_mem_layout",
+          "_ctype",
+          "alloc_netdev_dummy",
+          "alloc_workqueue_noprof",
+          "ath10k_bmi_done",
+          "ath10k_bmi_execute",
+          "ath10k_bmi_fast_download"
+        ]
+      },
+      {
+        "file": "mac.o",
+        "n": 127,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__cfg80211_get_bss",
+          "__ieee80211_schedule_txq",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__kmalloc_noprof",
+          "__local_bh_enable_ip",
+          "__msecs_to_jiffies",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock"
+        ]
+      },
+      {
+        "file": "pci.o",
+        "n": 113,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_ce_rx_num_free_bufs",
+          "__ath10k_ce_send_revert",
+          "__ath10k_dbg",
+          "__const_udelay",
+          "__dma_sync_single_for_cpu",
+          "__dma_sync_single_for_device",
+          "__kmalloc_noprof",
+          "__napi_schedule",
+          "__netdev_alloc_skb",
+          "__netif_napi_del_locked",
+          "__pci_register_driver"
+        ]
+      },
+      {
+        "file": "wmi.o",
+        "n": 86,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__ath10k_scan_finish",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__kmalloc_large_noprof",
+          "__local_bh_enable_ip",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__wake_up",
+          "_ctype"
+        ]
+      },
+      {
+        "file": "wmi-tlv.o",
+        "n": 73,
+        "sample": [
+          "__ath10k_dbg",
+          "__kmalloc_cache_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_debug_mask",
+          "ath10k_get_arvif",
+          "ath10k_mac_handle_tx_pause_vdev",
+          "ath10k_mac_rfkill_enable_radio",
+          "ath10k_p2p_noa_update_by_vdev_id",
+          "ath10k_peer_find"
+        ]
+      },
+      {
+        "file": "htt_rx.o",
+        "n": 71,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__ieee80211_schedule_txq",
+          "__kmalloc_large_noprof",
+          "__local_bh_enable_ip",
+          "__netdev_alloc_skb",
+          "__preempt_count",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "_raw_spin_lock_bh",
+          "_raw_spin_lock_irqsave",
+          "_raw_spin_unlock_bh"
+        ]
+      },
+      {
+        "file": "debug.o",
+        "n": 49,
+        "sample": [
+          "___ratelimit",
+          "__init_swait_queue_head",
+          "__kmalloc_cache_noprof",
+          "__this_module",
+          "_copy_from_user",
+          "_copy_to_user",
+          "_dev_err",
+          "_dev_info",
+          "_dev_printk",
+          "_dev_warn",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh"
+        ]
+      },
+      {
+        "file": "htt_tx.o",
+        "n": 45,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__dma_sync_single_for_device",
+          "__kfifo_alloc_node",
+          "__kfifo_free",
+          "__kmalloc_cache_noprof",
+          "__wake_up",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_dbg_dump",
+          "ath10k_debug_mask",
+          "ath10k_err"
+        ]
+      },
+      {
+        "file": "htc.o",
+        "n": 34,
+        "sample": [
+          "__SCT__WARN_trap",
+          "__ath10k_dbg",
+          "__const_udelay",
+          "__init_swait_queue_head",
+          "__netdev_alloc_skb",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_dbg_dump",
+          "ath10k_debug_mask",
+          "ath10k_err",
+          "ath10k_warn",
+          "cancel_work_sync"
+        ]
+      },
+      {
+        "file": "testmode.o",
+        "n": 29,
+        "sample": [
+          "__ath10k_dbg",
+          "__cfg80211_alloc_event_skb",
+          "__cfg80211_alloc_reply_skb",
+          "__cfg80211_send_event_skb",
+          "__kmalloc_cache_noprof",
+          "__nla_parse",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_core_fetch_firmware_api_n",
+          "ath10k_core_start",
+          "ath10k_core_stop",
+          "ath10k_dbg_dump"
+        ]
+      },
+      {
+        "file": "txrx.o",
+        "n": 24,
+        "sample": [
+          "__ath10k_dbg",
+          "__kmalloc_cache_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__wake_up",
+          "_find_first_bit",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_debug_mask",
+          "ath10k_htt_tx_dec_pending",
+          "ath10k_htt_tx_free_msdu_id",
+          "ath10k_mac_tx_frm_has_freq"
+        ]
+      },
+      {
+        "file": "debugfs_sta.o",
+        "n": 20,
+        "sample": [
+          "__kmalloc_large_noprof",
+          "__rcu_read_lock",
+          "__rcu_read_unlock",
+          "__this_module",
+          "_raw_spin_lock_bh",
+          "_raw_spin_unlock_bh",
+          "ath10k_peer_find_by_id",
+          "ath10k_warn",
+          "ath10k_wmi_cmd_send",
+          "debugfs_create_file_full",
+          "default_llseek",
+          "ieee80211_find_sta_by_ifaddr"
+        ]
+      }
+    ],
+    "easiest_tus": [
+      {
+        "file": "leds.o",
+        "n": 5,
+        "hard": 0,
+        "families": {
+          "print": 1,
+          "other": 2,
+          "locking": 2
+        }
+      },
+      {
+        "file": "bmi.o",
+        "n": 6,
+        "hard": 0,
+        "families": {
+          "print": 3,
+          "alloc": 3
+        }
+      },
+      {
+        "file": "coredump.o",
+        "n": 11,
+        "hard": 0,
+        "families": {
+          "print": 2,
+          "other": 5,
+          "misc_kernel": 1,
+          "locking": 2,
+          "alloc": 1
+        }
+      },
+      {
+        "file": "hw.o",
+        "n": 13,
+        "hard": 0,
+        "families": {
+          "print": 8,
+          "other": 1,
+          "locking": 4
+        }
+      },
+      {
+        "file": "htt.o",
+        "n": 15,
+        "hard": 0,
+        "families": {
+          "print": 13,
+          "other": 1,
+          "misc_kernel": 1
+        }
+      },
+      {
+        "file": "p2p.o",
+        "n": 5,
+        "hard": 1,
+        "families": {
+          "alloc": 2,
+          "locking": 2,
+          "mac80211": 1
+        }
+      },
+      {
+        "file": "thermal.o",
+        "n": 15,
+        "hard": 1,
+        "families": {
+          "locking": 4,
+          "print": 3,
+          "misc_kernel": 2,
+          "bus": 1,
+          "other": 5
+        }
+      },
+      {
+        "file": "debugfs_sta.o",
+        "n": 20,
+        "hard": 1,
+        "families": {
+          "alloc": 2,
+          "locking": 6,
+          "other": 7,
+          "print": 3,
+          "debugfs": 1,
+          "mac80211": 1
+        }
+      },
+      {
+        "file": "testmode.o",
+        "n": 29,
+        "hard": 1,
+        "families": {
+          "print": 13,
+          "other": 6,
+          "alloc": 3,
+          "locking": 4,
+          "mac80211": 1,
+          "firmware": 2
+        }
+      },
+      {
+        "file": "debug.o",
+        "n": 49,
+        "hard": 1,
+        "families": {
+          "other": 20,
+          "alloc": 5,
+          "print": 12,
+          "locking": 4,
+          "misc_kernel": 3,
+          "debugfs": 2,
+          "mac80211": 1,
+          "work_timer": 2
+        }
+      },
+      {
+        "file": "swap.o",
+        "n": 8,
+        "hard": 2,
+        "families": {
+          "print": 5,
+          "alloc": 1,
+          "dma_mmio": 2
+        }
+      },
+      {
+        "file": "ce.o",
+        "n": 10,
+        "hard": 2,
+        "families": {
+          "print": 4,
+          "alloc": 2,
+          "locking": 2,
+          "dma_mmio": 2
+        }
+      }
+    ],
+    "top_symbols": [
+      {
+        "sym": "ath10k_warn",
+        "tus": 19,
+        "fam": "print"
+      },
+      {
+        "sym": "__ath10k_dbg",
+        "tus": 15,
+        "fam": "print"
+      },
+      {
+        "sym": "kfree",
+        "tus": 15,
+        "fam": "alloc"
+      },
+      {
+        "sym": "ath10k_debug_mask",
+        "tus": 15,
+        "fam": "print"
+      },
+      {
+        "sym": "_raw_spin_lock_bh",
+        "tus": 15,
+        "fam": "locking"
+      },
+      {
+        "sym": "_raw_spin_unlock_bh",
+        "tus": 15,
+        "fam": "locking"
+      },
+      {
+        "sym": "ath10k_err",
+        "tus": 12,
+        "fam": "print"
+      },
+      {
+        "sym": "mutex_unlock",
+        "tus": 11,
+        "fam": "locking"
+      },
+      {
+        "sym": "mutex_lock",
+        "tus": 11,
+        "fam": "locking"
+      },
+      {
+        "sym": "kmalloc_caches",
+        "tus": 9,
+        "fam": "alloc"
+      },
+      {
+        "sym": "__kmalloc_cache_noprof",
+        "tus": 9,
+        "fam": "alloc"
+      },
+      {
+        "sym": "complete",
+        "tus": 9,
+        "fam": "misc_kernel"
+      },
+      {
+        "sym": "ath10k_wmi_cmd_send",
+        "tus": 9,
+        "fam": "print"
+      },
+      {
+        "sym": "wait_for_completion_timeout",
+        "tus": 8,
+        "fam": "misc_kernel"
+      },
+      {
+        "sym": "dma_free_attrs",
+        "tus": 7,
+        "fam": "dma_mmio"
+      },
+      {
+        "sym": "dma_alloc_attrs",
+        "tus": 7,
+        "fam": "dma_mmio"
+      },
+      {
+        "sym": "ath10k_dbg_dump",
+        "tus": 7,
+        "fam": "print"
+      },
+      {
+        "sym": "skb_pull",
+        "tus": 7,
+        "fam": "skb"
+      },
+      {
+        "sym": "skb_put",
+        "tus": 7,
+        "fam": "skb"
+      },
+      {
+        "sym": "dma_unmap_page_attrs",
+        "tus": 7,
+        "fam": "dma_mmio"
+      },
+      {
+        "sym": "__rcu_read_unlock",
+        "tus": 6,
+        "fam": "locking"
+      },
+      {
+        "sym": "__rcu_read_lock",
+        "tus": 6,
+        "fam": "locking"
+      },
+      {
+        "sym": "dev_kfree_skb_any_reason",
+        "tus": 6,
+        "fam": "skb"
+      },
+      {
+        "sym": "page_offset_base",
+        "tus": 6,
+        "fam": "other"
+      },
+      {
+        "sym": "__SCT__WARN_trap",
+        "tus": 6,
+        "fam": "other"
+      },
+      {
+        "sym": "skb_push",
+        "tus": 6,
+        "fam": "skb"
+      },
+      {
+        "sym": "dev_driver_string",
+        "tus": 6,
+        "fam": "other"
+      },
+      {
+        "sym": "vmemmap_base",
+        "tus": 6,
+        "fam": "other"
+      },
+      {
+        "sym": "skb_trim",
+        "tus": 6,
+        "fam": "skb"
+      },
+      {
+        "sym": "phys_base",
+        "tus": 6,
+        "fam": "other"
+      }
+    ]
+  }
+}

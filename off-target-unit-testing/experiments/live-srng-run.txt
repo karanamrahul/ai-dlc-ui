@@ -1,0 +1,2 @@
+./test_srng_host
+srng host tests: 5021 checks, 0 failures

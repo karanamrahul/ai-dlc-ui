@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1688" width="390" height="1688" role="img" aria-labelledby="p-title p-desc">
+  <title id="p-title">Figure 1. Public NSS host software architecture, phone layout</title>
+  <desc id="p-desc">Phone-width architecture figure with stack, rings, boxes, and recorded arrows.</desc>
+  <defs>
+    <marker id="parr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1b2430"/>
+    </marker>
+    <marker id="ppkt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f5f5c"/>
+    </marker>
+    <marker id="pex" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9f1239"/>
+    </marker>
+    <style>
+      .ink { fill: #1b2430; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .box { fill: #fffdf8; stroke: #1b2430; stroke-width: 1.5; }
+      .muted { fill: #4b5968; }
+    </style>
+  </defs>
+  <rect width="390" height="1688" fill="#ffffff"/>
+
+  <rect x="28" y="16" width="14" height="14" fill="#dbe7f5" stroke="#1e3a5f"/>
+  <rect x="23" y="21" width="14" height="14" fill="#c5d7ee" stroke="#1e3a5f"/>
+  <rect x="18" y="26" width="14" height="14" fill="#adc6e4" stroke="#1e3a5f"/>
+  <text class="ink" x="50" y="34" font-size="15" font-weight="700">Linux host path</text>
+  <text class="ink muted" x="50" y="50" font-size="11">stack = host call / control</text>
+
+  <rect class="box" x="16" y="62" width="346" height="52"/>
+  <text class="ink" x="28" y="84" font-size="14" font-weight="700">Linux networking</text>
+  <text class="ink muted" x="28" y="102" font-size="11">net/ and drivers/net; exception returns here</text>
+
+  <rect class="box" x="16" y="124" width="346" height="50"/>
+  <text class="ink" x="28" y="146" font-size="14" font-weight="700">nss-clients</text>
+  <text class="ink muted" x="28" y="162" font-size="11">clients using the NSS driver</text>
+
+  <rect class="box" x="16" y="184" width="346" height="50"/>
+  <text class="ink" x="28" y="206" font-size="14" font-weight="700">qca-nss-ecm</text>
+  <text class="ink muted" x="28" y="222" font-size="11">frontends/nss, /ppe, /sfe; slow path delay</text>
+
+  <rect class="box" x="16" y="244" width="346" height="50"/>
+  <text class="ink" x="28" y="266" font-size="14" font-weight="700">nss-ppe</text>
+  <text class="ink muted" x="28" y="282" font-size="11">sibling drv/clients; default branch mismatch</text>
+
+  <line x1="189" y1="294" x2="189" y2="322" stroke="#1b2430" stroke-width="1.5" marker-end="url(#parr)"/>
+  <text class="ink" x="198" y="314" font-size="11">clients → nss-drv</text>
+
+  <rect x="16" y="322" width="346" height="26" fill="#eef2f6" stroke="#1b2430" stroke-width="1.6"/>
+  <rect x="16" y="348" width="346" height="490" fill="none" stroke="#1b2430" stroke-width="1.6"/>
+  <text class="ink" x="28" y="340" font-size="14" font-weight="700">nss-drv · qca-nss-drv</text>
+
+  <rect class="box" x="36" y="360" width="306" height="52"/>
+  <text class="ink" x="48" y="382" font-size="14" font-weight="700">nss-hal</text>
+  <text class="ink muted" x="48" y="398" font-size="11">request_firmware, load_addr, DT flags</text>
+
+  <rect x="36" y="422" width="306" height="52" fill="#eef7fc" stroke="#0369a1" stroke-width="1.5"/>
+  <text class="ink" x="48" y="444" font-size="14" font-weight="700">Wi-Fi offload</text>
+  <text class="ink muted" x="48" y="460" font-size="11">WIFIOFFLOAD gate, nss_wifi, mesh send</text>
+
+  <rect class="box" x="36" y="484" width="306" height="52"/>
+  <text class="ink" x="48" y="506" font-size="14" font-weight="700">nss_ppe host node</text>
+  <text class="ink muted" x="48" y="522" font-size="11">nss_ppe.c; ipq60xx / ipq807x gate</text>
+
+  <rect x="36" y="546" width="306" height="52" fill="#f3f7ea" stroke="#3f6212" stroke-width="1.5"/>
+  <text class="ink" x="48" y="568" font-size="14" font-weight="700">nss_data_plane</text>
+  <text class="ink muted" x="48" y="584" font-size="11">nss-dp callbacks; phys_if ring addresses</text>
+
+  <!-- mesh send on left gutter, clear of later boxes -->
+  <path d="M 36 448 L 22 448 L 22 700 L 78 700" fill="none" stroke="#0f5f5c" stroke-width="1.5" marker-end="url(#ppkt)"/>
+  <text class="ink" x="26" y="668" font-size="10" fill="#0f5f5c">mesh</text>
+
+  <circle cx="110" cy="700" r="46" fill="#e7f6f5" stroke="#0f5f5c" stroke-width="8"/>
+  <circle cx="110" cy="700" r="25" fill="#fff" stroke="#0f5f5c"/>
+  <text class="ink" x="110" y="696" text-anchor="middle" font-size="13" font-weight="700">H2N</text>
+  <text class="ink" x="110" y="712" text-anchor="middle" font-size="10">rings</text>
+  <text class="ink" x="110" y="760" text-anchor="middle" font-size="11">host → NSS</text>
+
+  <circle cx="268" cy="700" r="46" fill="#eef4fb" stroke="#1e3a5f" stroke-width="8"/>
+  <circle cx="268" cy="700" r="25" fill="#fff" stroke="#1e3a5f"/>
+  <text class="ink" x="268" y="696" text-anchor="middle" font-size="13" font-weight="700">N2H</text>
+  <text class="ink" x="268" y="712" text-anchor="middle" font-size="10">rings</text>
+  <text class="ink" x="268" y="760" text-anchor="middle" font-size="11">NSS → host</text>
+
+  <text class="ink muted" x="36" y="788" font-size="11">Maxima 16 / 15. IPQ807x: 11 / 5, size 128.</text>
+  <text class="ink muted" x="36" y="804" font-size="11">H2N spinlock; NAPI; N2H empty-buffer node.</text>
+  <text class="ink muted" x="36" y="820" font-size="11">Which image owns which ring: unknown.</text>
+
+  <rect x="16" y="868" width="168" height="70" fill="#f4eefc" stroke="#5b3d8f" stroke-width="1.5"/>
+  <text class="ink" x="28" y="894" font-size="13" font-weight="700">qca-nss0.bin</text>
+  <text class="ink muted" x="28" y="912" font-size="11">NSS_AP0_IMAGE</text>
+  <text class="ink muted" x="28" y="928" font-size="11">internals unknown</text>
+
+  <rect x="194" y="868" width="168" height="70" fill="#f4eefc" stroke="#5b3d8f" stroke-width="1.5"/>
+  <text class="ink" x="206" y="894" font-size="13" font-weight="700">qca-nss1.bin</text>
+  <text class="ink muted" x="206" y="912" font-size="11">NSS_AP1_IMAGE</text>
+  <text class="ink muted" x="206" y="928" font-size="11">loaded by nss-hal</text>
+
+  <path d="M 110 772 L 110 868" fill="none" stroke="#0f5f5c" stroke-width="1.5" marker-end="url(#ppkt)"/>
+  <path d="M 268 772 L 268 868" fill="none" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#parr)"/>
+  <text class="ink" x="118" y="858" font-size="10">H2N / N2H exchange · nss-hal loads both</text>
+
+  <rect x="16" y="958" width="346" height="62" fill="#f3f7ea" stroke="#3f6212" stroke-width="1.5"/>
+  <text class="ink" x="28" y="984" font-size="14" font-weight="700">nss-dp</text>
+  <text class="ink muted" x="28" y="1002" font-size="11">Ethernet dataplane; SSDK if PPE support</text>
+  <path d="M 342 572 L 378 572 L 378 989 L 362 989" fill="none" stroke="#3f6212" stroke-width="1.5" marker-end="url(#parr)"/>
+  <text class="ink" x="300" y="950" font-size="11" fill="#3f6212">attach</text>
+
+  <rect x="16" y="1040" width="346" height="70" fill="#fff1f3" stroke="#9f1239" stroke-width="1.5"/>
+  <text class="ink" x="28" y="1062" font-size="14" font-weight="700">Exception back to Linux</text>
+  <text class="ink muted" x="28" y="1080" font-size="11">commit title: exception packets to host</text>
+  <text class="ink muted" x="28" y="1096" font-size="11">ECM slow path; opcode not recorded</text>
+  <path d="M 362 1075 L 378 1075 L 378 88 L 362 88" fill="none" stroke="#9f1239" stroke-width="1.5" marker-end="url(#pex)"/>
+
+  <rect x="16" y="1130" width="358" height="538" fill="#fafafa" stroke="#1b2430"/>
+  <text class="ink" x="28" y="1134" font-size="14" font-weight="700">Legend</text>
+  <rect class="box" x="28" y="1150" width="22" height="14"/>
+  <text class="ink" x="58" y="1162" font-size="12">box = recorded module</text>
+  <circle cx="39" cy="1186" r="10" fill="#e7f6f5" stroke="#0f5f5c" stroke-width="3"/>
+  <text class="ink" x="58" y="1190" font-size="12">ring = H2N or N2H queue</text>
+  <rect x="34" y="1206" width="10" height="10" fill="#dbe7f5" stroke="#1e3a5f"/>
+  <rect x="30" y="1210" width="10" height="10" fill="#c5d7ee" stroke="#1e3a5f"/>
+  <rect x="26" y="1214" width="10" height="10" fill="#adc6e4" stroke="#1e3a5f"/>
+  <text class="ink" x="58" y="1222" font-size="12">stack = Linux host path</text>
+  <line x1="28" y1="1246" x2="52" y2="1246" stroke="#1b2430" stroke-width="1.5" marker-end="url(#parr)"/>
+  <text class="ink" x="58" y="1250" font-size="12">solid arrow = recorded connection</text>
+  <line x1="28" y1="1272" x2="52" y2="1272" stroke="#9f1239" stroke-width="1.5" marker-end="url(#pex)"/>
+  <text class="ink" x="58" y="1276" font-size="12">exception = named host return</text>
+  <text class="ink muted" x="28" y="1308" font-size="12">Unknown, omitted as wires:</text>
+  <text class="ink muted" x="28" y="1328" font-size="12">firmware internals; radio path;</text>
+  <text class="ink muted" x="28" y="1346" font-size="12">named ECM / nss-ppe APIs;</text>
+  <text class="ink muted" x="28" y="1364" font-size="12">exception opcode; mainline PPE</text>
+  <text class="ink muted" x="28" y="1382" font-size="12">as the NSS firmware interface.</text>
+  <text class="ink muted" x="28" y="1414" font-size="12">Facts: recorded public-tree notes</text>
+  <text class="ink muted" x="28" y="1432" font-size="12">only. Not a hardware spec.</text>
+  <text class="ink muted" x="28" y="1462" font-size="12">Bombadil Broadband public NSS</text>
+  <text class="ink muted" x="28" y="1480" font-size="12">host software, module level.</text>
+</svg>

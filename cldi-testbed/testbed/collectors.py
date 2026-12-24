@@ -213,7 +213,7 @@ def recycler(t, cfg):
     d = cfg.get("dir")
     names = t.listdir(d) if d else None
     if not names:
-        return NA(f"{d} not present (not a QSDK kernel, or recycler disabled)")
+        return NA(f"{d} not present (not a Bree SDK kernel, or recycler disabled)")
     vals = {}
     for n in names:
         kv = parse_kv(t.read_file(f"{d}/{n}") or "")

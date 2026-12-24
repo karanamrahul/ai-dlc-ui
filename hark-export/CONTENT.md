@@ -10,11 +10,11 @@ Setup · Gates · Scenarios · Drivers · Real vs sim · Start
 
 ## Hero
 
-- Badge: For Rahul · QSDK 12.5 · 2 Alder boards
+- Badge: For the Fellowship · Bree SDK 12.5 · 2 Entwood boards
 - Title: Wi-Fi Patch QA: How Every Scenario Connects
 - Body: Testing a patch has two halves. Static, with no board: what the patch touches and where the same bug may live. Dynamic, on the boards: only the scenarios it touches, baseline then patched, judged by gates.
 - Stack: Host driver ath10k/ath11k/ath12k · WLAN FW · NSS + NSS FW · SKB recycler
-- Next step: Run the testbed on the Alder boards with a baseline image. Start with `slo_assoc_basic` and `peer_churn`.
+- Next step: Run the testbed on the Entwood boards with a baseline image. Start with `slo_assoc_basic` and `peer_churn`.
 
 ## Setup — two-board
 
@@ -55,18 +55,18 @@ Live finding called out on Hark: FW crash — possible ath12k twin of an ath11k 
 
 ## Drivers
 
-Most scenarios apply to every driver; MLO and QSDK parts do not. On Alder (ath12k-class), "all" rows run on ath12k only.
+Most scenarios apply to every driver; MLO and Bree SDK parts do not. On Entwood (ath12k-class), "all" rows run on ath12k only.
 
 ## Real vs sim
 
 - Static results: REAL on upstream Linux
 - Testbed results: SIMULATED (pipeline proof)
-- On Alder boards: not run yet
+- On Entwood boards: not run yet
 - KPIs on Hark: 6 upstream commits · 44s static · 4 seeded faults · 0 false alarms across 5 seeds
 
 ## Start — five steps to CI
 
-1. Configure — fill `boards.json` (IPs, interfaces, driver, QSDK flags)
+1. Configure — fill `boards.json` (IPs, interfaces, driver, Bree SDK flags)
 2. Debug image — enable kmemleak and GCOV
 3. Baseline — run `slo_assoc_basic` + `peer_churn` twice; confirm noise is low
 4. Prove the gates — known-bad historical patch; confirm gates fire

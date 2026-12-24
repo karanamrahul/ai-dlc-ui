@@ -71,7 +71,7 @@
           "ath11k": "echo 1 > /sys/kernel/debug/ath11k/*/mac0/simulate_radar",
           "ath12k": "echo 1 > {debugfs_dev}/mac0/simulate_radar"
         },
-        "placeholder": "radar simulation debugfs node not verified for ath12k / QSDK 12.5",
+        "placeholder": "radar simulation debugfs node not verified for ath12k / Bree SDK 12.5",
         "wait_s": 10
       },
       {

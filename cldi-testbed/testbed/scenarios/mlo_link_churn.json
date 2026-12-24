@@ -86,7 +86,7 @@
         "on": "dut",
         "action": "mlo_link_del",
         "cmd": "hostapd_cli -i {mld_ap_if} link_remove {mlo_link_b}",
-        "placeholder": "ML reconfiguration link removal command differs across hostapd/QSDK versions; set command_overrides.mlo_link_churn.link_del",
+        "placeholder": "ML reconfiguration link removal command differs across hostapd/Bree SDK versions; set command_overrides.mlo_link_churn.link_del",
         "wait_s": 3
       },
       {
@@ -102,7 +102,7 @@
         "on": "dut",
         "action": "mlo_link_add",
         "cmd": "hostapd_cli -i {mld_ap_if} link_add {mlo_link_b}",
-        "placeholder": "link re-add command is QSDK/hostapd-version specific (may be 'disable/enable' of the affiliated BSS); set command_overrides.mlo_link_churn.link_add",
+        "placeholder": "link re-add command is Bree SDK/hostapd-version specific (may be 'disable/enable' of the affiliated BSS); set command_overrides.mlo_link_churn.link_add",
         "wait_s": 5
       },
       {

@@ -76,7 +76,7 @@
         "on": "dut",
         "action": "check",
         "cmd": "test -d /sys/kernel/debug/qca-nss-drv/stats",
-        "placeholder": "NSS stats path is QSDK-version specific; confirms offload is active",
+        "placeholder": "NSS stats path is Bree SDK-version specific; confirms offload is active",
         "ignore_rc": true
       }
     ],

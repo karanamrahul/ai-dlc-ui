@@ -5,9 +5,9 @@
 # Patch QA report: candidate vs baseline
 
 - Overall: **FAIL**
-- DUT: name=alder-1, driver=ath12k, chip=QCN9274 (VERIFY), platform=IPQ95xx 'Alder' reference board (VERIFY), qsdk=True, capabilities=['mlo', 'dfs', 'nss', 'recycler']
-- Baseline image: QSDK 12.5 SIMULATED image (baseline)
-- Candidate image: QSDK 12.5 SIMULATED image (candidate)
+- DUT: name=entwood-1, driver=ath12k, chip=QCN9274 (VERIFY), platform=IPQ95xx 'Entwood' reference board (VERIFY), qsdk=True, capabilities=['mlo', 'dfs', 'nss', 'recycler']
+- Baseline image: Bree SDK 12.5 SIMULATED image (baseline)
+- Candidate image: Bree SDK 12.5 SIMULATED image (candidate)
 - Generated: 2026-11-20T07:30:01+00:00
 
 Seeded faults in this simulated candidate:

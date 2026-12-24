@@ -1,4 +1,4 @@
-# Two Alder boards — DUT + peer generator.
+# Two Entwood boards — DUT + peer generator.
 
 boards:
   dut_ap:
