@@ -3,198 +3,788 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reviewing Public NSS and Linux Networking Code</title>
+<title>Code-review architecture for the public NSS trees</title>
 <style>
-body { margin: 0; background: #f4f1ea; color: #1c1915; font: 16.5px/1.5 Georgia, "Times New Roman", serif; }
-main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.3rem 3rem; background: #fffdf8; }
-h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 0.7rem; }
-h2 { font-size: 1.2rem; margin: 1.35rem 0 0.4rem; }
-h3 { font-size: 1.02rem; margin: 0.95rem 0 0.3rem; }
-p { margin: 0.45rem 0; }
-p.ref { margin: 0.15rem 0; font-size: 0.92rem; }
-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.84em; }
-table { border-collapse: collapse; width: 100%; margin: 0.55rem 0 0.8rem; font-size: 0.78rem; }
-th, td { border: 1px solid #d5cdc0; padding: 0.22rem 0.35rem; text-align: left; vertical-align: top; word-break: break-all; }
-th { background: #f3efe6; }
-ol { margin: 0.35rem 0 0.7rem 1.2rem; }
-a { color: #1d4e89; }
-@page { size: letter; margin: 0.75in; }
-@media print {
-  body { background: white; font-size: 11pt; line-height: 1.35; }
-  main { max-width: none; padding: 0; background: white; }
-}
+:root{--ink:#1d232b;--mut:#55606d;--line:#d5dae0;--bg:#fff;--soft:#f5f7f9;--link:#174f86}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Georgia,"Times New Roman",serif}
+main{width:min(52rem,100% - 36px);margin:0 auto;padding:40px 0 72px;overflow-wrap:break-word}
+h1,h2,h3,nav,table,.flow,.cap,.refs{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1{font-size:clamp(1.55rem,5vw,2.15rem);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+h2{font-size:1.35rem;margin:2.4em 0 .6em;padding-top:.6em;border-top:1px solid var(--line);line-height:1.3}
+h3{font-size:1.08rem;margin:1.8em 0 .5em}p{margin:0 0 1em}li{margin:.3em 0}
+a{color:var(--link)}a.cite{text-decoration:none;white-space:nowrap}a.cite:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code{font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:.08em .28em;border-radius:3px;overflow-wrap:anywhere}
+nav{margin:22px 0;font-size:.95rem}nav details{border:1px solid var(--line);border-radius:6px;padding:10px 14px}summary{cursor:pointer;font-weight:600}nav ul{list-style:none;padding:0;margin:8px 0 0}
+.cap{font-size:.93rem;line-height:1.45;margin:1.8em 0 .6em}
+.tw{margin:0 0 1.6em}table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.45}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:7px 10px 7px 0;vertical-align:bottom}td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+.st{display:inline-block;font-weight:600;font-size:.8rem;padding:1px 7px;border-radius:3px;border:1px solid}
+.ok{color:#17603a;background:#eef8f1}.no{color:#96281b;background:#fdf1ef}.nm{color:#4d5560;background:#f2f4f6}.lit{color:#7a5200;background:#fdf7e8}
+.flow{max-width:36rem;margin:0 auto 2em}.step{display:flex;gap:12px;border:1px solid #9aa7b5;border-radius:6px;padding:11px 14px;background:#fff;position:relative;margin-bottom:22px;font-size:.92rem;line-height:1.42}
+.step:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-17px;border:7px solid transparent;border-top-color:#64727f;border-bottom:0;transform:translateX(-50%)}
+.step p{margin:2px 0 0;color:var(--mut)}.step .exit{color:#7a3a12;font-size:.86rem}.num{font-weight:700;min-width:1.4em;color:var(--link)}.io{background:var(--soft)}.io .num{min-width:3em}
+.refs{list-style:none;padding:0;font-size:.84rem;line-height:1.45}.refs li{display:flex;gap:8px;padding:5px 0;scroll-margin-top:12px}.rn{flex:0 0 3em;color:var(--mut)}.refs li>span:last-child{min-width:0;overflow-wrap:anywhere}li:target{background:#fff6d6}
+@media(max-width:680px){body{font-size:16.5px}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody,tr,td{display:block;width:100%}
+tr{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:10px}td{border:0;padding:5px 0;text-align:left!important}td:not([data-label=""])::before{content:attr(data-label);display:block;font-size:.74rem;font-weight:600;color:var(--mut)}td:empty{display:none}}
+@media print{nav{display:none}body{font-size:11pt}tr,.step{break-inside:avoid}}
 </style>
 </head>
 <body>
 <main>
-<h1>Reviewing Public NSS and Linux Networking Code: Layout, Source Checks, and What Would Be Required to Measure Review Accuracy</h1>
-<p>Research paper. 24 December 2026. Every figure and citation below is taken from the evidence files listed in the methods note. This paper reports no review-accuracy percentage. It does not claim that every Linux networking module, or every public NSS branch, was source-reviewed.</p>
-<h2>Abstract</h2>
-<p>A code-review agent aimed at public Networking Subsystem (NSS) drivers and Linux kernel networking has to work on trees whose public layout is large, whose default branches are often stale migration heads, and whose packet path depends on descriptor rings, <code>sk_buff</code> lifetime, and kernel versions the driver source itself names. Public studies of human review show that defect comments are a minority of review comments, that unfamiliar code takes longer, and that security defects needing wider context are often missed. Published machine-learning reviewers show limited exact match to human comments, low acceptance in live studies, and high hallucination or false-positive rates on benchmarks. Feedback loops that do improve a deployed system use sparse thumbs, sampled precision labels, and outcome proxies that the same papers say are incomplete.</p>
-<p>The source work recorded here cloned public trees, listed directories, ran <code>checkpatch.pl</code>, built a mainline Linux <code>defconfig</code> kernel, attempted out-of-tree NSS builds against that kernel, and ran a subset of <code>tools/testing/selftests/net</code> on the host kernel. Those checks produced style counts, build exit codes, and selftest results. They did not produce a labeled review set, a human accept/reject judgment of review comments, or an accuracy score. NeoSigma and RELAI are general agent-evaluation products. Neither publishes a review-comment benchmark, and neither was run on Linux or NSS. Measuring review accuracy would require a SHA-pinned corpus, a written rubric, independent human labels, and a scoring procedure that keeps style, functional defects, and comment usefulness separate.</p>
-<h2>1. The problem</h2>
-<p>Kernel networking review is public, slow to automate, and easy to measure with the wrong unit. Linux documentation says patches should be checked with <code>scripts/checkpatch.pl</code>, and the same documentation calls checkpatch a guide rather than a replacement for human judgment, and says the script is not always right [1][2]. Netdev review covers <code>net/</code> and <code>drivers/net</code>, expects public discussion, and asks driver fixes to say which hardware was used [3]. A <code>Reviewed-by</code> tag is an opinion that a technical review found no known serious issue, not a warranty [1].</p>
-<p>Human studies at Microsoft found defect comments to be a minority of the sample. In Bacchelli and Bird’s classification of 570 comments, code improvements were 165 comments (29%) and defect comments were 78 (14%); of those defect comments, 65 were logical issues [4]. Czerwonka, Greiler, and Tilford wrote that only about 15% of reviewer comments indicate a possible defect, while feedback related to long-term maintainability comprises at least 50% [5]. Mäntylä and Lassenius reported that 75 percent of defects found in review do not affect visible functionality; industrial reviews in their table were 71.1% evolvability defects, 21.4% functional defects, and 7.5% false positives [6]. An automated reviewer scored on “did it find bugs” is therefore being scored on a task that human review itself does not treat as the majority of comments.</p>
-<p>Familiarity changes the comments. In the Bacchelli and Bird survey, 798 of 873 programmers (91%) said reviewing unfamiliar files takes longer, and 716 (82%) said reviewers familiar with the changed files give different feedback [4]. Bosu, Greiler, and Bird, using a classifier whose reported precision and recall were between 85% and 90%, found overall usefulness density of 65.5%, and found reviewers who had reviewed a file before almost twice as useful (65%–71%) as first-time reviewers of that file (32%–37%) [7]. Those usefulness percentages are classifier outputs. Paul, Turzo, and Bosu found that, in Chromium OS reviews, improper input validation was undetected in about 88% of 72 occurrences, while no uses of dangerous functions such as <code>strcpy</code> escaped review in their sample [8]. A local style check and a lifetime check that needs wider context are different tasks.</p>
-<p>Public NSS driver trees add a second problem. The core driver <code>nss-drv</code> is public on CodeLinaro, and a lore.kernel.org search for <code>nss-drv</code> returns a 2015 <code>nss-gmac</code> discussion rather than a review thread for the core driver [9]. Mainline <code>drivers/net/ethernet/qualcomm/</code> contains <code>emac</code>, <code>ppe</code>, QCA7000 files, and <code>rmnet</code>, and does not contain <code>nss-drv</code>, <code>nss-dp</code>, or <code>nss-gmac</code> [9][10]. A reviewer, human or automated, has to choose a branch, a SoC Makefile path, and a kernel version before a comment about skb reuse or PPE mapping is even well formed.</p>
-<p>The evaluation problem is separate from the reading problem. No review-accuracy experiment was run on these trees [11]. Published tools that people might reach for, including NeoSigma and RELAI, do not ship a Linux or NSS comment scorer [12]. The rest of this paper separates what the public trees contain, what source reads actually recorded, what the measured checks did and did not show, and what a later accuracy study would still need.</p>
-<h2>2. Public NSS and Linux layout</h2>
-<h3>2.1 Linux networking layout at one commit</h3>
-<p>The Linux checkout used for layout and for the kernel build was <code><a href="https://github.com/torvalds/linux.git">https://github.com/torvalds/linux.git</a></code> at commit <code>19ccdec18fd37b0d8444f1eccf231f2e344450a2</code>. The top-level Makefile at that commit reports <code>VERSION = 7</code>, <code>PATCHLEVEL = 4</code>, <code>SUBLEVEL = 0</code> [10][11]. A one-level listing of that checkout counted 67 directories and 7 files under <code>net/</code>, and 31 directories and 33 files under <code>drivers/net/</code> [10]. Before the kernel build, <code>net/</code> held 1762 <code>.c</code>/<code>.h</code> files and <code>drivers/net/</code> held 6304 [11].</p>
-<p>Those counts are inventory. The source-review note opened a smaller set: <code>net/core</code>, <code>net/ethernet</code>, <code>net/ipv4</code>, <code>net/ipv6</code>, <code>net/bridge</code>, <code>net/8021q</code>, <code>net/sched</code>, <code>net/xdp</code>, <code>drivers/net/ethernet/qualcomm</code> and its <code>ppe</code>, <code>emac</code>, and <code>rmnet</code> subdirectories, plus one documentation block in <code>drivers/net/ipa</code> [13]. Other directories, including <code>net/netfilter</code>, <code>net/bluetooth</code>, <code>net/wireless</code>, <code>drivers/net/usb</code>, and <code>drivers/net/wireless</code>, were listed and not opened for that review. Vendor directories under <code>drivers/net/ethernet/</code> other than <code>qualcomm</code> were not reviewed [13]. Passing every <code>.c</code> and <code>.h</code> file under <code>net/</code> and <code>drivers/net/</code> to checkpatch is not the same as reading those modules.</p>
-<p>Mainline PPE is related hardware and is not <code>nss-drv</code>. The in-tree Kconfig says <code>QCOM_PPE</code> supports the packet process engine on IPQ SoCs, including Ethernet MACs, EDMA, and a switch core, and that the module is <code>qcom-ppe</code> [9][13]. Driver documentation names IPQ9574 and IPQ5424 and says a received packet on a PPE MAC port can be forwarded to another PPE MAC port or to the host through EDMA [9]. The <code>ppe</code> Makefile in the reviewed checkout builds <code>qcom-ppe.o</code> from <code>ppe.o</code>, <code>ppe_config.o</code>, and <code>ppe_debugfs.o</code> [13].</p>
-<h3>2.2 Public NSS trees, and why the default branch is the wrong default for review</h3>
-<p>The public CodeLinaro project <code>clo/qsdk/oss/lklm/nss-drv</code> is visible as public. Its GitLab default branch is <code>caf_migration/11.4.0.5.r3</code> [9][14]. Sibling public projects in the same group include <code>nss-dp</code>, <code>nss-clients</code>, <code>qca-nss-ecm</code>, <code>nss-ppe</code>, <code>nss-gmac</code>, <code>qca-ssdk</code>, <code>qca-edma</code>, and <code>shortcut-fe</code> [9]. Project descriptions on the API records that were opened were empty, and the <code>nss-drv</code> README URL was null [9].</p>
-<p>A branch inventory run on 24 December 2026 queried 27 CodeLinaro NSS URLs with <code>git ls-remote --heads</code>. Every remote exited 0. The inventory counted 3584 heads. It did not clone those branches and does not claim source review of any listed branch [15]. Branch counts for the trees most often discussed below were: <code>nss-drv</code> 360, <code>nss-clients</code> 297, <code>nss-dp</code> 201, <code>nss-gmac</code> 317, <code>nss-ppe</code> 312, and <code>qca-nss-ecm</code> 361. Five of the 27 remotes returned no heads: <code>nss-debug</code>, <code>nss-riscv</code>, <code>nss-userspace</code>, <code>qca-nss-dscpstats</code>, and <code>qsdk-lklm-nss-drv</code> [15].</p>
-<p>Default-branch SHAs and QSDK SHAs are different commits. They are listed separately here.</p>
-<p><strong>Default branches used by the earlier clones</strong> (<code>git ls-remote</code> and the checkout records agree on these tips) [14][15][16]:</p>
-<table>
-<tr><th>Project</th><th>Default branch</th><th>SHA</th></tr>
-<tr><td><code>nss-drv</code></td><td><code>caf_migration/11.4.0.5.r3</code></td><td><code>60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</code></td></tr>
-<tr><td><code>nss-dp</code></td><td><code>caf_migration/11.4.0.5.r3</code></td><td><code>db3eb5dd015c782491f316c3049302107ca52a8b</code></td></tr>
-<tr><td><code>nss-clients</code></td><td><code>caf_migration/11.4.0.5.r3</code></td><td><code>b24e15dbd8ff0a46c25fd0b58693cd6203114484</code></td></tr>
-<tr><td><code>qca-nss-ecm</code></td><td><code>caf_migration/11.4.0.5.r3</code></td><td><code>9b1b394c180c70b11455392d29b5bf631d1fd281</code></td></tr>
-<tr><td><code>nss-ppe</code></td><td><code>caf_migration/11.4.0.5.r3</code></td><td><code>b24e15dbd8ff0a46c25fd0b58693cd6203114484</code></td></tr>
-<tr><td><code>nss-gmac</code></td><td><code>caf_migration/11.4.0.5.r3</code></td><td><code>a550810922de3be4bbc1234d9945d5f5eeed2ea9</code></td></tr>
-</table>
-<p>The <code>nss-ppe</code> default branch resolves to the same commit as the <code>nss-clients</code> default branch. The GitLab file API for <code>nss-ppe</code> <code>Makefile</code> on that ref returns <code># Makefile for the clients using the NSS driver</code>. A clone of the advertised default branch of <code>nss-ppe</code> does not yield the PPE tree [16][17]. The default-branch <code>nss-drv</code> tip commit is dated 1 March 2021 and is titled <code>[qca-nss-drv] Fix NSS_WIFI_VDEV_EXT_MODE_MESH_LINK</code> [14].</p>
-<p><strong>QSDK 12.5</strong>, cloned and source-reviewed for <code>nss-drv</code> and for five sibling trees [17][18]:</p>
-<table>
-<tr><th>Project</th><th>Ref</th><th>SHA</th></tr>
-<tr><td><code>nss-drv</code></td><td><code>NHSS.QSDK.12.5</code></td><td><code>53a0dc122ec7dc098ba7057147be3916f17de197</code></td></tr>
-<tr><td><code>nss-dp</code></td><td><code>NHSS.QSDK.12.5</code></td><td><code>1145ac46a0c0c63170d2973949c398300aad5b93</code></td></tr>
-<tr><td><code>nss-clients</code></td><td><code>NHSS.QSDK.12.5</code></td><td><code>1bcef1647804d08e3d00b6f651086878786494e0</code></td></tr>
-<tr><td><code>qca-nss-ecm</code></td><td><code>NHSS.QSDK.12.5</code></td><td><code>30fbfa493d700270ac6c14685290f340b6ead28c</code></td></tr>
-<tr><td><code>nss-ppe</code></td><td><code>NHSS.QSDK.12.5</code></td><td><code>5b47e840a5e2d927bcfdd40183afbd5b33aca209</code></td></tr>
-<tr><td><code>nss-gmac</code></td><td><code>NHSS.QSDK.12.5</code></td><td><code>171767947467662f2407d0cfff26dfb136c3fb4a</code></td></tr>
-</table>
-<p>The branch inventory records the same <code>nss-drv</code> 12.5 SHA [15]. The <code>nss-gmac</code> 12.5 tip date recorded at clone was 22 April 2021; the other four sibling 12.5 tips were from 2024 or 2025 [17]. <code>nss-clients</code> had no <code>NHSS.QSDK.14</code> tag or branch in the later layout pass; the newest branch by commit date among its 297 heads was <code>NHSS.QSDK.12.5.5</code> at <code>51be82d43ef85079f78aa163d014223b05baa6a2</code> [16].</p>
-<p><strong>QSDK 13.0.</strong> The <code>nss-drv</code> review cloned <code>NHSS.QSDK.13.0.0.6</code> at <code>d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7</code>, tip subject <code>[qca-nss-drv] Add support for clearing N2H stats</code>, commit time 13 November 2024 [18]. The branch inventory lists that same branch and SHA, and also lists other <code>nss-drv</code> 13.0 heads, including <code>NHSS.QSDK.13.0.r1</code> at <code>e457397eead9e4a75332ae2fa003fbf273977840</code> [15]. Those other 13.0 heads were not the checkout used for the 13.0 source review. Sibling trees were not source-reviewed at 13.0 in the files used here.</p>
-<p><strong>QSDK 14.1</strong> was checked as tag <code>NHSS.QSDK.14.1.r4-00015-O</code>, not as a branch head. The branch inventory queried heads only, so these tag SHAs come from the directory-layout clones [16]:</p>
-<table>
-<tr><th>Project</th><th>Tag</th><th>SHA</th><th>Files (C / H)</th></tr>
-<tr><td><code>nss-drv</code></td><td><code>NHSS.QSDK.14.1.r4-00015-O</code></td><td><code>673b3e484faefe3324b209f888f1061a6b1776e3</code></td><td>480 (235 / 243)</td></tr>
-<tr><td><code>nss-dp</code></td><td>same tag</td><td><code>e5e254d467364aca4f5d6648fbf7c863ab5e4f7f</code></td><td>124 (59 / 64)</td></tr>
-<tr><td><code>qca-nss-ecm</code></td><td>same tag</td><td><code>0f04765cf1775d83c6b0620dc5d553781ddad195</code></td><td>172 (81 / 90)</td></tr>
-<tr><td><code>nss-ppe</code></td><td>same tag</td><td><code>f3847321ff3afe5597c78b20550e23dbce1fde30</code></td><td>344 (136 / 197)</td></tr>
-</table>
-<p>The 14.1 <code>nss-drv</code> checkout lists <code>nss_hal/ipq95xx</code>, which the 11.4 default checkout did not list. Both the 12.5 and 13.0 <code>nss-drv</code> checkouts also contain <code>nss_hal/ipq95xx</code> [16][18]. The 14.1 trees were listed and, where they had <code>.c</code> or <code>.h</code> files, passed to checkpatch [19]. The source-review notes used for examples in this paper are the 11.4 default-branch <code>nss-drv</code> review, the 12.5 and 13.0 <code>nss-drv</code> review, the 12.5 sibling review, and the Linux checkout review. Listing a 14.1 directory is not a source review of that tag.</p>
-<p>On both 12.5 and 13.0, <code>nss-drv</code> has three top-level directories: <code>exports</code>, <code>nss_data_plane</code>, and <code>nss_hal</code>. Each of those two checkouts has 235 <code>.c</code> files. That count is the size of the listing [18]. The default-branch <code>nss-drv</code> inventory is 435 files, 213 <code>.c</code> and 220 <code>.h</code> [11][19].</p>
-<p>Several default checkouts contained no source, including empty repositories <code>nss-debug</code>, <code>nss-riscv</code>, <code>nss-userspace</code>, <code>qca-nss-dscpstats</code>, and <code>qsdk-lklm-nss-drv</code>, and default heads of <code>nss-nsm</code> and <code>nss-eip</code> that resolved to an “Initial empty repository” commit [16][19]. The earlier check pass used branch <code>nss</code> for those two trees after recording the empty defaults [11]. The CodeAurora URL for <code>nss-drv</code> was not fetched; the recorded failure was a TLS error [16][19]. An OpenWrt feed Makefile pins <code>nss-drv</code> at version <code>d5ee67b</code> with <code>QSDK_VERSION</code> 12.5 [9]. That short hash matches the prefix of the 13.0.0.6 SHA. Both records are kept, and they are not merged into one branch claim.</p>
-<h2>3. How review is done</h2>
-<h3>3.1 Public kernel practice</h3>
-<p>Netdev is the list for <code>net/</code> and <code>drivers/net</code>, with a <code>net</code> tree for fixes and <code>net-next</code> for new code. It asks for series of at most 15 patches and, for a driver fix, the hardware that was used [3]. Submitting-patches says each patch should be one logical change and should be checked with checkpatch [1]. The submission checklist also asks for sparse and lock debugging [20]. Lockdep and sparse exist because lock order and semantic errors are hard to see from one reading [21][22]. None of those tools replaced reading the NSS Makefiles in the recorded checks. Google’s public standard says review should improve overall code health, and a change can be approved when it definitely improves that health even if it is not perfect [23]. The Cisco chapter recommends reviews under 200 lines and 30–60 minutes on 100–300 lines [24]. Those are practice standards, not NSS defect-detection rates.</p>
-<h3>3.2 What the source reads did</h3>
-<p>The <code>nss-drv</code> reads were read-only. Each opened file was recorded with what the source does, one observation with a file and line, why the check matters, and what a later human accept/reject loop would store. The notes say they do not assign defect counts, precision, recall, or accuracy, and that the comments are review notes, not confirmed bugs [14][18]. The Linux networking notes use the same limit: they do not report bugs, and they do not claim that every Linux networking module was reviewed [13]. The sibling review opened selected files in five 12.5 trees and states that it did not review every file. File counts excluding <code>.git</code> in that note were <code>nss-clients</code> 295, <code>nss-ppe</code> 236, <code>qca-nss-ecm</code> 165, <code>nss-dp</code> 78, and <code>nss-gmac</code> 16 [17].</p>
-<p>A later feedback record, as the Linux notes describe it, would be keyed to the checkout SHA, path, line, and an observation id, with a label such as useful, not-useful, incorrect, or nit, left pending until a person judges it. A kernel <code>Reviewed-by</code> tag would stay on the patch discussion and would not replace that per-observation record [13].</p>
-<h3>3.3 Why this code is hard to review from the public record</h3>
-<p>On the 12.5 branch, the host loads <code>qca-nss0.bin</code> or <code>qca-nss1.bin</code> with <code>request_firmware</code>, maps a firmware load address, and exchanges packets on host-to-NSS and NSS-to-host descriptor rings [9][18]. The driver source refuses skb reuse on kernel versions it does not list, and the comment says the reuse code must be rechecked against Linux skb handling [9][14]. Kernel documentation treats <code>sk_buff.users</code>, <code>skb_clone()</code>, and shared data refcounts as separate [25]. syzkaller’s external network fuzzer injects packets through TUN/TAP and states that this path does not exercise the driver layer [26]. A clean result from that fuzzer would not cover <code>nss-drv</code>. No source used here reports that syzkaller, KASAN, or KCSAN was run on <code>nss-drv</code> [9].</p>
-<p>The 2015 <code>nss-gmac</code> posting was 16 files and 9072 insertions. A reviewer wrote that the driver was too long to review in one piece, asked what an NSS driver was, and asked for standard device-tree bindings. The submitter replied that IPQ806x has two ARM cores and two NSS cores, and that <code>nss-drv</code> is the driver for the NSS cores [9]. That exchange is a documentation gap in the public review record.</p>
-<h2>4. Real source examples</h2>
-<p>The examples below are citations to opened lines. They are review observations. They are not a confirmed-bug list, and they are not scored.</p>
-<h3>4.1 <code>nss-drv</code> on the default branch, SHA <code>60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</code></h3>
-<p>The Makefile builds <code>qca-nss-drv.o</code>. PPE objects <code>nss_ppe.o</code> and <code>nss_ppe_vp.o</code> are added only for <code>ipq60xx</code> and <code>ipq807x</code> SoC names. The <code>ipq50xx</code> block does not add those objects. Line 450 sets <code>-DNSS_SKB_REUSE_SUPPORT=1</code> [14]. A review comment about PPE has to name the SoC build.</p>
-<p>In <code>nss_core.c</code>, skb reuse compiles only for listed kernel ranges and otherwise hits <code>#error &quot;Check skb recycle code in this file to match Linux version&quot;</code>. The comment lists “3.4, 3.10, 3.14, 3.18, 4.4 and 5.4” and says the recycle code must be checked against Linux skb handling before a new kernel. <code>nss_core_skb_can_reuse()</code> refuses reuse when the skb is shared, cloned, nonlinear, has a destructor, carries conntrack or bridge-netfilter state, or is used with IRQs disabled, among other predicates. The conntrack check is commented as avoiding a deadlock “when ecm is trying to flush a rule” [14].</p>
-<p>When an H2N ring lacks space, <code>nss_core_send_buffer()</code> sets <code>TX_STOPPED</code>, and the comment says those fields will be used for congestion management in future [14]. On this SHA, <code>nss_hal_firmware_load()</code> returns the successful <code>request_firmware</code> result when the image is smaller than <code>MIN_IMG_SIZE</code> (<code>64*1024</code>), and that path does not call <code>release_firmware</code> [14]. The FSM9010 loader returns 0 without requesting firmware [14]. In <code>nss_wifi.c</code>, receive drops <code>ncm-&gt;type &gt;= NSS_WIFI_MAX_MSG</code> and transmit rejects <code>ncm-&gt;type &gt; NSS_WIFI_MAX_MSG</code> [14]. Mesh transmit sets <code>H2N_BIT_FLAG_BUFFER_REUSABLE</code> [14]. IPQ807x uses 5 N2H rings, 11 H2N rings, and ring size 128, while the core header sizes the host arrays to 15 and 16, and allocation uses <code>NSS_RING_SIZE + 2</code> [14].</p>
-<h3>4.2 The same driver on QSDK 12.5 and 13.0</h3>
-<p>On 12.5, SHA <code>53a0dc122ec7dc098ba7057147be3916f17de197</code>, skb reuse is still gated to kernels through 5.4. The comment still lists tested kernels through 5.4. H2N transmit takes the ring lock, consults <code>nss_index_local</code>, and rereads the firmware index only if the local free count looks too small. The “in future” congestion comment is still present [18]. Firmware load on 12.5 no longer shows the <code>MIN_IMG_SIZE</code> check that the 11.4 review recorded. A search of the 12.5 tree found no <code>MIN_IMG_SIZE</code> [18]. Wi-Fi objects are compiled only when <code>NSS_DRV_WIFIOFFLOAD_ENABLE</code> is not <code>n</code>. PPE objects are still added for <code>ipq60xx</code> and <code>ipq807x</code>. The IPQ95xx Makefile block adds point-offload and data-plane-lite objects and does not add <code>nss_ppe.o</code> [18].</p>
-<p>On 13.0, SHA <code>d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7</code>, the tested-kernel comment adds 6.6, and the reuse compile gate adds the 6.6.0–6.7.0 range. Reuse refuses an skb when <code>CONFIG_SKB_EXTENSIONS</code> is set and <code>active_extensions</code> is true; the comment says that check is validated only on kernel 6.6 and needs validation on prior kernels. <code>nss_core_set_skb_classify()</code> warns that the API is not supported on 6.6 and asserts. <code>nss_ppe_init()</code> still maps with <code>ioremap_nocache</code> on both 12.5 and 13.0, while 13.0 firmware load uses the <code>nss_ioremap</code> macro [18]. <code>diff -q</code> reported the 12.5 and 13.0 Makefiles identical, and reported <code>nss_wifi.c</code>, <code>nss_wifili.c</code>, and <code>nss_ppe.c</code> identical across those two checkouts [18]. The 13.0 tip adds <code>nss_n2h_stats_write()</code>, which zeros per-core N2H counters when the user writes 0. The 12.5 tree has no <code>nss_n2h_stats_write</code> [18].</p>
-<p>These two SHAs do not share one skb-reuse comment. A review note copied from 12.5 onto 13.0 would be wrong about the kernel gate.</p>
-<h3>4.3 Sibling trees on QSDK 12.5</h3>
-<p>On the 12.5 sibling SHAs, the review recorded observations for a later judgment, not confirmed bugs [17]. In <code>nss-dp</code>, timestamp-map failure returns 0 after <code>register_netdev</code> has succeeded, <code>nss_dp_remove</code> tears down every port, and restore still says <code>TODO: Re-initialize EDMA dataplane</code>. In <code>nss-clients</code>, VLAN maxima 6 and 8 size different arrays, and mesh if-down uses <code>||</code> where the comment says to verify both interfaces. In <code>qca-nss-ecm</code>, init returns <code>-1</code> rather than a kernel errno. In 12.5 <code>nss-ppe</code>, default qdisc priority falls back to 0, and the source comment says that fallback may disrupt traffic. In <code>nss-gmac</code>, the timestamp ioctl ignores <code>copy_from_user</code>, and bring-up MDIO reads remain, with a comment to remove them after bring-up. The sibling note does not treat a TODO count as a defect count [17].</p>
-<h3>4.4 Linux networking lines a reviewer would check</h3>
-<p>The Linux notes record checks, not defects [13]. <code>ip_rcv_core()</code> drops the skb when the IPv4 header cannot be pulled, then checks length and version before the variable header pull. Bridge and VLAN receive call <code>skb_share_check()</code> before rewriting skb metadata. In-tree PPE returns <code>-EINVAL</code> when a port index is outside the scheduler table. The notes do not claim that the RMNET mux-id limit is wrong [13].</p>
-<h2>5. Measured checks and their limits</h2>
-<h3>5.1 checkpatch counts are style counts</h3>
-<p>Two checkpatch campaigns were recorded. They used different flags, so their totals are not interchangeable.</p>
-<p>The Linux-and-NSS campaign used <code>perl scripts/checkpatch.pl --no-tree --terse -f</code> and did not use <code>--strict</code>. CHECK counts are 0 because CHECK messages were not requested. On Linux <code>net/</code> and <code>drivers/net/</code>, 8066 files were checked, 3307 files had a nonzero checkpatch exit, and the run printed 12223 ERROR lines and 42879 WARNING lines. On the NSS-related trees in that campaign, 1683 files were checked and every file had a nonzero exit, with 84901 ERROR lines and 175886 WARNING lines. Most of the NSS-related error total sits in <code>qca-ssdk</code>: 82172 ERROR lines, including one file, <code>src/shell_lib/shell_io.c</code>, with 9946 ERROR lines [11]. For default-branch <code>nss-drv</code>, that campaign checked 433 files and printed 906 ERROR lines and 3988 WARNING lines [11].</p>
-<p>The later public-NSS campaign used <code>checkpatch.pl</code> version 0.32 with <code>--no-tree --file --strict --show-types</code>. <code>--file</code> treats each source file as a patch, so the totals include style reports from that mode, including <code>DOS_LINE_ENDINGS</code> on files that contain CR characters. The note says these counts are not a functional test result [19]. On that campaign, default-branch <code>nss-drv</code> again shows 433 files, 906 errors, and 3988 warnings, and also 9405 checks because <code>--strict</code> was on. The 14.1 <code>nss-drv</code> tag shows 478 files, 975 errors, 4431 warnings, and 10597 checks. Default <code>nss-ppe</code> totals match default <code>nss-clients</code>: 248 files, 236 errors, 4932 warnings, and 6047 checks, which is the same default-branch mismatch already described [19].</p>
-<p>Kernel documentation already limits what these numbers mean. Checkpatch checks trivial style and is not always right [2]. Submitting-patches calls it a guide [1]. A style count is not a count of functional defects, not a count of review comments, and not an accuracy score. The check notes say so directly: no accuracy percentage is reported [11][19].</p>
-<h3>5.2 The Linux defconfig build succeeded</h3>
-<p>On the Linux checkout at <code>19ccdec18fd37b0d8444f1eccf231f2e344450a2</code>, <code>make defconfig</code>, <code>make prepare</code>, <code>make modules_prepare</code>, <code>make -j4 net/ drivers/net/</code>, full <code>make -j4</code>, and <code>make -j4 modules</code> each exited 0. The full build produced <code>vmlinux</code> of 54059200 bytes and <code>arch/x86/boot/bzImage</code> of 15054336 bytes, with the log line <code>Kernel: arch/x86/boot/bzImage is ready (#1)</code>. <code>make modules</code> produced 12 <code>.ko</code> files, 10 of them under <code>net/</code> and 0 under <code>drivers/net/</code>. The built image was not booted. <code>allmodconfig</code> was not run. defconfig left options including <code>CONFIG_BRIDGE</code>, <code>CONFIG_DUMMY</code>, <code>CONFIG_TUN</code>, and <code>CONFIG_VETH</code> unset, so a zero object count under a directory means that directory produced no object in this defconfig build [11].</p>
-<h3>5.3 NSS modules did not build against that kernel</h3>
-<p>Each cloned NSS-related tree in the Linux-and-NSS campaign was built with <code>make -C</code> the mainline tree <code>M=</code> the module tree, after defconfig, prepare, and modules_prepare. No NSS module produced a <code>.ko</code>. <code>nss-drv</code> exited 2 with <code>nss_api_if.h:33: fatal error: nss_arch.h: No such file or directory</code>. <code>nss-dp</code> exited 2 on a missing <code>linux/switch.h</code>. <code>nss-clients</code> with client flags set to <code>m</code> exited 2 on a missing <code>ref/ref_vsi.h</code>. <code>qca-nss-ecm</code> exited 2, including a missing <code>asm/unaligned.h</code>. A matching QSDK kernel tree was not cloned [11].</p>
-<p>The later NSS check pass found the host kernel <code>6.12.120+</code>, with <code>/lib/modules/6.12.120+/build</code> absent. Direct <code>make</code> in the NSS trees exited 2 with <code>No targets</code>, because those Makefiles are kbuild fragments. Module builds against the host modules directory failed because that build directory was missing. Userspace builds failed on clang unused linker flags or a missing <code>netlink/genl/ctrl.h</code> [19]. Neither environment built the NSS modules against the vendor kernel those Makefiles expect [11][19].</p>
-<p>A successful mainline defconfig build therefore does not show that the NSS drivers compile, and a failed out-of-tree build against mainline does not show that the drivers fail to compile on the kernel they target.</p>
-<h3>5.4 Selftests ran on host kernel 6.12, not on the new bzImage</h3>
-<p><code>tools/testing/selftests/net</code> first failed to compile because <code>jsonschema</code> was missing. After <code>python3-jsonschema</code> was installed, the compile exited 0. The executed binaries were run on the host kernel <code>6.12.120+</code>, not on the newly built 7.4 <code>bzImage</code> [11].</p>
-<p>Recorded host-kernel results included <code>bind_timewait</code> at <code>PASSED: 2 / 2</code>, <code>udp_splice_checksum</code> at <code>pass:54 fail:0</code>, and <code>bind_wildcard</code> at <code>PASSED: 133 / 133</code> only after <code>sudo</code> and <code>iproute2</code>. Unprivileged <code>bind_wildcard</code> failed <code>unshare(CLONE_NEWNET)</code> with <code>0 / 133 tests passed</code> [11].</p>
-<p>The full suite of 135 <code>TEST_PROGS</code> scripts was not run. No NSS tree contained a runnable selftest suite that the check environment could execute [11][19]. These selftests exercise the running host kernel’s networking. They do not test the unbooted bzImage, and they do not test NSS firmware or NSS descriptor rings.</p>
-<h3>5.5 What the checks did not measure</h3>
-<p>The recorded work did not boot the new kernel, did not run an <code>allmodconfig</code> or an NSS cross build, did not review every listed branch, and did not run a labeled review. File counts, directory listings, and checkpatch totals describe the checkouts. They do not say whether a review comment is correct [11][13][15][19].</p>
-<h2>6. Feedback and evaluation architecture, with published examples</h2>
-<h3>6.1 What a review-feedback loop has to store</h3>
-<p>The source notes already describe the record a later loop would need: checkout SHA, path, line, observation, and a pending human label [13][14]. Published systems show why that record cannot be replaced by a single click.</p>
-<p>AutoCommenter defines useful ratio as positive feedback divided by comments that received feedback. Explicit feedback arrived on about 10% of automated review comments. The useful ratio plateaued around 54%. After suppressing 17 non-actionable URLs, it rose from 54% to 66% on developer feedback and from 60% to 74% on rater feedback of about 370 comments. The paper says later suppression and summary edits reached the 80% target. A July 2023 A/B test found no statistically significant change in review duration [27][28].</p>
-<p>BitsAI-CR samples daily precision annotation, generally not above 10%, and tracks a weekly Outdated Rate: the share of seen comments whose flagged lines are later modified. The paper says that rate does not prove the comment caused the edit. Over 18 weeks, its narrative says RuleChecker precision rose from 27.9% to 62.6% and ReviewFilter precision peaked at 75%. Go Outdated Rate peaked at 26.7%. Human Outdated Rate is stated as fluctuating between 35% and 46%. The same paper uses other precision baselines in other sections; those sentences are not merged here [28].</p>
-<p>Outcome proxies are also published. Greptile reported address rate moving from 19% to 55+% within two weeks of a per-team downvote filter, and said prompting and an LLM severity judge did not produce that result [28]. Roblox reported acceptance rising from 24% at launch to 73%, and 77% for 11 September to 9 December 2026, without isolating the feedback loop from other changes [28]. Cursor reported Bugbot resolution rate of 52% at launch and 78.13% later, and did not attribute that move to learned rules [28]. Google’s comment-resolution assistant found raw thumbs relatively uninformative; applied edits resolved 4.9% of comments in V1 and 7.5% in V2 [28]. At Beko, 73.8% of 1,408 labeled bot comments were “Resolved” and 21.3% were “Won’t Fix,” and average pull-request closure time rose from 5 hours 52 minutes to 8 hours 20 minutes. That study does not report retraining from the labels [28][29]. A later study found automated-judge agreement with those labels of about 0.44 to 0.62 [28].</p>
-<h3>6.2 Benchmarks that score comments, and what they do not score</h3>
-<p>SWR-Bench uses 1,000 manually verified GitHub pull requests and an LLM judge whose hit agreement with humans is reported as about 90%. The top combination named in the results prose, PR-Review with Gemini-2.5-Pro, has overall precision 16.65%, recall 23.18%, and F1 19.38%. The paper says low precision reflects a high false-positive rate, and that current systems are not yet ready for real-world code review deployment on this benchmark [30]. Ground truth is structured change-actions judged by an LLM evaluator, not developer acceptance in a live NSS review.</p>
-<p>RevMate’s live study reported acceptance of 8.1% of generated comments at Mozilla and 7.2% at Ubisoft. “Ignore - Incorrect comment” was 142 comments (33.3%) at Mozilla and 184 (15.1%) at Ubisoft, after an LLM judge had already filtered comments [31]. Tufano and colleagues found that starting from a ChatGPT review did not identify more high-severity injected issues than manual review and did not save time; final reviews in that condition uncovered a median of 50% of injected issues, the same median as manual reviews [32]. Liu, Lin, and Thongtanunam manually labeled generated review comments and reported hallucination rates of 47.0%, 46.2%, and 42.8% for three models [33].</p>
-<p>Tufano et al. 2022 measured perfect prediction, meaning the model output was identical to the reviewer comment or the revised code. Code-to-comment perfect prediction at k = 1 was 2.12% with pretraining. The paper’s manual analysis found that many non-identical outputs were still semantically equivalent, so perfect-prediction rate understates usefulness [34]. CodeReviewer’s change-quality task, which classifies whether a diff hunk needs review, reported accuracy 73.89. That task is not comment quality. Comment-generation BLEU was 5.32, which the paper says is still lower than 10 [35]. None of these figures is a measurement of review accuracy on the NSS or Linux checkouts in this paper.</p>
-<h3>6.3 An architecture that matches the evidence</h3>
-<p>A feedback architecture consistent with the sources has four separate stores.</p>
+<h1 id="which-code-review-architecture-does-the-literature-support-for-the-public-nss-trees">Which code-review architecture does the literature support for the public NSS trees?</h1>
+<p><strong>An evidence review with repository checks</strong></p>
+<p>Bombadil Broadband. 24 December 2026. This is an internal research paper and has not been peer reviewed.</p>
+<nav aria-label="Contents"><details><summary>Contents</summary><ul><li><a href="#abstract">Abstract</a></li><li><a href="#1-introduction">1. Introduction</a></li><li><a href="#2-method">2. Method</a></li><li><a href="#3-the-review-target">3. The review target</a></li><li><a href="#4-architectures-compared">4. Architectures compared</a></li><li><a href="#5-recommended-architecture-rq3">5. Recommended architecture (RQ3)</a></li><li><a href="#6-evaluating-the-feedback-loop-rq4">6. Evaluating the feedback loop (RQ4)</a></li><li><a href="#7-claims-checked-against-the-recorded-results">7. Claims checked against the recorded results</a></li><li><a href="#8-evaluation-protocol">8. Evaluation protocol</a></li><li><a href="#9-threats-to-validity">9. Threats to validity</a></li><li><a href="#10-conclusion">10. Conclusion</a></li><li><a href="#appendix-a-revisions-examined">Appendix A. Revisions examined</a></li><li><a href="#project-records">Project records</a></li><li><a href="#references">References</a></li></ul></details></nav><h2 id="abstract">Abstract</h2>
+<p><strong>Question.</strong> Which automated code-review architecture does the published literature support for the public Networking Subsystem (NSS) host trees, and which parts of that support have been tested on NSS?</p>
+<p><strong>Method.</strong> We used a survey that cites 182 opened papers, compared review architectures using only results those papers state, and checked the resulting claims against build, style-check and source records made on 24 December 2026 for public NSS trees and mainline Linux. For 34 papers we also consulted the full text, to recover sample sizes and limits that the abstracts omit.</p>
+<p><strong>Findings.</strong> No opened paper measures automated review accuracy on NSS or Linux networking. The closest evidence is of two kinds: two systems that review Linux memory-management patches, and several analyzers that find bugs across the Linux kernel. Together with studies of deployed reviewers outside the kernel, this evidence favors a pipeline in which deterministic checks and versioned rules propose or constrain findings, one language model with bounded context reviews the change, a separate step filters its findings, and a person decides. The evidence does not favor a multi-agent design as the default. The repository records show why NSS review needs two parts of this design: pinning the revision, and limiting style checks to changed lines. They also show that a build gate is not yet available, because no recorded attempt produced a loadable NSS module.</p>
+<p><strong>Conclusion.</strong> The recommended architecture is an inference from adjacent evidence. Its precision, recall, acceptance and effect on NSS were <strong>not measured</strong>. Section 8 specifies the experiment that would test it.</p>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>NSS host software is a set of out-of-tree Linux kernel modules that load firmware, exchange packets and messages with it over descriptor rings, and connect that path to ordinary Linux networking. Reviewing a change to it requires knowing the release branch, the system-on-chip (SoC) target and the kernel version, because the same source line can be compiled in one configuration and absent in another.</p>
+<p>Automated reviewers are now common, and the reported results vary widely. One deployment reports that engineers act on 73% of findings [<a class="cite" href="#ref-102">102</a>]. Another study reports that developers rejected 56.3% of an agent's reviews [<a class="cite" href="#ref-99">99</a>]. Neither figure comes from kernel code. A team choosing a design for NSS therefore needs to know which results transfer, which might, and which do not.</p>
+<p>This paper asks four questions:</p>
+<ul>
+<li><strong>RQ1.</strong> Which review architectures have been measured on Linux kernel code, and what was measured?</li>
+<li><strong>RQ2.</strong> How do the main architectures compare on the results their papers report?</li>
+<li><strong>RQ3.</strong> Which architecture follows from that evidence for the public NSS trees?</li>
+<li><strong>RQ4.</strong> How should a feedback loop for that architecture be evaluated, given the limits the papers state?</li>
+</ul>
+<p>The paper contributes a comparison that reports sample sizes and limits next to each headline number, an architecture with the evidence for each stage, a table that separates recorded NSS facts from literature claims and from claims nobody has measured, and an evaluation protocol.</p>
+<h2 id="2-method">2. Method</h2>
+<h3 id="21-literature">2.1 Literature</h3>
+<p>The survey cites <strong>182 opened papers, not 200</strong>. Its search covered arXiv queries on code-review automation, plus four papers opened at publisher or author pages [<a class="cite" href="#ref-1">1</a>, <a class="cite" href="#ref-23">23</a>, <a class="cite" href="#ref-25">25</a>, <a class="cite" href="#ref-106">106</a>]. Each paper was assigned to one group by the mechanism it adds.</p>
+<p class="cap"><strong>Table 1. Survey papers by primary architecture.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align: right;">Papers</th>
+<th>Reference numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Group">Rule or static analysis</td>
+<td data-label="Papers" style="text-align: right;">22</td>
+<td data-label="Reference numbers">[<a class="cite" href="#ref-1">1–22</a>]</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Retrieval</td>
+<td data-label="Papers" style="text-align: right;">15</td>
+<td data-label="Reference numbers">[<a class="cite" href="#ref-23">23–37</a>]</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Single language model</td>
+<td data-label="Papers" style="text-align: right;">27</td>
+<td data-label="Reference numbers">[<a class="cite" href="#ref-38">38–64</a>]</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Multi-agent</td>
+<td data-label="Papers" style="text-align: right;">14</td>
+<td data-label="Reference numbers">[<a class="cite" href="#ref-65">65–78</a>]</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Human feedback</td>
+<td data-label="Papers" style="text-align: right;">27</td>
+<td data-label="Reference numbers">[<a class="cite" href="#ref-79">79–105</a>]</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Evaluation method</td>
+<td data-label="Papers" style="text-align: right;">77</td>
+<td data-label="Reference numbers">[<a class="cite" href="#ref-106">106–182</a>]</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Total</td>
+<td data-label="Papers" style="text-align: right;">182</td>
+<td data-label="Reference numbers"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Reference numbers in this paper are the survey's own numbers. For the 178 arXiv papers, titles and author counts were compared automatically with the live abstract pages, as were the numbers in entries that quote the abstract, and no mismatch was found. The four other papers were not reopened for this version.</p>
+<p>We downloaded the full text of 34 papers that carry most of the argument. Two were read in full [<a class="cite" href="#ref-19">19</a>, <a class="cite" href="#ref-102">102</a>]. In the others we read the evaluation, limitation or results passages needed for the claims made here. The tables mark the reading depth: <strong>F</strong> for full text, <strong>P</strong> for passages of the full text, and <strong>A</strong> for the abstract as recorded in the survey.</p>
+<h3 id="22-repository-records">2.2 Repository records</h3>
+<p>Three project records from 24 December 2026 supply the NSS and Linux facts:</p>
+<ul>
+<li><strong>[<a class="cite" href="#rec-S1">S1</a>]</strong> builds, style checks and selftests on mainline Linux and 12 NSS-related trees</li>
+<li><strong>[<a class="cite" href="#rec-S2">S2</a>]</strong> strict style checks and build attempts on a wider set of NSS checkouts, including the 14.1 release tags</li>
+<li><strong>[<a class="cite" href="#rec-S3">S3</a>]</strong> line-level source reading of <code>nss-drv</code> and five sibling modules</li>
+</ul>
+<p>Appendix A lists the revisions. The records contain no reviewer experiment and no hardware test.</p>
+<h3 id="23-how-evidence-was-weighed">2.3 How evidence was weighed</h3>
+<p>A result counts as <strong>direct</strong> if it measures automated review of Linux kernel patches, <strong>adjacent</strong> if it measures bug finding in Linux kernel code, and <strong>indirect</strong> if it measures review of other software. No result was combined with another. The papers use different defect definitions, denominators and judges, so a pooled average would have no meaning. Where this paper calculates an interval or a ratio from a published count, it says so.</p>
+<h2 id="3-the-review-target">3. The review target</h2>
+<p>The <a href="nss-architecture.html">NSS host architecture figure</a> shows the recorded modules and connections. In short, <code>nss-drv</code> contains the core driver, a hardware abstraction layer (<code>nss-hal</code>) and data-plane code. <code>nss-hal</code> requests two firmware images, <code>qca-nss0.bin</code> and <code>qca-nss1.bin</code>. The driver owns host-to-NSS (H2N) and NSS-to-host (N2H) descriptor rings. <code>nss-dp</code> attaches Ethernet through the data-plane code, <code>nss-clients</code> holds host managers that use the driver, <code>qca-nss-ecm</code> manages connections, and <code>nss-ppe</code> is a sibling tree. The records do not establish the firmware's internals, which image owns which rings, or the exact path by which exception packets return to Linux.</p>
+<p>Table 2 lists the recorded properties that constrain a reviewer.</p>
+<p class="cap"><strong>Table 2. Recorded NSS properties and what they require of a reviewer.</strong> Source: [<a class="cite" href="#rec-S1">S1–S3</a>].</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>What was recorded</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Property">Repository identity</td>
+<td data-label="What was recorded">The default branch of <code>nss-ppe</code> resolves to the same commit as the default branch of <code>nss-clients</code> (<code>b24e15db</code>), and its files match the clients tree.</td>
+<td data-label="Requirement">Check that the checkout contains the intended module before reviewing.</td>
+</tr>
+<tr>
+<td data-label="
+
+Property">Kernel version gates</td>
+<td data-label="What was recorded">In <code>nss-drv</code> 12.5, the socket-buffer reuse code compiles only for listed kernels up to 5.4. Release 13.0 adds 6.6 and an extra check that its own comment calls validated only on 6.6.</td>
+<td data-label="Requirement">State the kernel version with each finding.</td>
+</tr>
+<tr>
+<td data-label="
+
+Property">SoC gates</td>
+<td data-label="What was recorded">PPE host-node objects are built for <code>ipq60xx</code> and <code>ipq807x</code>. IPQ95xx uses a lighter data plane. Wi-Fi objects depend on <code>NSS_DRV_WIFIOFFLOAD_ENABLE</code>.</td>
+<td data-label="Requirement">Review the configuration that compiles the changed lines.</td>
+</tr>
+<tr>
+<td data-label="
+
+Property">Shared code across releases</td>
+<td data-label="What was recorded"><code>Makefile</code>, <code>nss_ppe.c</code>, <code>nss_wifi.c</code> and <code>nss_wifili.c</code> are identical in the 12.5 and 13.0 revisions examined.</td>
+<td data-label="Requirement">Check whether a finding applies to more than one release.</td>
+</tr>
+<tr>
+<td data-label="
+
+Property">Ring protocol</td>
+<td data-label="What was recorded">H2N transmit in 12.5 reads a local copy of the firmware index first, and rereads the firmware index only if the ring looks full.</td>
+<td data-label="Requirement">Provide the lock, the index fields and both reads, not only the changed line.</td>
+</tr>
+<tr>
+<td data-label="
+
+Property">Firmware boundary</td>
+<td data-label="What was recorded">The opened host code requests firmware by file name. No firmware specification was opened.</td>
+<td data-label="Requirement">Mark claims about firmware behavior as unverifiable from these trees.</td>
+</tr>
+<tr>
+<td data-label="
+
+Property">Build dependency</td>
+<td data-label="What was recorded">No NSS module built against mainline Linux (Section 7).</td>
+<td data-label="Requirement">Do not report "build passed" until a matching vendor kernel is available.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-architectures-compared">4. Architectures compared</h2>
+<h3 id="41-evidence-from-linux-kernel-code-rq1">4.1 Evidence from Linux kernel code (RQ1)</h3>
+<p class="cap"><strong>Table 3. Results measured on Linux kernel code.</strong> Percentages are the papers' own unless marked as calculated.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Architecture</th>
+<th>Reported result</th>
+<th>What limits it</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+System">FLINT [<a class="cite" href="#ref-19">19</a>]</td>
+<td data-label="Architecture">Rules mined from past review threads, retrieval, language model, filter</td>
+<td data-label="Reported result">Direct. False-positive rate 35%. Coverage of known concurrency bugs higher than a model-only baseline by 21% (lock) and 14% (race).</td>
+<td data-label="What limits it">Memory-management patches. The 35% is 7 of 20 sampled issues. Coverage uses 21 buggy and fixed pairs. The model-only variant did better on style, design and buffer-overflow cases, and generally on best-trial coverage.</td>
+<td data-label="Read">F</td>
+</tr>
+<tr>
+<td data-label="
+
+System">DesignLore [<a class="cite" href="#ref-35">35</a>]</td>
+<td data-label="Architecture">Retrieval of structured past design decisions, agent</td>
+<td data-label="Reported result">Direct. F1 0.259, against 0.213 for the best baseline and 0.173 for the same agent without the added knowledge.</td>
+<td data-label="What limits it">Memory-management patches, 72 series and 79 design trade-offs. Precision is 0.189. Matching was judged by language models.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+System">KernelSleuth [<a class="cite" href="#ref-15">15</a>]</td>
+<td data-label="Architecture">Typestate-guided agent</td>
+<td data-label="Reported result">Adjacent. 80 real bugs in 109 reports, a 26.6% false-positive rate.</td>
+<td data-label="What limits it">Three bug types on Linux 6.16. 54 of the 80 had already been fixed in later kernels.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+System">BugLens [<a class="cite" href="#ref-14">14</a>]</td>
+<td data-label="Architecture">Static taint analysis, then model filtering</td>
+<td data-label="Reported result">Adjacent. Precision rose from 0.10 to 0.72 for one analyzer and from 0.04 to 0.33 for another, with no previously detected real bug lost.</td>
+<td data-label="What limits it">Android kernel 4.14 device drivers. Recall is relative to bugs already known.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+System">LLift [<a class="cite" href="#ref-7">7</a>]</td>
+<td data-label="Architecture">Static analysis, then model triage</td>
+<td data-label="Reported result">Adjacent. Precision 50%; 13 new bugs.</td>
+<td data-label="What limits it">26 positive reports. Linux 4.14, one bug type. Recall was estimated from samples.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+System">TyPatch [<a class="cite" href="#ref-22">22</a>]</td>
+<td data-label="Architecture">Model-written typestate rules, static analyzer</td>
+<td data-label="Reported result">Adjacent. 559 distinct bugs in Linux 6.16, 121 confirmed by kernel developers.</td>
+<td data-label="What limits it">Precision of the unfiltered report pools is 7.59% to 8.71%.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+System">LLIF [<a class="cite" href="#ref-8">8</a>]</td>
+<td data-label="Architecture">Statistical locking rules, context-sensitive analysis</td>
+<td data-label="Reported result">Adjacent. Maintainers confirmed 24 bugs. False-positive rate 39.67% with context and heuristics, 68.83% without context.</td>
+<td data-label="What limits it">Authors classified reports themselves and set 185 unknown cases aside in the 39.67% figure.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+System">Tool-supported patches [<a class="cite" href="#ref-3">3</a>]</td>
+<td data-label="Architecture">Checkpatch, Sparse, Smatch, Coverity and others</td>
+<td data-label="Reported result">Adjacent. Tool-supported patches are increasingly adopted; manual patches are accepted more quickly.</td>
+<td data-label="What limits it">Measures patch acceptance, not review quality.</td>
+<td data-label="Read">P</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three observations follow.</p>
+<p>First, only FLINT and DesignLore evaluate review of kernel patches, and both do so on the memory-management subsystem. DesignLore's authors list this as a threat to external validity.</p>
+<p>Second, networking code does appear in the adjacent evidence. LLift's table of true bugs includes files under <code>drivers/net/</code>, and TyPatch says its findings span networking and shows an example in a wireless WAN driver. These are bug-finding results. Neither paper reports a networking-only precision or evaluates review comments. <strong>No opened paper measures automated review accuracy on NSS or Linux networking.</strong></p>
+<p>Third, the samples are small. For FLINT's 7 false positives in 20, the 95% Wilson interval we calculate is 18% to 57%. FLINT's Table 6 lists 13 valid issues in 20 for FLINT and 9 in 20 for the model-only baseline. A sample of this size cannot resolve that difference (two-sided Fisher exact test, our calculation, p = 0.34). The paper's text gives the baseline's precision as 55%, while its table gives 45% precision and a 55% false-positive rate. We use the table, whose counts are consistent. FLINT therefore gives useful but preliminary support for mining rules from past reviews.</p>
+<p>The consistent pattern is that an analyzer or a rule proposes a candidate and a later step removes false positives. BugLens and LLIF each isolate the value of that later step on kernel code. TyPatch shows what happens before it: more than 90% of raw reports were false.</p>
+<h3 id="42-evidence-from-other-software-rq2">4.2 Evidence from other software (RQ2)</h3>
+<p class="cap"><strong>Table 4. Architecture comparisons outside the kernel.</strong> All results are indirect.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Design choice</th>
+<th>Reported result</th>
+<th>What limits it</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Design choice">One agent or several [<a class="cite" href="#ref-78">78</a>]</td>
+<td data-label="Reported result">Single-agent designs performed comparably to, and sometimes better than, multi-agent designs for comment generation and refinement.</td>
+<td data-label="What limits it">328 sampled Java instances; quality scored largely by a language-model judge.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Agentic patterns for warning triage [<a class="cite" href="#ref-16">16</a>]</td>
+<td data-label="Reported result">Debate and self-consistency did not improve performance in most scenarios.</td>
+<td data-label="What limits it">Classifies static-analysis warnings, not review comments.</td>
+<td data-label="Read">A</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Four specialized agents [<a class="cite" href="#ref-77">77</a>]</td>
+<td data-label="Reported result">96% accuracy in identifying issues in the investigated commits at Ericsson.</td>
+<td data-label="What limits it">The abstract gives no single-agent comparison.</td>
+<td data-label="Read">A</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Fixed structure around one reviewer [<a class="cite" href="#ref-73">73</a>]</td>
+<td data-label="Reported result">With the same model, F1 25.10% against 11.57% for a general coding agent. Precision 33.90% against 7.23%; recall 20.00% against 28.90%. Tokens fell by a factor of 5 to 15.</td>
+<td data-label="What limits it">200 pull requests, language-model matching. The gain is in precision; recall was lower.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Explicit specification rules [<a class="cite" href="#ref-13">13</a>]</td>
+<td data-label="Reported result">42% of suggestions adopted, against 22% for a baseline model.</td>
+<td data-label="What limits it">One company.</td>
+<td data-label="Read">A</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Fine-tuned rule checker plus filter [<a class="cite" href="#ref-89">89</a>]</td>
+<td data-label="Reported result">Precision rose over 18 weeks to a peak of 75.0%.</td>
+<td data-label="What limits it">One company; 75.0% is the peak, not an average.</td>
+<td data-label="Read">P</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Static analysis plus model filtering [<a class="cite" href="#ref-21">21</a>]</td>
+<td data-label="Reported result">94% to 98% of false alarms removed with high recall.</td>
+<td data-label="What limits it">433 alarms, three bug types, one company's product.</td>
+<td data-label="Read">A</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Retrieved review examples [<a class="cite" href="#ref-33">33</a>]</td>
+<td data-label="Reported result">One retrieved example worked best; adding more could reduce performance.</td>
+<td data-label="What limits it">Scored by text similarity (BLEU).</td>
+<td data-label="Read">A</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">Repository navigation plus review knowledge [<a class="cite" href="#ref-37">37</a>]</td>
+<td data-label="Reported result">Average F1 gain of 44.2% for issue identification over strong baselines.</td>
+<td data-label="What limits it">Relative gain; the abstract gives no absolute score.</td>
+<td data-label="Read">A</td>
+</tr>
+<tr>
+<td data-label="
+
+Design choice">More context in the prompt [<a class="cite" href="#ref-171">171</a>]</td>
+<td data-label="Reported result">Eight models found 15% to 31% of human-flagged issues from the diff alone, and did worse with fuller context.</td>
+<td data-label="What limits it">100-request sample; 69.1% of the full dataset is Python.</td>
+<td data-label="Read">P</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Several agents are not clearly better than one.</strong> The one paper that builds matched versions of both finds no general advantage for multiple agents [<a class="cite" href="#ref-78">78</a>], and a study of warning triage agrees [<a class="cite" href="#ref-16">16</a>]. Other multi-agent papers report gains over their own baselines [<a class="cite" href="#ref-68">68–70</a>], so the literature does not show that multiple agents never help. It does show that the extra cost needs its own justification.</p>
+<p><strong>Structure and filtering raise precision, sometimes at the cost of recall.</strong> OpenCodeReview's fixed file selection, limited tools and separate filter raised precision by a factor of more than four with one model while recall fell [<a class="cite" href="#ref-73">73</a>]. For a small maintainer group, that trade may be right. It must be reported, because a filter that hides true defects also raises precision.</p>
+<p><strong>More context is not automatically better.</strong> Two studies report losses from added context or examples [<a class="cite" href="#ref-33">33</a>, <a class="cite" href="#ref-171">171</a>], while others report gains from selected context [<a class="cite" href="#ref-35">35</a>, <a class="cite" href="#ref-37">37</a>]. What is selected appears to matter more than how much. This supports retrieving a small, inspectable set of items.</p>
+<p><strong>Benchmark scores do not predict real performance.</strong> One evaluation reports F1 of 0.847 on synthetic bugs and 0.066 on real pull requests, and 0.657 on diffs under 10 lines against 0.043 over 150 lines [<a class="cite" href="#ref-149">149</a>]. The strongest systems in another benchmark detect about one third of known defects [<a class="cite" href="#ref-155">155</a>]. A third reports 71.9% of bugs caught within an agent's top five comments [<a class="cite" href="#ref-140">140</a>]. The spread shows how strongly results depend on the task and the scoring.</p>
+<p><strong>The input can attack the reviewer.</strong> Adaptive adversarial comments defeated four vulnerability detectors in more than 90% of cases [<a class="cite" href="#ref-143">143</a>], and crafted pull-request metadata succeeded in 32 of 33 cases against two review pipelines [<a class="cite" href="#ref-182">182</a>]. A separate study found small, non-significant effects from simpler comments [<a class="cite" href="#ref-150">150</a>]. The conservative reading is that a language model must not be able to approve or merge on its own.</p>
+<h2 id="5-recommended-architecture-rq3">5. Recommended architecture (RQ3)</h2>
+<p>The evidence supports a <strong>deterministic-first pipeline with one context-bounded model reviewer, an independent filter and a human decision</strong>. Figure 1 shows the flow and Table 5 gives the reason for each stage.</p>
+<p class="cap"><strong>Figure 1. Proposed review architecture.</strong> This is a design, not a measured system.</p>
+<div class="flow" role="img" aria-label="Seven-stage review pipeline from proposed change to feedback store"><div class="step io"><span class="num">Input</span><div><strong>Proposed NSS change</strong><p>Treated as untrusted input.</p></div></div><div class="step"><span class="num">1</span><div><strong>Pin the target</strong><p>Commit, release, SoC, kernel version, build flags.</p><p class="exit">Wrong or unknown tree: stop and report</p></div></div><div class="step"><span class="num">2</span><div><strong>Deterministic checks</strong><p>Style and analysis tools on changed lines, NSS rules, vendor build when available.</p></div></div><div class="step"><span class="num">3</span><div><strong>Bounded retrieval</strong><p>A few rules, past decisions and related source, each with its origin.</p></div></div><div class="step"><span class="num">4</span><div><strong>One model reviewer</strong><p>Limited context. Cites file, line and configuration.</p></div></div><div class="step"><span class="num">5</span><div><strong>Independent filter</strong><p>Tries to refute each finding against the source.</p><p class="exit">Unsupported finding: logged, not shown</p></div></div><div class="step"><span class="num">6</span><div><strong>Maintainer decides</strong><p>Accepts or rejects findings with a reason. Alone approves the change.</p></div></div><div class="step"><span class="num">7</span><div><strong>Feedback store</strong><p>Decision, reason and later outcome.</p><p class="exit">Rules in stages 2 and 3 change only after a held-out test</p></div></div></div>
+<p class="cap"><strong>Table 5. Stages, evidence and status on NSS.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What it does</th>
+<th>Evidence</th>
+<th>Status on NSS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Stage">1. Pin the target</td>
+<td data-label="What it does">Record repository, commit, release, SoC, kernel version and build flags. Stop if the tree is not the intended module.</td>
+<td data-label="Evidence">Table 2 [<a class="cite" href="#rec-S1">S1–S3</a>]</td>
+<td data-label="Status on NSS">The need is recorded. The stage has not been built.</td>
+</tr>
+<tr>
+<td data-label="
+
+Stage">2. Deterministic checks</td>
+<td data-label="What it does">Run checkpatch on changed lines, and Sparse, Smatch or Coccinelle where they apply. Run the vendor build when one exists. Apply written NSS rules.</td>
+<td data-label="Evidence">[<a class="cite" href="#ref-3">3</a>, <a class="cite" href="#ref-8">8</a>, <a class="cite" href="#ref-13">13</a>, <a class="cite" href="#ref-22">22</a>]</td>
+<td data-label="Status on NSS">Only checkpatch was run. Finding quality not measured.</td>
+</tr>
+<tr>
+<td data-label="
+
+Stage">3. Bounded retrieval</td>
+<td data-label="What it does">Fetch a few matching rules, past review decisions and the source they depend on, each with a link to its origin.</td>
+<td data-label="Evidence">[<a class="cite" href="#ref-19">19</a>, <a class="cite" href="#ref-33">33</a>, <a class="cite" href="#ref-35">35</a>, <a class="cite" href="#ref-37">37</a>]</td>
+<td data-label="Status on NSS">Not measured. No NSS review corpus has been assembled.</td>
+</tr>
+<tr>
+<td data-label="
+
+Stage">4. One model reviewer</td>
+<td data-label="What it does">Triage the candidates from stage 2 and look for further issues, using only the pinned context. Cite file, line and configuration.</td>
+<td data-label="Evidence">[<a class="cite" href="#ref-7">7</a>, <a class="cite" href="#ref-14">14</a>, <a class="cite" href="#ref-73">73</a>, <a class="cite" href="#ref-78">78</a>]</td>
+<td data-label="Status on NSS">Not measured.</td>
+</tr>
+<tr>
+<td data-label="
+
+Stage">5. Independent filter</td>
+<td data-label="What it does">Try to refute each finding against the source. Drop findings without support. Log every dropped finding.</td>
+<td data-label="Evidence">[<a class="cite" href="#ref-14">14</a>, <a class="cite" href="#ref-73">73</a>, <a class="cite" href="#ref-89">89</a>]</td>
+<td data-label="Status on NSS">Not measured.</td>
+</tr>
+<tr>
+<td data-label="
+
+Stage">6. Human decision</td>
+<td data-label="What it does">A maintainer accepts or rejects each finding, with a reason, and alone approves the change.</td>
+<td data-label="Evidence">[<a class="cite" href="#ref-84">84</a>, <a class="cite" href="#ref-143">143</a>, <a class="cite" href="#ref-161">161</a>, <a class="cite" href="#ref-182">182</a>]</td>
+<td data-label="Status on NSS">Not measured.</td>
+</tr>
+<tr>
+<td data-label="
+
+Stage">7. Feedback store</td>
+<td data-label="What it does">Keep the pinned target, evidence, decision and later outcome. Change rules only after a held-out test.</td>
+<td data-label="Evidence">[<a class="cite" href="#ref-89">89</a>, <a class="cite" href="#ref-102">102</a>, <a class="cite" href="#ref-104">104</a>]</td>
+<td data-label="Status on NSS">Not measured. No labels exist.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four choices need explanation.</p>
+<p><strong>Why deterministic checks come first.</strong> They are the best-supported mechanism on kernel code, they are reproducible, and they tie a finding to a named rule. They are not sufficient. In a study of C and C++ projects, at least 76% of warnings in vulnerable functions were irrelevant to the vulnerability, and 22% of vulnerability-contributing commits received no warning [<a class="cite" href="#ref-9">9</a>]. The model reviewer must therefore be free to raise issues that no tool flagged, and those issues must be marked as model-only.</p>
+<p><strong>Why the filter is separate.</strong> OpenCodeReview's filter sees only the diff, so that it does not inherit the reviewer's reasoning [<a class="cite" href="#ref-73">73</a>]. NSS defects often depend on a gate or lock outside the diff, so we recommend giving the filter the cited source as well, but not the reviewer's argument. This is a departure from the published design and needs its own test.</p>
+<p><strong>Why a person decides.</strong> In a controlled experiment with 29 professional developers, starting from an automated review did not help them find more high-severity issues or save time [<a class="cite" href="#ref-84">84</a>]. Pull requests reviewed only by agents were merged less often than those reviewed only by people, 45.20% against 68.37% [<a class="cite" href="#ref-161">161</a>]. That is an observational comparison and does not show that the reviewer caused the difference. With the attack results in Section 4.2, it argues against automatic approval. Meta does land some low-risk changes automatically, behind risk gates and deterministic validation [<a class="cite" href="#ref-96">96</a>]. NSS has no recorded data from which such a risk score could be set.</p>
+<p><strong>What the design leaves out.</strong> It has no multi-agent debate, no whole-repository prompt, no fine-tuned model and no automatic merge. Each could be added if it beats this pipeline in the protocol of Section 8.</p>
+<h3 id="example-of-a-finding-record">Example of a finding record</h3>
+<p>The records contain a case that shows what the pipeline should produce. In <code>nss-dp</code> release 12.5, <code>nss_dp_main.c</code> lines 1036–1039 log an error and return 0 when the timestamp registers cannot be mapped, after the network device has been registered [<a class="cite" href="#rec-S3">S3</a>]. A finding would carry the commit <code>1145ac46</code>, the path and lines, the rule "a probe function must not report success after a failed mapping", and a label of <em>pending</em>. It is a source-reading observation. No maintainer has confirmed it as a bug.</p>
+<h2 id="6-evaluating-the-feedback-loop-rq4">6. Evaluating the feedback loop (RQ4)</h2>
+<p>A feedback loop is useful only if it can show that a change to the reviewer made it better. The opened papers use three kinds of signal, and each has stated limits. The loop should report them separately.</p>
+<p class="cap"><strong>Table 6. Three signals and their stated limits.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Published use</th>
+<th>Limits the papers state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Signal"><strong>Human accept or reject</strong></td>
+<td data-label="Published use">CodeRabbit study: 36.4% accepted, 7.3% discussed, 56.3% rejected, over 31,073 review and feedback pairs [<a class="cite" href="#ref-99">99</a>]. RevMate: 8.1% accepted at Mozilla and 7.2% at Ubisoft [<a class="cite" href="#ref-27">27</a>]. Beko: 73.8% resolved, 21.3% "Won't Fix" [<a class="cite" href="#ref-88">88</a>].</td>
+<td data-label="Limits the papers state">Labels reflect workflow pressure as well as comment quality; automated judges agreed with them at ratios of about 0.44 to 0.62 [<a class="cite" href="#ref-104">104</a>]. "Ignored" feedback is noisy [<a class="cite" href="#ref-97">97</a>]. Google's system received explicit feedback on about 10% of comments [<a class="cite" href="#ref-82">82</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Signal"><strong>Sampled precision</strong></td>
+<td data-label="Published use">BitsAI-CR samples and annotates online comments daily, generally no more than 10%, and trains on the errors found [<a class="cite" href="#ref-89">89</a>]. AutoCommenter used expert raters: suppressing 17 guideline links that raters found unhelpful raised the useful ratio from 60% to 74% for raters and from 54% to 66% for developers [<a class="cite" href="#ref-82">82</a>].</td>
+<td data-label="Limits the papers state">Precision does not show whether developers accept a comment, and manual assessment is costly [<a class="cite" href="#ref-89">89</a>]. Precision says nothing about missed defects or what a filter dropped [<a class="cite" href="#ref-177">177</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Signal"><strong>Outcome checks</strong></td>
+<td data-label="Published use">BitsAI-CR's Outdated Rate, the share of flagged code later modified, reached 26.7% for Go, against 35% to 46% for human comments [<a class="cite" href="#ref-89">89</a>]. RovoDev: 38.70% of comments led to a code change in a week of July 2025, against 44.45% for human comments [<a class="cite" href="#ref-100">100</a>]. Roblox: action on findings rose from 24% to 73%, and 91% of clean sign-offs held up [<a class="cite" href="#ref-102">102</a>].</td>
+<td data-label="Limits the papers state">A later edit does not prove that the comment caused it [<a class="cite" href="#ref-89">89</a>]. Platform status was 77.0% accurate against 100 manual labels, and 21.9% of 5,197 acted-on comments involved a change in another file [<a class="cite" href="#ref-105">105</a>]. Resolution rate alone can hide a poor signal-to-noise ratio [<a class="cite" href="#ref-156">156</a>].</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="61-reading-the-signals-together">6.1 Reading the signals together</h3>
+<p>The signals answer different questions, and none is a substitute for another.</p>
+<ul>
+<li><strong>Accepted and later changed</strong> is the strongest evidence of usefulness.</li>
+<li><strong>Correct in the sample but rarely acted on</strong> suggests a true but unhelpful rule. BitsAI-CR considers retiring such rules [<a class="cite" href="#ref-89">89</a>].</li>
+<li><strong>Acted on but wrong in the sample</strong> is a warning that developers may be following bad advice.</li>
+<li><strong>Rejected as out of scope or already known</strong> is not evidence that the finding was false. The rejection reason must be stored.</li>
+</ul>
+<p>Speed is a separate outcome and the evidence is mixed. Atlassian reports a 30.8% lower median cycle time for pull requests that received its reviewer's comments [<a class="cite" href="#ref-100">100</a>]. At Beko, average pull-request closure time rose from 5 hours 52 minutes to 8 hours 20 minutes [<a class="cite" href="#ref-88">88</a>]. Google's controlled comparison found no significant change in review duration [<a class="cite" href="#ref-82">82</a>].</p>
+<h3 id="62-what-the-loop-must-not-claim">6.2 What the loop must not claim</h3>
+<p>Accept, reject and outcome signals exist only for comments that were shown. They cannot reveal a defect the reviewer missed. A curated test suite is needed for that. Roblox maintains more than 600 historical pull requests, including nearly 500 with known defects and more than 100 clean or edge-case changes where the reviewer should stay silent, and engineers validate the labels [<a class="cite" href="#ref-102">102</a>].</p>
+<p>The deployment papers do not isolate the effect of the feedback loop as a whole. At ByteDance, the rule taxonomy and the two-stage design were introduced during the period in which precision rose [<a class="cite" href="#ref-89">89</a>]. Roblox reports higher acceptance over time without separating the causes [<a class="cite" href="#ref-102">102</a>]. AutoCommenter comes closest, by measuring what one change, suppressing unhelpful guideline links, did to its historical comments [<a class="cite" href="#ref-82">82</a>]. A rise over time is therefore not enough. Each rule or prompt change should be compared with the previous version on the same held-out cases before release.</p>
+<h2 id="7-claims-checked-against-the-recorded-results">7. Claims checked against the recorded results</h2>
+<p>Each claim has one status. <strong>Recorded</strong> means a check on NSS or Linux supports it. <strong>Not supported</strong> or <strong>Contradicted</strong> means the checks fail to support it or show it to be false. <strong>Literature only</strong> means papers support it but it was not measured on NSS. <strong>Not measured</strong> means no evidence was collected.</p>
+<p class="cap"><strong>Table 7. Claims and their status.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Claim">A reviewer can open the wrong NSS tree by following the default branch.</td>
+<td data-label="Status"><span class="st ok">Recorded</span></td>
+<td data-label="Evidence"><code>nss-ppe</code> and <code>nss-clients</code> defaults share commit <code>b24e15db</code>. Style checks gave identical counts on both: 248 files, 236 errors, 4,932 warnings [<a class="cite" href="#rec-S2">S2</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Kernel style checks can run on NSS source.</td>
+<td data-label="Status"><span class="st ok">Recorded</span></td>
+<td data-label="Evidence">checkpatch ran on 1,683 files in 12 NSS-related trees [<a class="cite" href="#rec-S1">S1</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Whole-file style counts identify NSS defects.</td>
+<td data-label="Status"><span class="st no">Not supported</span></td>
+<td data-label="Evidence">All 1,683 files produced messages, so the result does not separate one file from another. One tree, <code>qca-ssdk</code>, produced 82,172 of 84,901 errors. In mainline networking, 3,307 of 8,066 files (41%, calculated) did so [<a class="cite" href="#rec-S1">S1</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Style counts depend slightly on the script and options.</td>
+<td data-label="Status"><span class="st ok">Recorded</span></td>
+<td data-label="Evidence"><code>nss-drv</code> gave 906 errors and 3,988 warnings in both campaigns. <code>nss-clients</code> gave 239 and 236 errors, and <code>nss-macsec</code> 232 and 228, at the same commits under different options and scripts [<a class="cite" href="#rec-S1">S1</a>, <a class="cite" href="#rec-S2">S2</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">A build result can gate NSS review today.</td>
+<td data-label="Status"><span class="st no">Not supported</span></td>
+<td data-label="Evidence">No NSS module produced a <code>.ko</code>. <code>nss-drv</code> stopped at a missing <code>nss_arch.h</code>, <code>nss-dp</code> at <code>linux/switch.h</code>, and <code>nss-clients</code> with its options enabled at <code>ref/ref_vsi.h</code> [<a class="cite" href="#rec-S1">S1</a>]. No matching vendor kernel was cloned, so this does not show that the code is broken.</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">A zero exit code proves that code was compiled.</td>
+<td data-label="Status"><span class="st no">Contradicted</span></td>
+<td data-label="Evidence"><code>nss-clients</code> exited 0 without its options and compiled no client object [<a class="cite" href="#rec-S1">S1</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Mainline Linux networking builds in this environment.</td>
+<td data-label="Status"><span class="st ok">Recorded</span></td>
+<td data-label="Evidence">Default configuration only, x86-64, at commit <code>19ccdec1</code>. Many network options were unset, including bridge and TUN. The kernel was not booted [<a class="cite" href="#rec-S1">S1</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Selected Linux network selftests pass.</td>
+<td data-label="Status"><span class="st ok">Recorded, limited</span></td>
+<td data-label="Evidence">For example, <code>bind_wildcard</code> 133 of 133 and <code>udp_splice_checksum</code> 54 of 54. They ran on the host's 6.12 kernel, not the kernel that was built. The 135-script suite was not run [<a class="cite" href="#rec-S1">S1</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">NSS tests pass.</td>
+<td data-label="Status"><span class="st nm">Not measured</span></td>
+<td data-label="Evidence">No NSS test could be built and run [<a class="cite" href="#rec-S1">S1</a>, <a class="cite" href="#rec-S2">S2</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">The 32 source observations on sibling modules are real defects.</td>
+<td data-label="Status"><span class="st nm">Not measured</span></td>
+<td data-label="Evidence">They come from reading source. No maintainer or test has confirmed them [<a class="cite" href="#rec-S3">S3</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Sparse, Smatch, Coccinelle or typestate checks find NSS defects.</td>
+<td data-label="Status"><span class="st lit">Literature only</span></td>
+<td data-label="Evidence">Kernel results exist [<a class="cite" href="#ref-3">3</a>, <a class="cite" href="#ref-8">8</a>, <a class="cite" href="#ref-15">15</a>, <a class="cite" href="#ref-22">22</a>]. None of these tools was run on NSS.</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">Retrieving past reviews improves NSS review.</td>
+<td data-label="Status"><span class="st lit">Literature only</span></td>
+<td data-label="Evidence">Measured on Linux memory management [<a class="cite" href="#ref-19">19</a>, <a class="cite" href="#ref-35">35</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">A separate filter improves precision on NSS.</td>
+<td data-label="Status"><span class="st lit">Literature only</span></td>
+<td data-label="Evidence">Measured on kernel driver bug reports and on other software [<a class="cite" href="#ref-14">14</a>, <a class="cite" href="#ref-21">21</a>, <a class="cite" href="#ref-73">73</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">One agent is as good as several on NSS.</td>
+<td data-label="Status"><span class="st lit">Literature only</span></td>
+<td data-label="Evidence">Measured on Java [<a class="cite" href="#ref-78">78</a>].</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">The recommended reviewer has a given precision, recall or acceptance rate on NSS.</td>
+<td data-label="Status"><span class="st nm">Not measured</span></td>
+<td data-label="Evidence">No reviewer was run on labeled NSS changes.</td>
+</tr>
+<tr>
+<td data-label="
+
+Claim">The recommended reviewer saves time or prevents field failures.</td>
+<td data-label="Status"><span class="st nm">Not measured</span></td>
+<td data-label="Evidence">No deployment and no hardware test.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The checks change the design in three ways. The pipeline must verify the tree's identity before anything else. Style tools must report only on changed lines, because every NSS-related file already produces messages. The build stage must report what was compiled, not only the exit code.</p>
+<h2 id="8-evaluation-protocol">8. Evaluation protocol</h2>
+<p>This protocol is proposed. It has not been run.</p>
+<p><strong>Cases.</strong> Collect NSS changes with a known outcome: fixes traced to the change that introduced the defect, and clean changes that needed no later fix. Pin each to its commit, SoC and kernel version. Two NSS maintainers label each case independently, and their agreement is reported. Any rule or past review used for retrieval must be older than the change under test, as DesignLore requires for its corpus [<a class="cite" href="#ref-35">35</a>].</p>
+<p><strong>Arms.</strong> Run the same cases, with the same model version and token limit, through:</p>
 <ol>
-<li><strong>Source observation.</strong> SHA, path, line, quoted predicate, and the Makefile or kernel gate that decides whether the line is in the build. The 12.5 and 13.0 reuse gates show why the SHA is part of the key.</li>
-<li><strong>Human label.</strong> Useful, not useful, incorrect, or nit, with a reason. Pending until a person judges the observation. Style nits stay labeled as nits.</li>
-<li><strong>Outcome proxy.</strong> Whether a later commit touched the cited lines, stored as a proxy. BitsAI-CR and AutoCommenter both say a later edit does not prove the comment caused the edit [27][28].</li>
-<li><strong>Eval case.</strong> A reconstructed review-time tree, a comment or a required silence, and a label checked by a person before the case enters the suite. The Roblox paper describes engineer validation of labels before a case enters its suite, and says engineers decide which improvements would overfit the benchmark [28]. That paper does not publish the suite’s precision or recall.</li>
+<li>deterministic checks only</li>
+<li>one model with the diff only</li>
+<li>the full pipeline</li>
+<li>the full pipeline without retrieval</li>
+<li>the full pipeline without the filter</li>
+<li>a multi-agent version of the full pipeline</li>
 </ol>
-<p>Sparse thumbs can steer suppression, as AutoCommenter and Greptile describe, and they cannot be the accuracy label. CR-Bench reports that raising recall can lower signal-to-noise, and that resolution rate alone can hide that tradeoff [28].</p>
-<h2>7. NeoSigma and RELAI limits</h2>
-<p>NeoSigma and RELAI were identified from public pages on 24 December 2026. No product was run [12].</p>
-<p>NeoEval grades whether an agent completed a task, using verifiers that return pass or fail. No public NeoSigma page found in that search describes comment precision, recall, or usefulness. A custom verifier can grade a trace, but the public verifier-import skill says the verifier sees one trace plus its prompt and has no access to source code. No NeoSigma page named Linux or NSS [12].</p>
-<p>RELAI’s <code>code-review</code> judge scores a code change for test quality, change scope, and codebase fit. It does not score review comments. A custom judge could be written for an agent’s comments. MergeReady-Bench has 50 tasks from 20 repositories, and Linux and NSS are not among them. Its figure that 57% of test-passing fixes were not merge-ready is a result on that benchmark [12]. The older RELAI SDK URLs were not reachable on the check date. <code>rel.ai</code> is a different product [12]. Neither tool was run, and neither supplies a Linux or NSS review-accuracy figure.</p>
-<h2>8. What would be needed to measure review accuracy</h2>
-<p>The check notes state that no review-accuracy experiment was run, so no accuracy percentage is given [11]. The following requirements follow from the gaps in the evidence. They are a measurement design, not a result.</p>
-<p><strong>Pin the tree.</strong> Every comment must name the repository, the ref, and the full SHA. Default-branch <code>nss-drv</code> at <code>60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</code> is not QSDK 12.5 at <code>53a0dc122ec7dc098ba7057147be3916f17de197</code>, and neither is 13.0.0.6 at <code>d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7</code> or the 14.1 tag at <code>673b3e484faefe3324b209f888f1061a6b1776e3</code>. A comment about the skb-reuse kernel gate has to say which of those SHAs was read. The <code>nss-ppe</code> default branch has to be rejected as a PPE checkout, because it matches <code>nss-clients</code> [16][17].</p>
-<p><strong>Separate the tasks.</strong> Style, buildability, functional lifetime, and comment usefulness are different labels. checkpatch totals stay in the style column. A successful Linux defconfig build stays in the mainline-build column. A failed NSS build against that kernel stays in the “wrong kernel tree” column until a matching QSDK kernel is used. Selftests on host kernel 6.12 stay labeled as host-kernel results.</p>
-<p><strong>Write the rubric before scoring.</strong> Human studies show that most review comments are not defect reports [4][5][6]. A rubric that counts only confirmed functional bugs will mark many useful maintainability comments as misses, and a rubric that counts any comment as a hit will reward noise. SWR-Bench, RevMate, and AutoCommenter already show that precision, acceptance, and useful ratio move differently [27][30][31]. The rubric should say whether a comment is judged against the cited lines, against a later patch, or against a seeded defect.</p>
-<p><strong>Collect independent human labels.</strong> Microsoft usefulness scores came from a classifier with error around 15%, not from a direct rating of every comment [7]. Beko labels can be applied inconsistently, and a later study found automated judges agreed with those labels at about 0.44 to 0.62 [28][29]. Labels need people who can read the cited lines, and they need to stay attached to the SHA. The source notes leave labels pending for that reason [13].</p>
-<p><strong>Include silence cases and keep metrics separate.</strong> Clean changes, Makefile paths where PPE is not compiled, and kernel versions outside the reuse gate should require silence. Precision, recall, and usefulness can be computed only against the labeled corpus. Checkpatch totals, selftest counts, BLEU, and vendor resolution rates are different measurements [28][30]. NeoSigma or RELAI could host a custom judge only after that corpus exists [12].</p>
-<p>Until those steps are done, review accuracy on these trees has not been measured.</p>
-<h2>9. Conclusion</h2>
-<p>Public NSS and Linux networking code can be reviewed only after the branch, the SoC build, and the kernel version are named. The default CodeLinaro branches are often older migration heads, and one default branch does not even contain the project a reviewer asked for. Source examples show why: skb reuse is compiled against a kernel list that differs between 12.5 and 13.0, PPE objects are Makefile-gated, and sibling drivers contain lifetime, probe, and bounds checks that a style script does not classify as review comments.</p>
-<p>The measured checks are useful and narrow. checkpatch produced style counts. The Linux defconfig build succeeded and was not booted. NSS modules did not build against that mainline kernel. Selftests ran on host kernel 6.12, not on the new bzImage. None of those results is a review-accuracy score.</p>
-<p>Published feedback systems improve deployed comment tools by filtering, sampling, and watching whether later code changes. They also show that thumbs are sparse and that outcome proxies are incomplete. Measuring review accuracy on these trees still requires a SHA-pinned corpus, a rubric that separates style from defects and from usefulness, independent human labels, and silence cases. That measurement has not been done.</p>
-<h2>References</h2>
-<p class='ref'>[1] Submitting patches. <a href="https://docs.kernel.org/process/submitting-patches.html">https://docs.kernel.org/process/submitting-patches.html</a></p>
-<p class='ref'>[2] checkpatch. <a href="https://docs.kernel.org/dev-tools/checkpatch.html">https://docs.kernel.org/dev-tools/checkpatch.html</a></p>
-<p class='ref'>[3] Netdev maintainer guide. <a href="https://docs.kernel.org/process/maintainer-netdev.html">https://docs.kernel.org/process/maintainer-netdev.html</a></p>
-<p class='ref'>[4] Bacchelli and Bird. 2013. ICSE. DOI <a href="https://doi.org/10.1109/ICSE.2013.6606617">https://doi.org/10.1109/ICSE.2013.6606617</a></p>
-<p class='ref'>[5] Czerwonka, Greiler, and Tilford. 2015. ICSE Companion. DOI <a href="https://doi.org/10.1109/ICSE.2015.131">https://doi.org/10.1109/ICSE.2015.131</a></p>
-<p class='ref'>[6] Mäntylä and Lassenius. 2009. IEEE TSE 35(3).</p>
-<p class='ref'>[7] Bosu, Greiler, and Bird. 2015. MSR.</p>
-<p class='ref'>[8] Paul, Turzo, and Bosu. 2021. ICSE.</p>
-<p class='ref'>[9] Public NSS and Linux review notes; opened sources include <a href="https://git.codelinaro.org/clo/qsdk/oss/lklm/nss-drv">https://git.codelinaro.org/clo/qsdk/oss/lklm/nss-drv</a></p>
-<p class='ref'>[10] Linux one-level listing at <code>19ccdec18fd37b0d8444f1eccf231f2e344450a2</code></p>
-<p class='ref'>[11] Linux networking and public NSS check results, 24 December 2026</p>
-<p class='ref'>[12] NeoSigma and RELAI identification note. <a href="https://neosigma.ai/">https://neosigma.ai/</a> and <a href="https://relai.ai/">https://relai.ai/</a></p>
-<p class='ref'>[13] Linux networking review notes at the same commit; modules not all opened</p>
-<p class='ref'>[14] <code>nss-drv</code> default-branch review at <code>60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</code></p>
-<p class='ref'>[15] CodeLinaro branch inventory, 27 projects, 3584 heads, no source review</p>
-<p class='ref'>[16] Public NSS directory layout, including tag <code>NHSS.QSDK.14.1.r4-00015-O</code></p>
-<p class='ref'>[17] Sibling review at <code>NHSS.QSDK.12.5</code></p>
-<p class='ref'>[18] <code>nss-drv</code> review at 12.5 <code>53a0dc122ec7dc098ba7057147be3916f17de197</code> and 13.0.0.6 <code>d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7</code></p>
-<p class='ref'>[19] Public NSS module check results, checkpatch 0.32</p>
-<p class='ref'>[20] <a href="https://docs.kernel.org/process/submit-checklist.html">https://docs.kernel.org/process/submit-checklist.html</a></p>
-<p class='ref'>[21] <a href="https://docs.kernel.org/process/4.Coding.html">https://docs.kernel.org/process/4.Coding.html</a></p>
-<p class='ref'>[22] <a href="https://docs.kernel.org/dev-tools/sparse.html">https://docs.kernel.org/dev-tools/sparse.html</a></p>
-<p class='ref'>[23] <a href="https://google.github.io/eng-practices/review/reviewer/standard.html">https://google.github.io/eng-practices/review/reviewer/standard.html</a></p>
-<p class='ref'>[24] Cohen, Brown, and Teleki. 2006. Cisco case study in Best Kept Secrets of Peer Code Review.</p>
-<p class='ref'>[25] <a href="https://docs.kernel.org/networking/skbuff.html">https://docs.kernel.org/networking/skbuff.html</a></p>
-<p class='ref'>[26] syzkaller external network fuzzing note</p>
-<p class='ref'>[27] Vijayvergiya et al. 2024. AutoCommenter. arXiv:2405.13565</p>
-<p class='ref'>[28] Feedback and evaluation evidence note, including BitsAI-CR arXiv:2501.15134</p>
-<p class='ref'>[29] Cihan et al. 2025. arXiv:2412.18531</p>
-<p class='ref'>[30] Zeng et al. SWR-Bench. arXiv:2509.01494</p>
-<p class='ref'>[31] Olewicki et al. arXiv:2411.07091</p>
-<p class='ref'>[32] Tufano et al. 2025. arXiv:2411.11401</p>
-<p class='ref'>[33] Liu, Lin, and Thongtanunam. IJCNLP-AACL 2025</p>
-<p class='ref'>[34] Tufano et al. 2022. ICSE</p>
-<p class='ref'>[35] Li et al. 2022. ESEC/FSE. arXiv:2203.09095</p>
-<h2>Methods note</h2>
-<p>Input files, all under the project internal notes: <code>code-review-evidence.md</code>, <code>feedback-eval-evidence.md</code>, <code>nss-linux-review.md</code>, <code>eval-tools-neo-rel.md</code>, <code>nss-drv-module-review.md</code>, <code>nss-drv-qsdk-review.md</code>, <code>nss-sibling-module-review.md</code>, <code>linux-net-module-review.md</code>, <code>linux-net-one-level-listing.md</code>, <code>nss-directory-layout.md</code>, <code>nss-module-test-results.md</code>, <code>nss-branch-inventory.md</code>, and <code>linux-nss-test-results.md</code>. No figure in this paper was computed for the paper. Ranges were not substituted for separately reported percentages. The unused Bacchelli and Bird “44%” motivation figure, which the code-review evidence note says was not found in the opened PDF, is not used.</p>
+<p><strong>Primary outcomes.</strong> Known defects found; share of comments judged correct by maintainers who do not know which arm produced them; and comments raised on clean changes. For the filter, also report the correct findings it dropped.</p>
+<p><strong>Analysis.</strong> Fix the outcomes and the comparison before looking at results. Treat the change, not the comment, as the unit of analysis, because comments on one change are related. One study found that its apparent gains no longer reached significance after it accounted for clustering [<a class="cite" href="#ref-177">177</a>]. Repeat each run, since model output varies even at temperature zero [<a class="cite" href="#ref-133">133</a>].</p>
+<p><strong>Sample size.</strong> Estimating a proportion near 50% to within 10 percentage points at 95% confidence needs about 97 independent comments. This is standard arithmetic and is a lower bound, since clustering increases it. Table 3 shows why it matters: FLINT's precision rests on 20 issues.</p>
+<p><strong>Live phase.</strong> If the full pipeline finds more known defects than arm 1 without more comments on clean changes than arm 2, run it in shadow mode, with findings visible only to the evaluators. Then show findings to maintainers and collect the three signals in Section 6.</p>
+<p><strong>What would change the recommendation.</strong> Drop retrieval if arm 4 matches arm 3. Drop or redesign the filter if it removes correct findings at a rate the maintainers will not accept. Adopt several agents if arm 6 finds more defects at the same rate of false comments and an acceptable cost. If arm 1 matches arm 3, a language model is not justified for this code.</p>
+<h2 id="9-threats-to-validity">9. Threats to validity</h2>
+<p><strong>Transfer.</strong> The main threat is that the evidence comes from other code. Direct kernel evidence covers memory management. NSS adds a firmware boundary, vendor kernels and SoC gates that none of those studies includes.</p>
+<p><strong>Coverage.</strong> The survey searched mainly arXiv and does not claim to be exhaustive. Many of its papers are preprints. A relevant study of networking review may exist outside it. The statement that no paper measures NSS or Linux networking review applies to the 182 opened papers.</p>
+<p><strong>Reading depth.</strong> Most of the 182 papers are represented by their abstracts. Results marked <strong>A</strong> in the tables may carry limits that the abstract does not mention. Classification into architecture groups was a judgment, and hybrid systems could reasonably be placed elsewhere.</p>
+<p><strong>Comparability.</strong> The tables place results side by side to show their conditions. A 35% false-positive rate, 50% precision and 73% acceptance do not lie on one scale.</p>
+<p><strong>Reported by builders.</strong> Several deployment results come from the companies that built the systems [<a class="cite" href="#ref-82">82</a>, <a class="cite" href="#ref-89">89</a>, <a class="cite" href="#ref-100">100</a>, <a class="cite" href="#ref-102">102</a>]. Few include a randomized comparison.</p>
+<p><strong>Repository records.</strong> Builds used mainline Linux and missing vendor headers, so build failures reflect the environment. Style counts depend on the script version and options. The builds and style checks used default branches and 14.1 tags, while most source reading used release 12.5, so results from one should not be attributed to the other.</p>
+<p><strong>Our recommendation.</strong> Combining stages that were each supported separately does not show that the combination works. Stages can interact, and only the experiment in Section 8 can show how.</p>
+<h2 id="10-conclusion">10. Conclusion</h2>
+<p>For the public NSS trees, the opened literature best supports a pipeline that pins the target, runs deterministic checks, retrieves a small set of traceable rules and past decisions, uses one language model to review within that context, filters its findings separately, and leaves the decision to a maintainer. The support is adjacent, not direct. The strongest kernel results concern bug finding and memory-management review, and no opened paper measures automated review accuracy on NSS or Linux networking.</p>
+<p>The recorded checks establish the constraints the design must respect: default branches can point to the wrong tree, every NSS-related source file already produces style messages, and no NSS module has yet been built in this environment. They do not establish that the reviewer works. The next step is to assemble labeled NSS changes and run the comparison in Section 8, starting with deterministic checks alone as the baseline to beat.</p>
+<h2 id="appendix-a-revisions-examined">Appendix A. Revisions examined</h2>
+<p class="cap"><strong>Table A1. Revisions behind the statements in this paper.</strong> NSS trees are under <code>https://git.codelinaro.org/clo/qsdk/oss/lklm/</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tree</th>
+<th>Branch or tag</th>
+<th>Commit</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Tree">Linux</td>
+<td data-label="Branch or tag"><code>master</code> (7.4.0)</td>
+<td data-label="Commit"><code>19ccdec18fd37b0d8444f1eccf231f2e344450a2</code></td>
+<td data-label="Used for">Build, style, selftests</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-drv</code></td>
+<td data-label="Branch or tag"><code>caf_migration/11.4.0.5.r3</code></td>
+<td data-label="Commit"><code>60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</code></td>
+<td data-label="Used for">Build, style</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-drv</code></td>
+<td data-label="Branch or tag">12.5</td>
+<td data-label="Commit"><code>53a0dc122ec7dc098ba7057147be3916f17de197</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-drv</code></td>
+<td data-label="Branch or tag">13.0</td>
+<td data-label="Commit"><code>d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-drv</code></td>
+<td data-label="Branch or tag"><code>NHSS.QSDK.14.1.r4-00015-O</code></td>
+<td data-label="Commit"><code>673b3e484faefe3324b209f888f1061a6b1776e3</code></td>
+<td data-label="Used for">Style (strict)</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-dp</code></td>
+<td data-label="Branch or tag"><code>caf_migration/11.4.0.5.r3</code></td>
+<td data-label="Commit"><code>db3eb5dd015c782491f316c3049302107ca52a8b</code></td>
+<td data-label="Used for">Build, style</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-dp</code></td>
+<td data-label="Branch or tag"><code>NHSS.QSDK.12.5</code></td>
+<td data-label="Commit"><code>1145ac46a0c0c63170d2973949c398300aad5b93</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-clients</code>, <code>nss-ppe</code></td>
+<td data-label="Branch or tag"><code>caf_migration/11.4.0.5.r3</code></td>
+<td data-label="Commit"><code>b24e15dbd8ff0a46c25fd0b58693cd6203114484</code></td>
+<td data-label="Used for">Style and identity check; build of <code>nss-clients</code></td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-clients</code></td>
+<td data-label="Branch or tag"><code>NHSS.QSDK.12.5</code></td>
+<td data-label="Commit"><code>1bcef1647804d08e3d00b6f651086878786494e0</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>qca-nss-ecm</code></td>
+<td data-label="Branch or tag"><code>NHSS.QSDK.12.5</code></td>
+<td data-label="Commit"><code>30fbfa493d700270ac6c14685290f340b6ead28c</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-ppe</code></td>
+<td data-label="Branch or tag"><code>NHSS.QSDK.12.5</code></td>
+<td data-label="Commit"><code>5b47e840a5e2d927bcfdd40183afbd5b33aca209</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+<tr>
+<td data-label="
+
+Tree"><code>nss-gmac</code></td>
+<td data-label="Branch or tag"><code>NHSS.QSDK.12.5</code></td>
+<td data-label="Commit"><code>171767947467662f2407d0cfff26dfb136c3fb4a</code></td>
+<td data-label="Used for">Source reading</td>
+</tr>
+</tbody>
+</table></div>
+<p>[<a class="cite" href="#rec-S1">S1</a>] ran checkpatch with <code>--no-tree --terse -f</code> and without <code>--strict</code>. [<a class="cite" href="#rec-S2">S2</a>] used version 0.32 with <code>--no-tree --file --strict --show-types</code>. NSS builds in [<a class="cite" href="#rec-S1">S1</a>] used <code>make -C &lt;linux&gt; M=&lt;tree&gt; modules</code> after <code>defconfig</code>, <code>prepare</code> and <code>modules_prepare</code>.</p>
+<h2 id="project-records">Project records</h2>
+<ul>
+<li><strong id="rec-S1">S1.</strong> <em>Linux networking and public NSS check results</em>, 24 December 2026. Project record <code>linux-nss-test-results.md</code>.</li>
+<li><strong id="rec-S2">S2.</strong> <em>Public NSS module check results</em>, 24 December 2026. Project record <code>nss-module-test-results.md</code>.</li>
+<li><strong id="rec-S3">S3.</strong> Source reviews of <code>nss-drv</code> and its sibling modules, December 2026. Project records <code>nss-drv-qsdk-review.md</code> and <code>nss-sibling-module-review.md</code>.</li>
+</ul>
+<p>These records are kept with the project and are not published with this paper. The commits and commands above allow the checks to be repeated.</p>
+<h2 id="references">References</h2>
+<p>The list contains all 182 papers cited by the survey, in survey order.</p><ol class="refs"><li id="ref-1"><span class="rn">[1]</span><span>Vipin Balachandran. <em>Reducing human effort and improving quality in peer code reviews using automatic static analysis and reviewer recommendation</em>. ICSE 2013, 2013. <a href="https://ieeexplore.ieee.org/document/6606642/">https://ieeexplore.ieee.org/document/6606642/</a></span></li><li id="ref-2"><span class="rn">[2]</span><span>Nicolas Palix, Gaël Thomas, Suman Saha, Christophe Calvès, Gilles Muller, Julia L. Lawall. <em>Faults in Linux 2.6</em>. ACM Transactions on Computer Systems 32(2), pp. 1–40; arXiv:1407.4346, 2014. <a href="https://arxiv.org/abs/1407.4346">https://arxiv.org/abs/1407.4346</a></span></li><li id="ref-3"><span class="rn">[3]</span><span>Anil Koyuncu, Tegawendé F. Bissyandé, Dongsun Kim, Jacques Klein, Martin Monperrus, Yves Le Traon. <em>Impact of Tool Support in Patch Construction</em>. ISSTA 2017; arXiv:1812.07416, 2017. <a href="https://arxiv.org/abs/1812.07416">https://arxiv.org/abs/1812.07416</a></span></li><li id="ref-4"><span class="rn">[4]</span><span>Neela Sawant, Srinivasan H. Sengamedu. <em>Code Compliance Assessment as a Learning Problem</em>. arXiv:2209.04602, 2022. <a href="https://arxiv.org/abs/2209.04602">https://arxiv.org/abs/2209.04602</a></span></li><li id="ref-5"><span class="rn">[5]</span><span>Rajdeep Mukherjee, Omer Tripp, Ben Liblit, Michael Wilson. <em>Static Analysis for AWS Best Practices in Python Code</em>. arXiv:2205.04432, 2022. <a href="https://arxiv.org/abs/2205.04432">https://arxiv.org/abs/2205.04432</a></span></li><li id="ref-6"><span class="rn">[6]</span><span>Feiyang Tang, Bjarte M. Østvold, Magiel Bruntink. <em>Helping Code Reviewer Prioritize: Pinpointing Personal Data and its Processing</em>. arXiv:2306.11495, 2023. <a href="https://arxiv.org/abs/2306.11495">https://arxiv.org/abs/2306.11495</a></span></li><li id="ref-7"><span class="rn">[7]</span><span>Haonan Li, Yu Hao, Yizhuo Zhai, Zhiyun Qian. <em>The Hitchhiker's Guide to Program Analysis: A Journey with Large Language Models</em>. arXiv:2308.00245, 2023. <a href="https://arxiv.org/abs/2308.00245">https://arxiv.org/abs/2308.00245</a></span></li><li id="ref-8"><span class="rn">[8]</span><span>Niels Dossche, Bert Abrath, Bart Coppens. <em>A Context-Sensitive, Outlier-Based Static Analysis to Find Kernel Race Conditions</em>. arXiv:2404.00350, 2024. <a href="https://arxiv.org/abs/2404.00350">https://arxiv.org/abs/2404.00350</a></span></li><li id="ref-9"><span class="rn">[9]</span><span>Wachiraphan Charoenwet, Patanamon Thongtanunam, Van-Thuan Pham, Christoph Treude. <em>An Empirical Study of Static Analysis Tools for Secure Code Review</em>. ISSTA 2024; arXiv:2407.12241, 2024. <a href="https://arxiv.org/abs/2407.12241">https://arxiv.org/abs/2407.12241</a></span></li><li id="ref-10"><span class="rn">[10]</span><span>Shweta Ramesh, Joy Bose, Hamender Singh, A K Raghavan, Sujoy Roychowdhury, Giriprasad Sridhara, Nishrith Saini, Ricardo Britto. <em>Automated Code Review Using Large Language Models at Ericsson: An Experience Report</em>. ICSME 2025; arXiv:2507.19115, 2025. <a href="https://arxiv.org/abs/2507.19115">https://arxiv.org/abs/2507.19115</a></span></li><li id="ref-11"><span class="rn">[11]</span><span>Busra Icoz, Goksel Biricik. <em>Automated Code Review Using Large Language Models with Symbolic Reasoning</em>. arXiv:2507.18476, 2025. <a href="https://arxiv.org/abs/2507.18476">https://arxiv.org/abs/2507.18476</a></span></li><li id="ref-12"><span class="rn">[12]</span><span>Imen Jaoua, Oussama Ben Sghaier, Houari Sahraoui. <em>Combining Large Language Models with Static Analyzers for Code Review Generation</em>. arXiv:2502.06633, 2025. <a href="https://arxiv.org/abs/2502.06633">https://arxiv.org/abs/2502.06633</a></span></li><li id="ref-13"><span class="rn">[13]</span><span>Kai Wang, Bingcheng Mao, Shuai Jia, Yujie Ding, Dongming Han, Tianyi Ma, Bin Cao. <em>SGCR: A Specification-Grounded Framework for Trustworthy LLM Code Review</em>. ASE 2025; arXiv:2512.17540, 2025. <a href="https://arxiv.org/abs/2512.17540">https://arxiv.org/abs/2512.17540</a></span></li><li id="ref-14"><span class="rn">[14]</span><span>Haonan Li, Hang Zhang, Kexin Pei, Zhiyun Qian. <em>The Hitchhiker's Guide to Program Analysis, Part II: Deep Thoughts by LLMs</em>. arXiv:2504.11711, 2025. <a href="https://arxiv.org/abs/2504.11711">https://arxiv.org/abs/2504.11711</a></span></li><li id="ref-15"><span class="rn">[15]</span><span>Tuo Li, Shi-Min Hu. <em>A Typestate-Guided Agent with Multi-Dimensional Kernel Knowledge for Cost-Effective Bug Detection</em>. arXiv:2612.12419, 2026. <a href="https://arxiv.org/abs/2612.12419">https://arxiv.org/abs/2612.12419</a></span></li><li id="ref-16"><span class="rn">[16]</span><span>Lakmal Deshapriya, Sherlock A. Licorish, Brendon J. Woodford, Grant Dick. <em>Beyond Benchmarks: Evaluating Large Language Models and Agentic Patterns for Static Code Analysis Warning Classification</em>. arXiv:2611.19086, 2026. <a href="https://arxiv.org/abs/2611.19086">https://arxiv.org/abs/2611.19086</a></span></li><li id="ref-17"><span class="rn">[17]</span><span>Zhuo Chen, Boyang Wang, Xiyue Zhang, Xiaoyun Xu, Ahmad-Reza Sadeghi, Stjepan Picek, Lichao Wu. <em>From Verdict to Diagnosis: Attributable Security Review of Pull Requests</em>. arXiv:2608.25730, 2026. <a href="https://arxiv.org/abs/2608.25730">https://arxiv.org/abs/2608.25730</a></span></li><li id="ref-18"><span class="rn">[18]</span><span>Sayan Mandal, Hua Jiang. <em>Grounded AI for Code Review: Resource-Efficient Large-Model Serving in Enterprise Pipelines</em>. arXiv:2510.10290, 2026. <a href="https://arxiv.org/abs/2510.10290">https://arxiv.org/abs/2510.10290</a></span></li><li id="ref-19"><span class="rn">[19]</span><span>Chih-En Lin, Attreyee Mukherjee, Ajay Rawat, Ruqi Zhang, Pedro Fonseca. <em>Learning From Developers: Towards Reliable Patch Validation at Scale for Linux</em>. arXiv:2603.24825, 2026. <a href="https://arxiv.org/abs/2603.24825">https://arxiv.org/abs/2603.24825</a></span></li><li id="ref-20"><span class="rn">[20]</span><span>Mohd Ruhul Ameen, Md Takrim Ul Alam, Akif Islam. <em>QASecClaw: A Multi-Agent LLM Approach for False Positive Reduction in Static Application Security Testing</em>. arXiv:2605.01885, 2026. <a href="https://arxiv.org/abs/2605.01885">https://arxiv.org/abs/2605.01885</a></span></li><li id="ref-21"><span class="rn">[21]</span><span>Xueying Du, Jiayi Feng, Yi Zou, Wei Xu, Jie Ma, Wei Zhang, Sisi Liu, Xin Peng, Yiling Lou. <em>Reducing False Positives in Static Bug Detection with LLMs: An Empirical Study in Industry</em>. arXiv:2601.18844, 2026. <a href="https://arxiv.org/abs/2601.18844">https://arxiv.org/abs/2601.18844</a></span></li><li id="ref-22"><span class="rn">[22]</span><span>Ruoyu Wang, Tuo Li, Jia Li. <em>TyPatch: Transforming Patches into Typestate Rules for Kernel Bug Detection</em>. arXiv:2609.13728, 2026. <a href="https://arxiv.org/abs/2609.13728">https://arxiv.org/abs/2609.13728</a></span></li><li id="ref-23"><span class="rn">[23]</span><span>Anshul Gupta, Neel Sundaresan. <em>Intelligent code reviews using deep learning</em>. KDD 2018 Deep Learning Day, 2018. <a href="https://www.kdd.org/kdd2018/files/deep-learning-day/DLDay18_paper_40.pdf">https://www.kdd.org/kdd2018/files/deep-learning-day/DLDay18_paper_40.pdf</a></span></li><li id="ref-24"><span class="rn">[24]</span><span>Balwinder Sodhi, Shipra Sharma. <em>Using StackOverflow content to assist in code review</em>. arXiv:1803.05689, 2018. <a href="https://arxiv.org/abs/1803.05689">https://arxiv.org/abs/1803.05689</a></span></li><li id="ref-25"><span class="rn">[25]</span><span>Yang Hong, Kla Tantithamthavorn, Patanamon Thongtanunam, Aldeida Aleti. <em>CommentFinder: a simpler, faster, more accurate code review comments recommendation</em>. ESEC/FSE 2022, 2022. <a href="https://2022.esec-fse.org/details/fse-2022-research-papers/41/CommentFinder-A-Simpler-Faster-More-Accurate-Code-Review-Comments-Recommendation">https://2022.esec-fse.org/details/fse-2022-research-papers/41/CommentFinder-A-Simpler-Faster-More-Accurate-Code-Review-Comments-Recommendation</a></span></li><li id="ref-26"><span class="rn">[26]</span><span>Shadikur Rahman, Umme Ayman Koana, Maleknaz Nayebi. <em>Example Driven Code Review Explanation</em>. ESEM 2022; arXiv:2207.11627, 2022. <a href="https://arxiv.org/abs/2207.11627">https://arxiv.org/abs/2207.11627</a></span></li><li id="ref-27"><span class="rn">[27]</span><span>Doriane Olewicki, Leuson Da Silva, Suhaib Mujahid, Arezou Amini, Benjamin Mah, Marco Castelluccio, Sarra Habchi, Foutse Khomh, Bram Adams. <em>Impact of LLM-based Review Comment Generation in Practice: A Mixed Open-/Closed-source User Study</em>. arXiv:2411.07091, 2024. <a href="https://arxiv.org/abs/2411.07091">https://arxiv.org/abs/2411.07091</a></span></li><li id="ref-28"><span class="rn">[28]</span><span>Panya Trakoolgerntong, Tao Xiao, Masanari Kondo, Chaiyong Ragkhitwetsagul, Morakot Choetkiertikul, Pattaraporn Sangaroonsilp, Yasutaka Kamei. <em>AILINKPREVIEWER: Enhancing Code Reviews with LLM-Powered Link Previews</em>. arXiv:2511.09223, 2025. <a href="https://arxiv.org/abs/2511.09223">https://arxiv.org/abs/2511.09223</a></span></li><li id="ref-29"><span class="rn">[29]</span><span>John Naulty, Eason Chen, Joy Wang, George Digkas, Kostas Chalkias. <em>Bugdar: AI-Augmented Secure Code Review for GitHub Pull Requests</em>. arXiv:2503.17302, 2025. <a href="https://arxiv.org/abs/2503.17302">https://arxiv.org/abs/2503.17302</a></span></li><li id="ref-30"><span class="rn">[30]</span><span>Yuxin Zhang, Yuxia Zhang, Zeyu Sun, Yanjie Jiang, Hui Liu. <em>LAURA: Enhancing Code Review Generation with Context-Enriched Retrieval-Augmented LLM</em>. ASE 2025, pp. 2983–2995; arXiv:2512.01356, 2025. <a href="https://arxiv.org/abs/2512.01356">https://arxiv.org/abs/2512.01356</a></span></li><li id="ref-31"><span class="rn">[31]</span><span>Fannar Steinn Aðalsteinsson, Björn Borgar Magnússon, Mislav Milicevic, Adam Nirving Davidsson, Chih-Hong Cheng. <em>Rethinking Code Review Workflows with LLM Assistance: An Empirical Study</em>. arXiv:2505.16339, 2025. <a href="https://arxiv.org/abs/2505.16339">https://arxiv.org/abs/2505.16339</a></span></li><li id="ref-32"><span class="rn">[32]</span><span>Hyunsun Hong, Jongmoon Baik. <em>Retrieval-Augmented Code Review Comment Generation</em>. arXiv:2506.11591, 2025. <a href="https://arxiv.org/abs/2506.11591">https://arxiv.org/abs/2506.11591</a></span></li><li id="ref-33"><span class="rn">[33]</span><span>Qianru Meng, Xiao Zhang, Zhaochen Ren, Joost Visser. <em>When More Retrieval Hurts: Retrieval-Augmented Code Review Generation</em>. arXiv:2511.05302, 2025. <a href="https://arxiv.org/abs/2511.05302">https://arxiv.org/abs/2511.05302</a></span></li><li id="ref-34"><span class="rn">[34]</span><span>Wachiraphan Charoenwet, Kla Tantithamthavorn, Patanamon Thongtanunam, Hong Yi Lin, Minwoo Jeong, Ming Wu. <em>AgenticSCR: An Autonomous Agentic Secure Code Review for Immature Vulnerabilities Detection</em>. ASE 2026, Industry Track; arXiv:2601.19138, 2026. <a href="https://arxiv.org/abs/2601.19138">https://arxiv.org/abs/2601.19138</a></span></li><li id="ref-35"><span class="rn">[35]</span><span>Zhenhao Zhou, Kai Yu, Ying Wang, Zhiqiang Yuan, Junhao Zeng, Yijian Wu, Chong Wang, Xin Peng. <em>Benchmarking and Enhancing Design-Aware Code Review in the Linux Kernel</em>. arXiv:2610.21925, 2026. <a href="https://arxiv.org/abs/2610.21925">https://arxiv.org/abs/2610.21925</a></span></li><li id="ref-36"><span class="rn">[36]</span><span>Kexin Sun, Yucong Guan, Jiaqi Sun, Hongyu Kuang, Guoping Rong, Dong Shao, He Zhang, Xiaoxing Ma, Christoph Treude. <em>Improving LLM-Based Go Code Review through Issue-List Generation and Context Augmentation</em>. arXiv:2606.01859, 2026. <a href="https://arxiv.org/abs/2606.01859">https://arxiv.org/abs/2606.01859</a></span></li><li id="ref-37"><span class="rn">[37]</span><span>Shuochuan Li, Dong Wang, Patanamon Thongtanunam, Zan Wang, Wentao Zou, Pengnian Qi, Guangtai Liang, Junjie Chen. <em>RAVEN: Repository-Aware Code Review via Context Navigation and Reusable Review Knowledge</em>. arXiv:2612.34761, 2026. <a href="https://arxiv.org/abs/2612.34761">https://arxiv.org/abs/2612.34761</a></span></li><li id="ref-38"><span class="rn">[38]</span><span>Rosalia Tufano, Luca Pascarella, Michele Tufano, Denys Poshyvanyk, Gabriele Bavota. <em>Towards Automating Code Review Activities</em>. ICSE 2021; arXiv:2101.02518, 2021. <a href="https://arxiv.org/abs/2101.02518">https://arxiv.org/abs/2101.02518</a></span></li><li id="ref-39"><span class="rn">[39]</span><span>Lingwei Li, Li Yang, Huaxi Jiang, Jun Yan, Tiejian Luo, Zihan Hua, Geng Liang, Chun Zuo. <em>AUGER: Automatically Generating Review Comments with Pre-training Models</em>. ESEC/FSE 2022; arXiv:2208.08014, 2022. <a href="https://arxiv.org/abs/2208.08014">https://arxiv.org/abs/2208.08014</a></span></li><li id="ref-40"><span class="rn">[40]</span><span>Zhiyu Li, Shuai Lu, Daya Guo, Nan Duan, Shailesh Jannu, Grant Jenks, Deep Majumder, Jared Green, Alexey Svyatkovskiy, Shengyu Fu, Neel Sundaresan. <em>Automating Code Review Activities by Large-Scale Pre-training</em>. ESEC/FSE 2022; arXiv:2203.09095, 2022. <a href="https://arxiv.org/abs/2203.09095">https://arxiv.org/abs/2203.09095</a></span></li><li id="ref-41"><span class="rn">[41]</span><span>Rosalia Tufano, Simone Masiero, Antonio Mastropaolo, Luca Pascarella, Denys Poshyvanyk, Gabriele Bavota. <em>Using Pre-Trained Models to Boost Code Review Automation</em>. ICSE 2022; arXiv:2201.06850, 2022. <a href="https://arxiv.org/abs/2201.06850">https://arxiv.org/abs/2201.06850</a></span></li><li id="ref-42"><span class="rn">[42]</span><span>Qi Guo, Junming Cao, Xiaofei Xie, Shangqing Liu, Xiaohong Li, Bihuan Chen, Xin Peng. <em>Exploring the Potential of ChatGPT in Automated Code Refinement: An Empirical Study</em>. arXiv:2309.08221, 2023. <a href="https://arxiv.org/abs/2309.08221">https://arxiv.org/abs/2309.08221</a></span></li><li id="ref-43"><span class="rn">[43]</span><span>Junyi Lu, Lei Yu, Xiaojia Li, Li Yang, Chun Zuo. <em>LLaMA-Reviewer: Advancing Code Review Automation with Large Language Models through Parameter-Efficient Fine-Tuning</em>. ISSRE 2023; arXiv:2308.11148, 2023. <a href="https://arxiv.org/abs/2308.11148">https://arxiv.org/abs/2308.11148</a></span></li><li id="ref-44"><span class="rn">[44]</span><span>Zelin Zhao, Zhaogui Xu, Jialong Zhu, Peng Di, Yuan Yao, Xiaoxing Ma. <em>The Right Prompts for the Job: Repair Code-Review Defects with Large Language Model</em>. arXiv:2312.17485, 2023. <a href="https://arxiv.org/abs/2312.17485">https://arxiv.org/abs/2312.17485</a></span></li><li id="ref-45"><span class="rn">[45]</span><span>Oussama Ben Sghaier, Lucas Maes, Houari Sahraoui. <em>Unity is Strength: Cross-Task Knowledge Distillation to Improve Code Review Generation</em>. arXiv:2309.03362, 2023. <a href="https://arxiv.org/abs/2309.03362">https://arxiv.org/abs/2309.03362</a></span></li><li id="ref-46"><span class="rn">[46]</span><span>Zeeshan Rasheed, Malik Abdul Sami, Muhammad Waseem, Kai-Kristian Kemell, Xiaofeng Wang, Anh Nguyen, Kari Systä, Pekka Abrahamsson. <em>AI-powered Code Review with LLMs: Early Results</em>. arXiv:2404.18496, 2024. <a href="https://arxiv.org/abs/2404.18496">https://arxiv.org/abs/2404.18496</a></span></li><li id="ref-47"><span class="rn">[47]</span><span>Tajmilur Rahman, Rahul Singh, Mir Yousuf Sultan. <em>Automating Patch Set Generation from Code Review Comments Using Large Language Models</em>. arXiv:2406.04346, 2024. <a href="https://arxiv.org/abs/2406.04346">https://arxiv.org/abs/2406.04346</a></span></li><li id="ref-48"><span class="rn">[48]</span><span>Jahnavi Kumar, Sridhar Chimalakonda. <em>Code Review Automation Via Multi-task Federated LLM -- An Empirical Study</em>. arXiv:2412.15676, 2024. <a href="https://arxiv.org/abs/2412.15676">https://arxiv.org/abs/2412.15676</a></span></li><li id="ref-49"><span class="rn">[49]</span><span>Lishui Fan, Jiakun Liu, Zhongxin Liu, David Lo, Xin Xia, Shanping Li. <em>Exploring the Capabilities of LLMs for Code Change Related Tasks</em>. arXiv:2407.02824, 2024. <a href="https://arxiv.org/abs/2407.02824">https://arxiv.org/abs/2407.02824</a></span></li><li id="ref-50"><span class="rn">[50]</span><span>Genevieve Caumartin, Qiaolin Qin, Sharon Chatragadda, Janmitsinh Panjrolia, Heng Li, Diego Elias Costa. <em>Exploring the Potential of Llama Models in Automated Code Refinement: A Replication Study</em>. arXiv:2412.02789, 2024. <a href="https://arxiv.org/abs/2412.02789">https://arxiv.org/abs/2412.02789</a></span></li><li id="ref-51"><span class="rn">[51]</span><span>Chanathip Pornprasit, Chakkrit Tantithamthavorn. <em>Fine-Tuning and Prompt Engineering for Large Language Models-based Code Review Automation</em>. arXiv:2402.00905, 2024. <a href="https://arxiv.org/abs/2402.00905">https://arxiv.org/abs/2402.00905</a></span></li><li id="ref-52"><span class="rn">[52]</span><span>Oussama Ben Sghaier, Houari Sahraoui. <em>Improving the Learning of Code Review Successive Tasks with Cross-Task Knowledge Distillation</em>. FSE 2024; arXiv:2402.02063, 2024. <a href="https://arxiv.org/abs/2402.02063">https://arxiv.org/abs/2402.02063</a></span></li><li id="ref-53"><span class="rn">[53]</span><span>Md. Asif Haider, Ayesha Binte Mostofa, Sk. Sabit Bin Mosaddek, Anindya Iqbal, Toufique Ahmed. <em>Prompting and Fine-tuning Large Language Models for Automated Code Review Comment Generation</em>. arXiv:2411.10129, 2024. <a href="https://arxiv.org/abs/2411.10129">https://arxiv.org/abs/2411.10129</a></span></li><li id="ref-54"><span class="rn">[54]</span><span>Kexin Sun, Hongyu Kuang, Sebastian Baltes, Xin Zhou, He Zhang, Xiaoxing Ma, Guoping Rong, Dong Shao, Christoph Treude. <em>Does AI Code Review Lead to Code Changes? A Case Study of GitHub Actions</em>. arXiv:2508.18771, 2025. <a href="https://arxiv.org/abs/2508.18771">https://arxiv.org/abs/2508.18771</a></span></li><li id="ref-55"><span class="rn">[55]</span><span>Yongda Yu, Guohao Shi, Xianwei Wu, Haochuan He, XueMing Gu, Qianqian Zhao, Kui Liu, Qiushi Wang, Zhao Tian, Haifeng Shen, Guoping Rong. <em>Fine-Tuning LLMs to Analyze Multiple Dimensions of Code Review: A Maximum Entropy Regulated Long Chain-of-Thought Approach</em>. arXiv:2509.21170, 2025. <a href="https://arxiv.org/abs/2509.21170">https://arxiv.org/abs/2509.21170</a></span></li><li id="ref-56"><span class="rn">[56]</span><span>Igli Begolli, Meltem Aksoy, Daniel Neider. <em>Fine-Tuning Multilingual Language Models for Code Review: An Empirical Study on Industrial C# Projects</em>. arXiv:2507.19271, 2025. <a href="https://arxiv.org/abs/2507.19271">https://arxiv.org/abs/2507.19271</a></span></li><li id="ref-57"><span class="rn">[57]</span><span>Lin Li, Xinchun Yu, Xinyu Chen, Peng Liang. <em>Knowledge-Guided Prompt Learning for Request Quality Assurance in Public Code Review</em>. ACM TOSEM; arXiv:2410.21673, 2025. <a href="https://arxiv.org/abs/2410.21673">https://arxiv.org/abs/2410.21673</a></span></li><li id="ref-58"><span class="rn">[58]</span><span>Robert Heumüller, Frank Ortmeier. <em>On Assessing the Relevance of Code Reviews Authored by Generative Models</em>. arXiv:2512.15466, 2025. <a href="https://arxiv.org/abs/2512.15466">https://arxiv.org/abs/2512.15466</a></span></li><li id="ref-59"><span class="rn">[59]</span><span>Jiaxin Yu, Peng Liang, Yujia Fu, Amjed Tahir, Mojtaba Shahin, Chong Wang, Yangxiao Cai. <em>An Insight into Security Code Review with LLMs: Capabilities, Obstacles, and Influential Factors</em>. arXiv:2401.16310, 2026. <a href="https://arxiv.org/abs/2401.16310">https://arxiv.org/abs/2401.16310</a></span></li><li id="ref-60"><span class="rn">[60]</span><span>Xinyuan Song, Hasibul Haque, Jay Somasundaram, Ryan Turner, Bowen Zhu, Liang Zhao. <em>CIVER: Causal Intervention Verification for Reliable Code Review</em>. WWW 2026; arXiv:2610.36010, 2026. <a href="https://arxiv.org/abs/2610.36010">https://arxiv.org/abs/2610.36010</a></span></li><li id="ref-61"><span class="rn">[61]</span><span>Ruoyu Wang, Jierun Chen, Yuxin Jiang, Chaofan Tao, Shaowei Wang, Sidi Yang, Conghao Xiong, Yiming Du, Tiezheng Yu, Kim-Hui Yap, Lifeng Shang, Xiao-Hui Li, Haoli Bai. <em>LegoReview: Scaling Code Review Data with Verification from Pull Request Histories</em>. arXiv:2612.00862, 2026. <a href="https://arxiv.org/abs/2612.00862">https://arxiv.org/abs/2612.00862</a></span></li><li id="ref-62"><span class="rn">[62]</span><span>Leonardo Centellas-Claros, Estefania Pakarati-Cofre, Juan Pablo Sandoval Alcocer, Diego Elias Costa. <em>Rethinking Training Data for Generating Code Review Comments</em>. ICSME 2026; arXiv:2607.25851, 2026. <a href="https://arxiv.org/abs/2607.25851">https://arxiv.org/abs/2607.25851</a></span></li><li id="ref-63"><span class="rn">[63]</span><span>Fang Liu, Simiao Liu, Yinghao Zhu, Xiaoli Lian, Li Zhang. <em>SecureReviewer: Enhancing Large Language Models for Secure Code Review through Secure-aware Fine-tuning</em>. ICSE 2026; arXiv:2510.26457, 2026. <a href="https://arxiv.org/abs/2510.26457">https://arxiv.org/abs/2510.26457</a></span></li><li id="ref-64"><span class="rn">[64]</span><span>Daoan Zhang, Shuo Zhang, Zijian Jin, Jiebo Luo, Shengyu Fu, Elsie Nallipogu. <em>Sphinx: Benchmarking and Modeling for LLM-Driven Pull Request Review</em>. arXiv:2601.04252, 2026. <a href="https://arxiv.org/abs/2601.04252">https://arxiv.org/abs/2601.04252</a></span></li><li id="ref-65"><span class="rn">[65]</span><span>Xunzhu Tang, Kisub Kim, Yewei Song, Cedric Lothritz, Bei Li, Saad Ezzini, Haoye Tian, Jacques Klein, Tegawende F. Bissyande. <em>CodeAgent: Autonomous Communicative Agents for Code Review</em>. arXiv:2402.02172, 2024. <a href="https://arxiv.org/abs/2402.02172">https://arxiv.org/abs/2402.02172</a></span></li><li id="ref-66"><span class="rn">[66]</span><span>Zhenyu Mao, Jialong Li, Dongming Jin, Munan Li, Kenji Tei. <em>Multi-role Consensus through LLMs Discussions for Vulnerability Detection</em>. arXiv:2403.14274, 2024. <a href="https://arxiv.org/abs/2403.14274">https://arxiv.org/abs/2403.14274</a></span></li><li id="ref-67"><span class="rn">[67]</span><span>Yun Peng, Kisub Kim, Linghan Meng, Kui Liu. <em>iCodeReviewer: Improving Secure Code Review with Mixture of Prompts</em>. arXiv:2510.12186, 2025. <a href="https://arxiv.org/abs/2510.12186">https://arxiv.org/abs/2510.12186</a></span></li><li id="ref-68"><span class="rn">[68]</span><span>Shuochuan Li, Dong Wang, Patanamon Thongtanunam, Zan Wang, Jiuqiao Yu, Junjie Chen. <em>Issue-Oriented Agent-Based Framework for Automated Review Comment Generation</em>. arXiv:2511.00517, 2025. <a href="https://arxiv.org/abs/2511.00517">https://arxiv.org/abs/2511.00517</a></span></li><li id="ref-69"><span class="rn">[69]</span><span>Junyi Lu, Lili Jiang, Xiaojia Li, Jianbing Fang, Fengjun Zhang, Li Yang, Chun Zuo. <em>Towards Practical Defect-Focused Automated Code Review</em>. ICML 2025; arXiv:2505.17928, 2025. <a href="https://arxiv.org/abs/2505.17928">https://arxiv.org/abs/2505.17928</a></span></li><li id="ref-70"><span class="rn">[70]</span><span>Eric S. Qiu, Joyce Gill. <em>Adversarial Review: Structured Disagreement for Grounded Agentic Code Review</em>. ICML 2026 Workshop on DL4C; arXiv:2608.18167, 2026. <a href="https://arxiv.org/abs/2608.18167">https://arxiv.org/abs/2608.18167</a></span></li><li id="ref-71"><span class="rn">[71]</span><span>Wachiraphan Charoenwet, Kla Tantithamthavorn, Patanamon Thongtanunam, Hong Yi Lin, Minwoo Jeong, Ming Wu. <em>Agentic Code Review in the Terminal: A Trajectory-Level Analysis of Behavior, Cost, and Human-Alignment</em>. arXiv:2607.16740, 2026. <a href="https://arxiv.org/abs/2607.16740">https://arxiv.org/abs/2607.16740</a></span></li><li id="ref-72"><span class="rn">[72]</span><span>Lo Gullstrand Heander, Markus Borg, Emma Söderberg, Christofer Rydenfält. <em>CodeHealth Predicts the Token Cost of Agentic Code Review: A Pre-Registered Study of 465 Agent-Authored Pull Requests</em>. arXiv:2610.21914, 2026. <a href="https://arxiv.org/abs/2610.21914">https://arxiv.org/abs/2610.21914</a></span></li><li id="ref-73"><span class="rn">[73]</span><span>Zhengfeng Li, Lei Zhang, Xianwei Wu, Zhengqi Zhuang, Yingjie Xu, Boge Wang, Shaofei Zhu, Chuan Wang, Peng Zhao, Xinyu Zheng, Guoping Rong. <em>OpenCodeReview: Determinism over Non-Determinism for Cost-Effective Agent-Based Code Review</em>. arXiv:2608.09290, 2026. <a href="https://arxiv.org/abs/2608.09290">https://arxiv.org/abs/2608.09290</a></span></li><li id="ref-74"><span class="rn">[74]</span><span>Kaushal Bansal. <em>Philosophical Dispositions as Behavioral Constraints for AI-Assisted Code Review: An Empirical Study</em>. arXiv:2605.23108, 2026. <a href="https://arxiv.org/abs/2605.23108">https://arxiv.org/abs/2605.23108</a></span></li><li id="ref-75"><span class="rn">[75]</span><span>Peng Zhang. <em>RepoReviewer: A Local-First Multi-Agent Architecture for Repository-Level Code Review</em>. arXiv:2603.16107, 2026. <a href="https://arxiv.org/abs/2603.16107">https://arxiv.org/abs/2603.16107</a></span></li><li id="ref-76"><span class="rn">[76]</span><span>Hüseyin Özgür Kamalı, Erdem Tuna, Vahid Haratian, Eray Tüzün. <em>Rethinking Code Review in the Age of AI: A Vision for Agentic Code Review</em>. arXiv:2605.17548, 2026. <a href="https://arxiv.org/abs/2605.17548">https://arxiv.org/abs/2605.17548</a></span></li><li id="ref-77"><span class="rn">[77]</span><span>Muhammad Laiq, Ricardo Britto, Muhammad Usman, Nishrith Saini, Deepika Badampudi. <em>Using Agentic AI for contextualized and multifaceted code review at Ericsson</em>. PROFES 2026; arXiv:2609.15877, 2026. <a href="https://arxiv.org/abs/2609.15877">https://arxiv.org/abs/2609.15877</a></span></li><li id="ref-78"><span class="rn">[78]</span><span>Jiawei Li, Hoa Khanh Dam, Iftekhar Ahmed. <em>When Single Agent Is Enough: Rethinking Multi-Agent Systems for Automated Code Review</em>. arXiv:2611.23283, 2026. <a href="https://arxiv.org/abs/2611.23283">https://arxiv.org/abs/2611.23283</a></span></li><li id="ref-79"><span class="rn">[79]</span><span>Mohammad Masudur Rahman, Chanchal K. Roy, Raula G. Kula. <em>Predicting Usefulness of Code Review Comments using Textual Features and Developer Experience</em>. MSR 2017, pp. 215–226; arXiv:1807.04485, 2017. <a href="https://arxiv.org/abs/1807.04485">https://arxiv.org/abs/1807.04485</a></span></li><li id="ref-80"><span class="rn">[80]</span><span>Aurora Papotti, Ranindya Paramitha, Fabio Massacci. <em>On the acceptance by code reviewers of candidate security patches suggested by Automated Program Repair tools</em>. arXiv:2209.07211, 2022. <a href="https://arxiv.org/abs/2209.07211">https://arxiv.org/abs/2209.07211</a></span></li><li id="ref-81"><span class="rn">[81]</span><span>Nivishree Palvannan, Chris Brown. <em>Suggestion Bot: Analyzing the Impact of Automated Suggested Changes on Code Reviews</em>. arXiv:2305.06328, 2023. <a href="https://arxiv.org/abs/2305.06328">https://arxiv.org/abs/2305.06328</a></span></li><li id="ref-82"><span class="rn">[82]</span><span>Manushree Vijayvergiya, Małgorzata Salawa, Ivan Budiselić, Dan Zheng, Pascal Lamblin, Marko Ivanković, Juanjo Carin, Mateusz Lewko, Jovan Andonov, Goran Petrović, Daniel Tarlow, Petros Maniatis, René Just. <em>AI-Assisted Assessment of Coding Practices in Modern Code Review</em>. AIware 2024; arXiv:2405.13565, 2024. <a href="https://arxiv.org/abs/2405.13565">https://arxiv.org/abs/2405.13565</a></span></li><li id="ref-83"><span class="rn">[83]</span><span>Hyungjoo Chae, Taeyoon Kwon, Seungjun Moon, Yongho Song, Dongjin Kang, Kai Tzu-iunn Ong, Beong-woo Kwak, Seonghyeon Bae, Seung-won Hwang, Jinyoung Yeo. <em>Coffee-Gym: An Environment for Evaluating and Improving Natural Language Feedback on Erroneous Code</em>. EMNLP 2024; arXiv:2409.19715, 2024. <a href="https://arxiv.org/abs/2409.19715">https://arxiv.org/abs/2409.19715</a></span></li><li id="ref-84"><span class="rn">[84]</span><span>Rosalia Tufano, Alberto Martin-Lopez, Ahmad Tayeb, Ozren Dabić, Sonia Haiduc, Gabriele Bavota. <em>Deep Learning-based Code Reviews: A Paradigm Shift or a Double-Edged Sword?</em>. arXiv:2411.11401, 2024. <a href="https://arxiv.org/abs/2411.11401">https://arxiv.org/abs/2411.11401</a></span></li><li id="ref-85"><span class="rn">[85]</span><span>Hong Yi Lin, Patanamon Thongtanunam, Christoph Treude, Wachiraphan Charoenwet. <em>Improving Automated Code Reviews: Learning from Experience</em>. MSR 2024; arXiv:2402.03777, 2024. <a href="https://arxiv.org/abs/2402.03777">https://arxiv.org/abs/2402.03777</a></span></li><li id="ref-86"><span class="rn">[86]</span><span>Hong Yi Lin, Patanamon Thongtanunam, Christoph Treude, Michael W. Godfrey, Chunhua Liu, Wachiraphan Charoenwet. <em>Leveraging Reviewer Experience in Code Review Comment Generation</em>. ACM TOSEM; arXiv:2409.10959, 2024. <a href="https://arxiv.org/abs/2409.10959">https://arxiv.org/abs/2409.10959</a></span></li><li id="ref-87"><span class="rn">[87]</span><span>Chandra Maddila, Negar Ghorbani, James Saindon, Parth Thakkar, Vijayaraghavan Murali, Rui Abreu, Jingyue Shen, Brian Zhou, Nachiappan Nagappan, Peter C. Rigby. <em>AI-Assisted Fixes to Code Review Comments at Scale</em>. arXiv:2507.13499, 2025. <a href="https://arxiv.org/abs/2507.13499">https://arxiv.org/abs/2507.13499</a></span></li><li id="ref-88"><span class="rn">[88]</span><span>Umut Cihan, Vahid Haratian, Arda İçöz, Mert Kaan Gül, Ömercan Devran, Emircan Furkan Bayendur, Baykal Mehmet Uçar, Eray Tüzün. <em>Automated Code Review In Practice</em>. ICSE 2025, SEIP Track; arXiv:2412.18531, 2025. <a href="https://arxiv.org/abs/2412.18531">https://arxiv.org/abs/2412.18531</a></span></li><li id="ref-89"><span class="rn">[89]</span><span>Tao Sun, Jian Xu, Yuanpeng Li, Zhao Yan, Ge Zhang, Lintao Xie, Lu Geng, Zheng Wang, Yueyan Chen, Qin Lin, Wenbo Duan, Kaixin Sui. <em>BitsAI-CR: Automated Code Review via LLM in Practice</em>. arXiv:2501.15134, 2025. <a href="https://arxiv.org/abs/2501.15134">https://arxiv.org/abs/2501.15134</a></span></li><li id="ref-90"><span class="rn">[90]</span><span>Manav Nitin Kapadnis, Atharva Naik, Carolyn Rose. <em>CRScore++: Reinforcement Learning with Verifiable Tool and AI Feedback for Code Review</em>. arXiv:2506.00296, 2025. <a href="https://arxiv.org/abs/2506.00296">https://arxiv.org/abs/2506.00296</a></span></li><li id="ref-91"><span class="rn">[91]</span><span>Vishal Khare, Vijay Saini, Deepak Sharma, Anand Kumar, Ankit Rana, Anshul Yadav. <em>DeputyDev -- AI Powered Developer Assistant: Breaking the Code Review Logjam through Contextual AI to Boost Developer Productivity</em>. arXiv:2508.09676, 2025. <a href="https://arxiv.org/abs/2508.09676">https://arxiv.org/abs/2508.09676</a></span></li><li id="ref-92"><span class="rn">[92]</span><span>Adam Alami, Nathan Cassee, Thiago Rocha Silva, Elda Paja, Neil A. Ernst. <em>Engagement in Code Review: Emotional, Behavioral, and Cognitive Dimensions in Peer vs. LLM Interactions</em>. arXiv:2512.05309, 2025. <a href="https://arxiv.org/abs/2512.05309">https://arxiv.org/abs/2512.05309</a></span></li><li id="ref-93"><span class="rn">[93]</span><span>Adam Alami, Neil A. Ernst. <em>Human and Machine: How Software Engineers Perceive and Engage with AI-Assisted Code Reviews Compared to Their Peers</em>. CHASE 2025; arXiv:2501.02092, 2025. <a href="https://arxiv.org/abs/2501.02092">https://arxiv.org/abs/2501.02092</a></span></li><li id="ref-94"><span class="rn">[94]</span><span>Oussama Ben Sghaier, Rosalia Tufano, Gabriele Bavota, Houari Sahraoui. <em>Leveraging Reward Models for Guiding Code Review Comment Generation</em>. arXiv:2506.04464, 2025. <a href="https://arxiv.org/abs/2506.04464">https://arxiv.org/abs/2506.04464</a></span></li><li id="ref-95"><span class="rn">[95]</span><span>Shamse Tasnim Cynthia, Ratnadira Widyasari, Banani Roy, Ting Zhang, David Lo. <em>"Go Home Copilot, You're Drunk": Understanding Developer Responses to Agent-Generated Code Review Comments</em>. arXiv:2607.21997, 2026. <a href="https://arxiv.org/abs/2607.21997">https://arxiv.org/abs/2607.21997</a></span></li><li id="ref-96"><span class="rn">[96]</span><span>Chris Adams, Arjun Singh Banga, Parveen Bansal, Souvik Bhattacharya, Payal Bhuptani, Rujin Cao, Pedro Canahuati, Nate Cook, Brian Ellis, Prabhakar Goyal, Gurinder Grewal, Tianyu He, Matt Labunka, Alex Manners, David Molnar, Ging Cee Ng, Vishal Parekh, Jiefu Pei, Frederic Sagnes, James Saindon, Will Shackleton, Sid Sidhu, Gursharan Singh, Karthik Chengayan Sridhar, Matt Steiner, Pratibha Udmalpet, Sean Xia, Stacey Yan, Audris Mockus, Peter Rigby, Nachiappan Nagappan. <em>Automating Low-Risk Code Review at Meta: RADAR, Risk Calibration, and Review Efficiency</em>. arXiv:2605.30208, 2026. <a href="https://arxiv.org/abs/2605.30208">https://arxiv.org/abs/2605.30208</a></span></li><li id="ref-97"><span class="rn">[97]</span><span>Yongda Yu, Lei Zhang, Xinxin Guo, Minghui Yu, Zhengqi Zhuang, Guoping Rong, Haifeng Shen, Zhengfeng Li, Boge Wang, Guoan Zhang, Bangyu Xiang, Xiaobin Xu. <em>ConceptRM: The Quest to Mitigate Alert Fatigue through Consensus-Based Purity-Driven Data Cleaning for Reflection Modelling</em>. arXiv:2602.20166, 2026. <a href="https://arxiv.org/abs/2602.20166">https://arxiv.org/abs/2602.20166</a></span></li><li id="ref-98"><span class="rn">[98]</span><span>Zhenhan Gao, Marvin Muñoz Barón, Umm-e Habiba, Daniel Graziotin, Stefan Wagner. <em>Evaluating the Impact of Explainable AI on Trust in AI-Assisted Code Review</em>. PACMSE, ISSTA 2026; arXiv:2607.24601, 2026. <a href="https://arxiv.org/abs/2607.24601">https://arxiv.org/abs/2607.24601</a></span></li><li id="ref-99"><span class="rn">[99]</span><span>Hong Yi Lin, Mingzhao Liang, Patanamon Thongtanunam, Kla Tantithamthavorn. <em>Is Agentic Code Review Helpful? Mining Developers' Feedback to CodeRabbit Reviews in the Wild</em>. arXiv:2607.03316, 2026. <a href="https://arxiv.org/abs/2607.03316">https://arxiv.org/abs/2607.03316</a></span></li><li id="ref-100"><span class="rn">[100]</span><span>Kla Tantithamthavorn, Yaotian Zou, Andy Wong, Michael Gupta, Zhe Wang, Mike Buller, Ryan Jiang, Matthew Watson, Minwoo Jeong, Kun Chen, Ming Wu. <em>RovoDev Code Reviewer: A Large-Scale Online Evaluation of LLM-based Code Review Automation at Atlassian</em>. ICSE 2026, SEIP Track; arXiv:2601.01129, 2026. <a href="https://arxiv.org/abs/2601.01129">https://arxiv.org/abs/2601.01129</a></span></li><li id="ref-101"><span class="rn">[101]</span><span>Ranim Khojah, Francisco Gomes de Oliveira Neto, Mazen Mohamad, Julian Frattini, Philipp Leitner. <em>Same Scrutiny, More Time: Eye Tracking Insights into Reviewing LLM-Labelled Code</em>. ASE 2026; arXiv:2606.26505, 2026. <a href="https://arxiv.org/abs/2606.26505">https://arxiv.org/abs/2606.26505</a></span></li><li id="ref-102"><span class="rn">[102]</span><span>Kushan Mehta, Andrew Swerdlow, Sepideh Setayeshfar, David Rahn. <em>Scaling Engineering Judgment at Roblox: Building Safe Autonomy into AI Code Review</em>. arXiv:2612.17494, 2026. <a href="https://arxiv.org/abs/2612.17494">https://arxiv.org/abs/2612.17494</a></span></li><li id="ref-103"><span class="rn">[103]</span><span>Lo Gullstrand Heander, Agnia Sergeyuk, Ilya Zakharov, Emma Söderberg, Nikita Mukhortov. <em>Trust-Calibrated Code Review: A Participatory Design Study of Review Workflows for LLM-Generated Multi-File Changes</em>. arXiv:2606.01969, 2026. <a href="https://arxiv.org/abs/2606.01969">https://arxiv.org/abs/2606.01969</a></span></li><li id="ref-104"><span class="rn">[104]</span><span>Veli Karakaya, Utku Boran Torun, Baykal Mehmet Uçar, Eray Tüzün. <em>Understanding the Limits of Automated Evaluation for Code Review Bots in Practice</em>. EASE 2026; arXiv:2604.24525, 2026. <a href="https://arxiv.org/abs/2604.24525">https://arxiv.org/abs/2604.24525</a></span></li><li id="ref-105"><span class="rn">[105]</span><span>Xiaoping Yu, Jirat Pasuksmit, Patanamon Thongtanunam, Minwoo Jeong, Ming Wu. <em>From Open Source to Industry: An Experience Report on Actionability Prediction for Agentic Code Reviews</em>. ICSE 2027, SEIP Track; arXiv:2612.24188, 2027. <a href="https://arxiv.org/abs/2612.24188">https://arxiv.org/abs/2612.24188</a></span></li><li id="ref-106"><span class="rn">[106]</span><span>Alberto Bacchelli, Christian Bird. <em>Expectations, outcomes, and challenges of modern code review</em>. ICSE 2013, 2013. <a href="http://sback.it/publications/icse2013.pdf">http://sback.it/publications/icse2013.pdf</a></span></li><li id="ref-107"><span class="rn">[107]</span><span>Rajshakhar Paul, Asif Kamal Turzo, Amiangshu Bosu. <em>Why Security Defects Go Unnoticed during Code Reviews? A Case-Control Study of the Chromium OS Project</em>. ICSE 2021; arXiv:2102.06909, 2021. <a href="https://arxiv.org/abs/2102.06909">https://arxiv.org/abs/2102.06909</a></span></li><li id="ref-108"><span class="rn">[108]</span><span>Ratnadira Widyasari, Ting Zhang, Abir Bouraffa, Walid Maalej, David Lo. <em>Explaining Explanation: An Empirical Study on Explanation in Code Reviews</em>. arXiv:2311.09020, 2023. <a href="https://arxiv.org/abs/2311.09020">https://arxiv.org/abs/2311.09020</a></span></li><li id="ref-109"><span class="rn">[109]</span><span>Sharif Ahmed, Nasir U. Eisty. <em>Exploring the Advances in Identifying Useful Code Review Comments</em>. ESEM 2023; arXiv:2307.00692, 2023. <a href="https://arxiv.org/abs/2307.00692">https://arxiv.org/abs/2307.00692</a></span></li><li id="ref-110"><span class="rn">[110]</span><span>Xin Zhou, Kisub Kim, Bowen Xu, DongGyun Han, Junda He, David Lo. <em>Generation-based Code Review Automation: How Far Are We?</em>. ICPC 2023; arXiv:2303.07221, 2023. <a href="https://arxiv.org/abs/2303.07221">https://arxiv.org/abs/2303.07221</a></span></li><li id="ref-111"><span class="rn">[111]</span><span>Jiaxin Yu, Liming Fu, Peng Liang, Amjed Tahir, Mojtaba Shahin. <em>Security Defect Detection via Code Review: A Study of the OpenStack and Qt Communities</em>. ESEM 2023; arXiv:2307.02326, 2023. <a href="https://arxiv.org/abs/2307.02326">https://arxiv.org/abs/2307.02326</a></span></li><li id="ref-112"><span class="rn">[112]</span><span>Asif Kamal Turzo, Fahim Faysal, Ovi Poddar, Jaydeb Sarker, Anindya Iqbal, Amiangshu Bosu. <em>Towards Automated Classification of Code Review Feedback to Support Analytics</em>. ESEM 2023; arXiv:2307.03852, 2023. <a href="https://arxiv.org/abs/2307.03852">https://arxiv.org/abs/2307.03852</a></span></li><li id="ref-113"><span class="rn">[113]</span><span>Zezhou Yang, Cuiyun Gao, Zhaoqiang Guo, Zhenhao Li, Kui Liu, Xin Xia, Yuming Zhou. <em>A Roadmap on Modern Code Review: Challenges and Opportunities</em>. ACM TOSEM; arXiv:2405.18216, 2024. <a href="https://arxiv.org/abs/2405.18216">https://arxiv.org/abs/2405.18216</a></span></li><li id="ref-114"><span class="rn">[114]</span><span>Doriane Olewicki, Sarra Habchi, Bram Adams. <em>An Empirical Study on Code Review Activity Prediction and Its Impact in Practice</em>. FSE 2024; arXiv:2404.10703, 2024. <a href="https://arxiv.org/abs/2404.10703">https://arxiv.org/abs/2404.10703</a></span></li><li id="ref-115"><span class="rn">[115]</span><span>Rosalia Tufano, Ozren Dabić, Antonio Mastropaolo, Matteo Ciniselli, Gabriele Bavota. <em>Code Review Automation: Strengths and Weaknesses of the State of the Art</em>. arXiv:2401.05136, 2024. <a href="https://arxiv.org/abs/2401.05136">https://arxiv.org/abs/2401.05136</a></span></li><li id="ref-116"><span class="rn">[116]</span><span>Atharva Naik, Marcus Alenius, Daniel Fried, Carolyn Rose. <em>CRScore: Grounding Automated Evaluation of Code Review Comments in Code Claims and Smells</em>. arXiv:2409.19801, 2024. <a href="https://arxiv.org/abs/2409.19801">https://arxiv.org/abs/2409.19801</a></span></li><li id="ref-117"><span class="rn">[117]</span><span>Yongda Yu, Lei Zhang, Guoping Rong, Haifeng Shen, Jiahao Zhang, Haoxiang Yan, Guohao Shi, Dong Shao, Ruiqi Pan, Yuan Li, Qiushi Wang, Zhao Tian. <em>Distilling Desired Comments for Enhanced Code Review with Large Language Models</em>. arXiv:2412.20340, 2024. <a href="https://arxiv.org/abs/2412.20340">https://arxiv.org/abs/2412.20340</a></span></li><li id="ref-118"><span class="rn">[118]</span><span>Yegor Denisov-Blanch, Igor Ciobanu, Simon Obstbaum, Michal Kosinski. <em>Predicting Expert Evaluations in Software Code Reviews</em>. arXiv:2409.15152, 2024. <a href="https://arxiv.org/abs/2409.15152">https://arxiv.org/abs/2409.15152</a></span></li><li id="ref-119"><span class="rn">[119]</span><span>Yoseph Berhanu Alebachew, Minhyuk Ko, Chris Brown. <em>Are We on the Same Page? Examining Developer Perception Alignment in Open Source Code Reviews</em>. arXiv:2504.18407, 2025. <a href="https://arxiv.org/abs/2504.18407">https://arxiv.org/abs/2504.18407</a></span></li><li id="ref-120"><span class="rn">[120]</span><span>Rosalia Tufano, Gabriele Bavota. <em>Automating Code Review: A Systematic Literature Review</em>. arXiv:2503.09510, 2025. <a href="https://arxiv.org/abs/2503.09510">https://arxiv.org/abs/2503.09510</a></span></li><li id="ref-121"><span class="rn">[121]</span><span>Ruida Hu, Xinchen Wang, Xin-Cheng Wen, Zhao Zhang, Bo Jiang, Pengfei Gao, Chao Peng, Cuiyun Gao. <em>Benchmarking LLMs for Fine-Grained Code Review with Enriched Context in Practice</em>. arXiv:2511.07017, 2025. <a href="https://arxiv.org/abs/2511.07017">https://arxiv.org/abs/2511.07017</a></span></li><li id="ref-122"><span class="rn">[122]</span><span>Lo Gullstrand Heander, Emma Söderberg, Christofer Rydenfält. <em>Code Review as Decision-Making -- Building a Cognitive Model from the Questions Asked During Code Review</em>. arXiv:2507.09637, 2025. <a href="https://arxiv.org/abs/2507.09637">https://arxiv.org/abs/2507.09637</a></span></li><li id="ref-123"><span class="rn">[123]</span><span>Hanyang Guo, Xunjin Zheng, Zihan Liao, Hang Yu, Peng DI, Ziyin Zhang, Hong-Ning Dai. <em>CodeFuse-CR-Bench: A Comprehensiveness-aware Benchmark for End-to-End Code Review Evaluation in Python Projects</em>. arXiv:2509.14856, 2025. <a href="https://arxiv.org/abs/2509.14856">https://arxiv.org/abs/2509.14856</a></span></li><li id="ref-124"><span class="rn">[124]</span><span>Hong Yi Lin, Chunhua Liu, Haoyu Gao, Patanamon Thongtanunam, Christoph Treude. <em>CodeReviewQA: The Code Review Comprehension Assessment for Large Language Models</em>. Findings of ACL 2025; arXiv:2503.16167, 2025. <a href="https://arxiv.org/abs/2503.16167">https://arxiv.org/abs/2503.16167</a></span></li><li id="ref-125"><span class="rn">[125]</span><span>Yanjie Jiang, Hui Liu, Tianyi Chen, Fu Fan, Chunhao Dong, Kui Liu, Lu Zhang. <em>Deep Assessment of Code Review Generation Approaches: Beyond Lexical Similarity</em>. arXiv:2501.05176, 2025. <a href="https://arxiv.org/abs/2501.05176">https://arxiv.org/abs/2501.05176</a></span></li><li id="ref-126"><span class="rn">[126]</span><span>Junyi Lu, Xiaojia Li, Zihan Hua, Lei Yu, Shiqi Cheng, Li Yang, Fengjun Zhang, Chun Zuo. <em>DeepCRCEval: Revisiting the Evaluation of Code Review Comment Generation</em>. FASE 2025; arXiv:2412.18291, 2025. <a href="https://arxiv.org/abs/2412.18291">https://arxiv.org/abs/2412.18291</a></span></li><li id="ref-127"><span class="rn">[127]</span><span>Umut Cihan, Arda İçöz, Vahid Haratian, Eray Tüzün. <em>Evaluating Large Language Models for Code Review</em>. arXiv:2505.20206, 2025. <a href="https://arxiv.org/abs/2505.20206">https://arxiv.org/abs/2505.20206</a></span></li><li id="ref-128"><span class="rn">[128]</span><span>Linh Nguyen, Chunhua Liu, Hong Yi Lin, Patanamon Thongtanunam. <em>Exploring the Potential of Large Language Models in Fine-Grained Review Comment Classification</em>. SCAM 2025; arXiv:2508.09832, 2025. <a href="https://arxiv.org/abs/2508.09832">https://arxiv.org/abs/2508.09832</a></span></li><li id="ref-129"><span class="rn">[129]</span><span>Chunhua Liu, Hong Yi Lin, Patanamon Thongtanunam. <em>Hallucinations in Code Change to Natural Language Generation: Prevalence and Evaluation of Detection Metrics</em>. arXiv:2508.08661, 2025. <a href="https://arxiv.org/abs/2508.08661">https://arxiv.org/abs/2508.08661</a></span></li><li id="ref-130"><span class="rn">[130]</span><span>Oussama Ben Sghaier, Martin Weyssow, Houari Sahraoui. <em>Harnessing Large Language Models for Curated Code Reviews</em>. arXiv:2502.03425, 2025. <a href="https://arxiv.org/abs/2502.03425">https://arxiv.org/abs/2502.03425</a></span></li><li id="ref-131"><span class="rn">[131]</span><span>Sharif Ahmed, Nasir U. Eisty. <em>Hold On! Is My Feedback Useful? Evaluating the Usefulness of Code Review Comments</em>. Empirical Software Engineering; arXiv:2501.06738, 2025. <a href="https://arxiv.org/abs/2501.06738">https://arxiv.org/abs/2501.06738</a></span></li><li id="ref-132"><span class="rn">[132]</span><span>Leonardo Centellas-Claros, Juan J. Alonso-Lecaros, Juan Pablo Sandoval Alcocer, Andres Neyem. <em>Improving Automated Secure Code Reviews: A Synthetic Dataset for Code Vulnerability Flaws</em>. MSR 2025, Registered Reports; arXiv:2504.16310, 2025. <a href="https://arxiv.org/abs/2504.16310">https://arxiv.org/abs/2504.16310</a></span></li><li id="ref-133"><span class="rn">[133]</span><span>Eugene Klishevich, Yegor Denisov-Blanch, Simon Obstbaum, Igor Ciobanu, Michal Kosinski. <em>Measuring Determinism in Large Language Models for Software Code Review</em>. arXiv:2502.20747, 2025. <a href="https://arxiv.org/abs/2502.20747">https://arxiv.org/abs/2502.20747</a></span></li><li id="ref-134"><span class="rn">[134]</span><span>Daniel Ogenrwot, John Businge. <em>PatchTrack: A Comprehensive Analysis of ChatGPT's Influence on Pull Request Outcomes</em>. arXiv:2505.07700, 2025. <a href="https://arxiv.org/abs/2505.07700">https://arxiv.org/abs/2505.07700</a></span></li><li id="ref-135"><span class="rn">[135]</span><span>Robert Heumüller, Frank Ortmeier. <em>Previously on... Automating Code Review</em>. arXiv:2508.18003, 2025. <a href="https://arxiv.org/abs/2508.18003">https://arxiv.org/abs/2508.18003</a></span></li><li id="ref-136"><span class="rn">[136]</span><span>Zhengran Zeng, Ruikai Shi, Keke Han, Yixin Li, Kaicheng Sun, Yidong Wang, Zhuohao Yu, Rui Xie, Wei Ye, Shikun Zhang. <em>SWR-Bench: Assessing LLM Performance in Real-World Code Review Comment Generation</em>. arXiv:2509.01494, 2025. <a href="https://arxiv.org/abs/2509.01494">https://arxiv.org/abs/2509.01494</a></span></li><li id="ref-137"><span class="rn">[137]</span><span>Antonio Collante, Samuel Abedu, SayedHassan Khatoonabadi, Ahmad Abdellatif, Ebube Alor, Emad Shihab. <em>The Impact of Large Language Models (LLMs) on Code Review Process</em>. arXiv:2508.11034, 2025. <a href="https://arxiv.org/abs/2508.11034">https://arxiv.org/abs/2508.11034</a></span></li><li id="ref-138"><span class="rn">[138]</span><span>Chunhua Liu, Hong Yi Lin, Patanamon Thongtanunam. <em>Too Noisy To Learn: Enhancing Data Quality for Code Review Comment Generation</em>. MSR 2025; arXiv:2502.02757, 2025. <a href="https://arxiv.org/abs/2502.02757">https://arxiv.org/abs/2502.02757</a></span></li><li id="ref-139"><span class="rn">[139]</span><span>Saul Goldman, Hong Yi Lin, Jirat Pasuksmit, Patanamon Thongtanunam, Kla Tantithamthavorn, Zhe Wang, Ray Zhang, Ali Behnaz, Fan Jiang, Michael Siers, Ryan Jiang, Mike Buller, Minwoo Jeong, Ming Wu. <em>What Types of Code Review Comments Do Developers Most Frequently Resolve?</em>. ASE 2025; arXiv:2510.05450, 2025. <a href="https://arxiv.org/abs/2510.05450">https://arxiv.org/abs/2510.05450</a></span></li><li id="ref-140"><span class="rn">[140]</span><span>Chenyang Yang, Hao He, Ti-Chung Cheng, Jenna Butler, Emerson Murphy-Hill, Carmen Badea, Christian Bird. <em>(When) Should a Software Factory be Lights-off? Benchmarking Code Review Agents on Bug Detection</em>. arXiv:2610.13668, 2026. <a href="https://arxiv.org/abs/2610.13668">https://arxiv.org/abs/2610.13668</a></span></li><li id="ref-141"><span class="rn">[141]</span><span>Taufiqul Islam Khan, Shaowei Wang, Haoxiang Zhang, Tse-Hsun Chen. <em>A Survey of Code Review Benchmarks and Evaluation Practices in Pre-LLM and LLM Era</em>. Empirical Software Engineering; arXiv:2602.13377, 2026. <a href="https://arxiv.org/abs/2602.13377">https://arxiv.org/abs/2602.13377</a></span></li><li id="ref-142"><span class="rn">[142]</span><span>Lei Zhang, Yongda Yu, Minghui Yu, Xinxin Guo, Zhengqi Zhuang, Guoping Rong, Dong Shao, Haifeng Shen, Hongyu Kuang, Zhengfeng Li, Boge Wang, Guoan Zhang, Bangyu Xiang, Xiaobin Xu. <em>AACR-Bench: Evaluating Automatic Code Review with Holistic Repository-Level Context</em>. arXiv:2601.19494, 2026. <a href="https://arxiv.org/abs/2601.19494">https://arxiv.org/abs/2601.19494</a></span></li><li id="ref-143"><span class="rn">[143]</span><span>Zixuan Wu, Cristina Nita-Rotaru. <em>ALIBI: Adaptive Agentic Attacks on LLM-Based Vulnerability Detectors via Adversarial Code Comments</em>. arXiv:2607.24964, 2026. <a href="https://arxiv.org/abs/2607.24964">https://arxiv.org/abs/2607.24964</a></span></li><li id="ref-144"><span class="rn">[144]</span><span>Haolin Jin, Huaming Chen. <em>Are LLMs Reliable Code Reviewers? Systematic Overcorrection in Requirement Conformance Judgement</em>. arXiv:2603.00539, 2026. <a href="https://arxiv.org/abs/2603.00539">https://arxiv.org/abs/2603.00539</a></span></li><li id="ref-145"><span class="rn">[145]</span><span>Bo Xiong, Chaoran Cai, Zongen Ren, Kaipeng Xiong, Chong Wang, Peng Liang. <em>Assessing Language Models for Salient Class Identification</em>. arXiv:2606.21629, 2026. <a href="https://arxiv.org/abs/2606.21629">https://arxiv.org/abs/2606.21629</a></span></li><li id="ref-146"><span class="rn">[146]</span><span>Semih Çağlar, Şükrü Eren Gökırmak, Eray Tüzün. <em>Automated Classification of Human Code Review Comments with Large Language Models</em>. EASE 2026; arXiv:2604.23667, 2026. <a href="https://arxiv.org/abs/2604.23667">https://arxiv.org/abs/2604.23667</a></span></li><li id="ref-147"><span class="rn">[147]</span><span>Adam Shakhabov. <em>Autonomous Code Review: Hidden-Test Results on GitHub Issues</em>. arXiv:2611.10098, 2026. <a href="https://arxiv.org/abs/2611.10098">https://arxiv.org/abs/2611.10098</a></span></li><li id="ref-148"><span class="rn">[148]</span><span>Oussama Ben Sghaier, Martin Weyssow, Houari Sahraoui. <em>Balancing Usefulness and Naturalness: An LLM-based Curation Pipeline for Code Review Comments</em>. arXiv:2607.09524, 2026. <a href="https://arxiv.org/abs/2607.09524">https://arxiv.org/abs/2607.09524</a></span></li><li id="ref-149"><span class="rn">[149]</span><span>Shivam Pankaj Kumar, Swati Bararia, Kislay Raj. <em>Bigger Isn't Always Better: A Comparative Evaluation of LLMs for Automated Code Review</em>. arXiv:2606.15689, 2026. <a href="https://arxiv.org/abs/2606.15689">https://arxiv.org/abs/2606.15689</a></span></li><li id="ref-150"><span class="rn">[150]</span><span>Scott Thornton. <em>Can Adversarial Code Comments Fool AI Security Reviewers -- Large-Scale Empirical Study of Comment-Based Attacks and Defenses Against LLM Code Analysis</em>. arXiv:2602.16741, 2026. <a href="https://arxiv.org/abs/2602.16741">https://arxiv.org/abs/2602.16741</a></span></li><li id="ref-151"><span class="rn">[151]</span><span>Yihan Yang, Chenyuan Yang, Zijie Zhao, Anh Nguyen Hoang, Ziqi Zhang, Weidong Wang, Zhiheng Lyu, Lingming Zhang. <em>Can Agentic Code Review Catch Vulnerabilities Before They Are Merged?</em>. arXiv:2610.33509, 2026. <a href="https://arxiv.org/abs/2610.33509">https://arxiv.org/abs/2610.33509</a></span></li><li id="ref-152"><span class="rn">[152]</span><span>Yuntong Zhang, Zhiyuan Pan, Imam Nur Bani Yusuf, Haifeng Ruan, Ridwan Shariffdeen, Abhik Roychoudhury. <em>Code Review Agent Benchmark</em>. arXiv:2603.23448, 2026. <a href="https://arxiv.org/abs/2603.23448">https://arxiv.org/abs/2603.23448</a></span></li><li id="ref-153"><span class="rn">[153]</span><span>Şükrü Eren Gökırmak, Semih Çağlar, Eray Tüzün. <em>Code Review Comment Smells: Bridging Context-Aware LLM Classification and Practitioner Perspectives</em>. arXiv:2612.37066, 2026. <a href="https://arxiv.org/abs/2612.37066">https://arxiv.org/abs/2612.37066</a></span></li><li id="ref-154"><span class="rn">[154]</span><span>Rosalia Tufano. <em>Code Review is a Conversation: Toward Conversational AI Review Assistants</em>. ICSME 2026, Visions and Emerging Results Track; arXiv:2607.22095, 2026. <a href="https://arxiv.org/abs/2607.22095">https://arxiv.org/abs/2607.22095</a></span></li><li id="ref-155"><span class="rn">[155]</span><span>Kristen Pereira, Neelabh Sinha, Rajat Ghosh, Debojyoti Dutta. <em>CR-Bench-v2: Evaluating the Real-World Utility of AI Code Review Agents</em>. arXiv:2611.02566, 2026. <a href="https://arxiv.org/abs/2611.02566">https://arxiv.org/abs/2611.02566</a></span></li><li id="ref-156"><span class="rn">[156]</span><span>Kristen Pereira, Neelabh Sinha, Rajat Ghosh, Debojyoti Dutta. <em>CR-Bench: Evaluating the Real-World Utility of AI Code Review Agents</em>. arXiv:2603.11078, 2026. <a href="https://arxiv.org/abs/2603.11078">https://arxiv.org/abs/2603.11078</a></span></li><li id="ref-157"><span class="rn">[157]</span><span>Chenyuan Yang, Hwiwon Lee, Jongseong Kim, Yihan Yang, Dongjun Kim, Yinfang Chen, Lingming Zhang. <em>CyberDual: AI Attackers versus AI Code Reviewers in Real Software Maintenance</em>. arXiv:2610.34435, 2026. <a href="https://arxiv.org/abs/2610.34435">https://arxiv.org/abs/2610.34435</a></span></li><li id="ref-158"><span class="rn">[158]</span><span>Utku Boran Torun, Veli Karakaya, Ali Babar, Eray Tüzün. <em>Evaluation of LLM-Based Software Engineering Tools: Practices, Challenges, and Future Directions</em>. EASE 2026; arXiv:2604.24621, 2026. <a href="https://arxiv.org/abs/2604.24621">https://arxiv.org/abs/2604.24621</a></span></li><li id="ref-159"><span class="rn">[159]</span><span>Taufiqul Islam Khan, Shaowei Wang, Haoxiang Zhang, Muhammad Asaduzzaman. <em>FineCR: A Fine-Grained Benchmark for Evaluating LLMs on Raising Code Review and its Resolution</em>. arXiv:2612.01019, 2026. <a href="https://arxiv.org/abs/2612.01019">https://arxiv.org/abs/2612.01019</a></span></li><li id="ref-160"><span class="rn">[160]</span><span>Viet Hoang Luu, Amirmohammad Pasdar, Wachiraphan Charoenwet, Toby Murray, Shaanan Cohney, Van-Thuan Pham. <em>Following Dragons: Code Review-Guided Fuzzing</em>. arXiv:2602.10487, 2026. <a href="https://arxiv.org/abs/2602.10487">https://arxiv.org/abs/2602.10487</a></span></li><li id="ref-161"><span class="rn">[161]</span><span>Kowshik Chowdhury, Dipayan Banik, K M Ferdous, Shazibul Islam Shamim. <em>From Industry Claims to Empirical Reality: An Empirical Study of Code Review Agents in Pull Requests</em>. MSR 2026; arXiv:2604.03196, 2026. <a href="https://arxiv.org/abs/2604.03196">https://arxiv.org/abs/2604.03196</a></span></li><li id="ref-162"><span class="rn">[162]</span><span>Dewu Zheng, Yanlin Wang, Xiwen Wang, Kefeng Duan, Hongyu Zhang, Xilin Liu, Yuchi Ma, Zibin Zheng. <em>From Static to Dynamic: Benchmarking Real-World Code Review with MCR-Bench</em>. ISSTA 2026; arXiv:2608.27442, 2026. <a href="https://arxiv.org/abs/2608.27442">https://arxiv.org/abs/2608.27442</a></span></li><li id="ref-163"><span class="rn">[163]</span><span>Lynn Janzen, Üveys Eroglu, Dorothea Kolossa, Pia Knöferle, Sebastian Möller, Vera Schmitt, Veronika Solopova. <em>Gendered Prompting and LLM Code Review: How Gender Cues in the Prompt Shape Code Quality and Evaluation</em>. arXiv:2603.24359, 2026. <a href="https://arxiv.org/abs/2603.24359">https://arxiv.org/abs/2603.24359</a></span></li><li id="ref-164"><span class="rn">[164]</span><span>Peiyang Liu, Liang Wang, Nan Yang, Furu Wei, Xi Wang, Wei Ye. <em>GoodCodeBench: Evaluating Repository-Level Maintainability Agents from Real Code Reviews</em>. arXiv:2612.07307, 2026. <a href="https://arxiv.org/abs/2612.07307">https://arxiv.org/abs/2612.07307</a></span></li><li id="ref-165"><span class="rn">[165]</span><span>Kla Tantithamthavorn, Hong Yi Lin, Patanamon Thongtanunam, Wachiraphan Charoenwet, Minwoo Jeong, Ming Wu. <em>HalluJudge: A Reference-Free Hallucination Detection for Context Misalignment in Code Review Automation</em>. FSE 2026, Industry Track; arXiv:2601.19072, 2026. <a href="https://arxiv.org/abs/2601.19072">https://arxiv.org/abs/2601.19072</a></span></li><li id="ref-166"><span class="rn">[166]</span><span>Zax Shen, Hanling Zhang, Wenhui Zhang, Zixu Wang. <em>More Effort or a Different Model? How AI Code Reviewers Handle Plausible-but-Wrong Patches</em>. arXiv:2611.33639, 2026. <a href="https://arxiv.org/abs/2611.33639">https://arxiv.org/abs/2611.33639</a></span></li><li id="ref-167"><span class="rn">[167]</span><span>Hua Yang, Aditya Bhardwaj, Shidong Pan, Bowen Xu. <em>PrivacyPR: A Dataset of Real-World Privacy Fixes for Benchmarking Privacy-Aware Code Review</em>. arXiv:2611.18293, 2026. <a href="https://arxiv.org/abs/2611.18293">https://arxiv.org/abs/2611.18293</a></span></li><li id="ref-168"><span class="rn">[168]</span><span>Michael Dorner, Andreas Bauer, Darja Šmite, Lukas Thode, Daniel Mendez, Ricardo Britto, Stephan Lukasczyk, Ehsan Zabardast, Michael Kormann. <em>Quo Vadis, Code Review? Exploring the Future of Code Review</em>. EASE 2026; arXiv:2508.06879, 2026. <a href="https://arxiv.org/abs/2508.06879">https://arxiv.org/abs/2508.06879</a></span></li><li id="ref-169"><span class="rn">[169]</span><span>Zixiao Zhao, Yanjie Jiang, Hui Liu, Kui Liu, Lu Zhang. <em>SeRe: A Security-Related Code Review Dataset Aligned with Real-World Review Activities</em>. ICSE 2026; arXiv:2601.01042, 2026. <a href="https://arxiv.org/abs/2601.01042">https://arxiv.org/abs/2601.01042</a></span></li><li id="ref-170"><span class="rn">[170]</span><span>Giuseppe Crupi, Rosalia Tufano, Gabriele Bavota. <em>Studying Quality Improvements Recommended via Manual and Automated Code Review</em>. ICPC 2026; arXiv:2602.11925, 2026. <a href="https://arxiv.org/abs/2602.11925">https://arxiv.org/abs/2602.11925</a></span></li><li id="ref-171"><span class="rn">[171]</span><span>Deepak Kumar. <em>SWE-PRBench: Benchmarking AI Code Review Quality Against Pull Request Feedback</em>. arXiv:2603.26130, 2026. <a href="https://arxiv.org/abs/2603.26130">https://arxiv.org/abs/2603.26130</a></span></li><li id="ref-172"><span class="rn">[172]</span><span>Christo Zietsman. <em>The Specification as Quality Gate: Three Hypotheses on AI-Assisted Code Review</em>. arXiv:2603.25773, 2026. <a href="https://arxiv.org/abs/2603.25773">https://arxiv.org/abs/2603.25773</a></span></li><li id="ref-173"><span class="rn">[173]</span><span>Shir Bernstein, David Beste, Daniel Ayzenshteyn, Lea Schonherr, Yisroel Mirsky. <em>Trust Me, I Know This Function: Hijacking LLM Static Analysis using Bias</em>. NDSS 2026; arXiv:2508.17361, 2026. <a href="https://arxiv.org/abs/2508.17361">https://arxiv.org/abs/2508.17361</a></span></li><li id="ref-174"><span class="rn">[174]</span><span>Md. Asif Haider, Thomas Zimmermann. <em>Understanding Dominant Themes in Reviewing Agentic AI-authored Code</em>. arXiv:2601.19287, 2026. <a href="https://arxiv.org/abs/2601.19287">https://arxiv.org/abs/2601.19287</a></span></li><li id="ref-175"><span class="rn">[175]</span><span>Md Niaz Morshed, Jeffrey C. Carver. <em>Use of Peer Code Review to Identify Potential Security Vulnerabilities in Open Source Software: A Systematic Literature Review</em>. arXiv:2611.18568, 2026. <a href="https://arxiv.org/abs/2611.18568">https://arxiv.org/abs/2611.18568</a></span></li><li id="ref-176"><span class="rn">[176]</span><span>Xinhao Song, Xiaofei Yin, Yuxuan Xiao, Ji He, Lijun Li, Yan Teng, Gongshen Liu, Huijia Zhu, Jie Li. <em>VeilPRBench: Can Code Review Agents Catch Vulnerabilities in Pull Requests That Resolve Real Issues?</em>. arXiv:2612.05271, 2026. <a href="https://arxiv.org/abs/2612.05271">https://arxiv.org/abs/2612.05271</a></span></li><li id="ref-177"><span class="rn">[177]</span><span>Sungjin Kwon. <em>We Fixed the Scorer First, and Cluster Correction Killed Our Own Planted-Defect Result in AI Code Review</em>. arXiv:2611.21635, 2026. <a href="https://arxiv.org/abs/2611.21635">https://arxiv.org/abs/2611.21635</a></span></li><li id="ref-178"><span class="rn">[178]</span><span>Sabry E. Farrag. <em>What Do Explanations and Fixes Add to LLM Code Review? A Replication on Audited Benchmarks</em>. arXiv:2611.39209, 2026. <a href="https://arxiv.org/abs/2611.39209">https://arxiv.org/abs/2611.39209</a></span></li><li id="ref-179"><span class="rn">[179]</span><span>Rasvik Kudum, Max Corbett, Hitansh Paliwal, Romaisa Fatima, Thomas Jiralerspong, Sneheel Sarangi. <em>When Policies Change Probabilities: Modular Decision-Making for LLM Code Review</em>. arXiv:2608.02677, 2026. <a href="https://arxiv.org/abs/2608.02677">https://arxiv.org/abs/2608.02677</a></span></li><li id="ref-180"><span class="rn">[180]</span><span>Yue Pan, Jiawei Li, Ziyuan Zhang, Xiangxin Zhao, He Ye. <em>CRJudgeBench: Can AI Detect Plausible but Invalid Code Reviews?</em>. arXiv:2609.37216, 2027. <a href="https://arxiv.org/abs/2609.37216">https://arxiv.org/abs/2609.37216</a></span></li><li id="ref-181"><span class="rn">[181]</span><span>Suzhen Zhong, Shayan Noei, Bram Adams, Ying Zou. <em>From Human-Centric to Agentic Code Review: The Impact of Different Generations of Generative AI Technology on Review Quality</em>. ICSE 2027; arXiv:2607.13196, 2027. <a href="https://arxiv.org/abs/2607.13196">https://arxiv.org/abs/2607.13196</a></span></li><li id="ref-182"><span class="rn">[182]</span><span>Georgios Alexopoulos, Nikolaos Alexopoulos, Diomidis Spinellis, Dimitris Mitropoulos. <em>When AI Agrees Too Much: Manipulating Automated Code Review via Bias Injection</em>. ICSE 2027; arXiv:2603.18740, 2027. <a href="https://arxiv.org/abs/2603.18740">https://arxiv.org/abs/2603.18740</a></span></li></ol>
 </main>
 </body>
 </html>
