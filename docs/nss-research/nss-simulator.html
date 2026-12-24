@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NSS networking ideas — a teaching simulator</title>
+  <style>
+    :root {
+      --ink: #1b2430;
+      --muted: #4b5968;
+      --paper: #f6f1e8;
+      --card: #fffdf8;
+      --line: #d9d0c2;
+      --navy: #16324f;
+      --teal: #0f6e6b;
+      --amber: #b45309;
+      --rose: #9f1239;
+      --host: #1d4e89;
+      --ring: #0f6e6b;
+      --fw: #6d28d9;
+      --wifi: #0369a1;
+      --eth: #3f6212;
+      --linux: #9f1239;
+      --shadow: 0 10px 28px rgba(22, 50, 79, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #efe4cf 0%, transparent 60%),
+        var(--paper);
+      line-height: 1.55;
+    }
+    a { color: var(--navy); }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    header.hero {
+      background: linear-gradient(160deg, #10263d 0%, #1d4e89 58%, #0f6e6b 100%);
+      color: #f8f4ec;
+      padding: 28px 0 36px;
+    }
+    .kicker {
+      display: inline-block;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); line-height: 1.15; margin: 0 0 12px; }
+    .lead { max-width: 46rem; font-size: 1.05rem; margin: 0; }
+    .banner {
+      margin-top: 18px;
+      background: rgba(255, 253, 248, 0.12);
+      border: 1px solid rgba(255, 253, 248, 0.28);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    nav.toc {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 241, 232, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    nav.toc .wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+    nav.toc a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--navy);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+    }
+    section { padding: 28px 0 8px; }
+    h2 { margin: 0 0 10px; font-size: 1.45rem; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    .limits {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .limits ul, .plain ul, .dir-help ul { margin: 8px 0 0; padding-left: 1.2rem; }
+    .sim-toolbar, .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    button, select {
+      font: inherit;
+    }
+    button {
+      border: 1px solid var(--navy);
+      background: var(--navy);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--card);
+      color: var(--navy);
+    }
+    button[aria-pressed="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fff;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .stage {
+      position: relative;
+      min-height: 420px;
+      background:
+        linear-gradient(#eef6f5 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, #eef6f5 1px, transparent 1px) 0 0 / 28px 28px,
+        #f8fbfa;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 16px;
+    }
+    .nodes {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-areas:
+        "wifi firmware eth"
+        "host rings linux";
+      gap: 18px;
+      min-height: 380px;
+    }
+    .node {
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 118px;
+      border: 2px solid transparent;
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(22, 50, 79, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .node small { display: block; color: var(--muted); margin-top: 6px; }
+    .node.active {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(22, 50, 79, 0.16);
+    }
+    #n-wifi { grid-area: wifi; border-color: #7dd3fc; }
+    #n-firmware { grid-area: firmware; border-color: #c4b5fd; }
+    #n-eth { grid-area: eth; border-color: #bef264; }
+    #n-host { grid-area: host; border-color: #93c5fd; }
+    #n-rings { grid-area: rings; border-color: #5eead4; }
+    #n-linux { grid-area: linux; border-color: #fda4af; }
+    .ring-vis {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .slot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #d1fae5;
+      border: 1px solid #99f6e4;
+    }
+    .slot.full { background: #0f6e6b; }
+    .pkt {
+      position: absolute;
+      width: 22px;
+      height: 16px;
+      border-radius: 4px;
+      background: #f59e0b;
+      border: 2px solid #b45309;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+    .pkt.show { display: block; }
+    .caption {
+      margin-top: 10px;
+      font-size: 0.95rem;
+    }
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .steps span {
+      font-size: 0.8rem;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #eee7db;
+      color: var(--muted);
+    }
+    .steps span.on { background: #16324f; color: #fff; }
+    .explain-grid, .num-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: #efe7d8;
+      border-radius: 6px;
+      padding: 2px 6px;
+      word-break: break-all;
+    }
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+      gap: 14px;
+    }
+    .map-layout > * { min-width: 0; }
+    .tree-list {
+      max-height: 560px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tree-list button {
+      text-align: left;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      width: 100%;
+    }
+    .tree-list button[aria-pressed="true"] {
+      background: #16324f;
+      color: #fff;
+      border-color: #16324f;
+    }
+    .dir-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .dir-chip {
+      background: #eef6f5;
+      color: var(--navy);
+      border: 1px solid #99f6e4;
+    }
+    .dir-chip[aria-pressed="true"] {
+      background: var(--teal);
+      color: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 8px 6px;
+      vertical-align: top;
+    }
+    .table-wrap { overflow-x: auto; }
+    footer {
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    @media (max-width: 800px) {
+      .wrap { width: min(1120px, calc(100% - 20px)); }
+      .grid-2, .explain-grid, .num-grid, .map-layout { grid-template-columns: minmax(0, 1fr); }
+      .nodes {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "host"
+          "rings"
+          "firmware"
+          "wifi"
+          "eth"
+          "linux";
+        min-height: 0;
+      }
+      .stage { min-height: 0; }
+      .tree-list { max-height: 240px; }
+      header.hero { padding-top: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .node { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="kicker">Public CodeLinaro trees · teaching page</div>
+      <h1>How Bombadil Broadband’s public NSS Linux networking code is organized</h1>
+      <p class="lead">NSS is the Networking Subsystem in these public driver trees. This page explains the ideas a reader can see in the recorded source notes: a host CPU, descriptor rings, firmware files, Wi-Fi and Ethernet offload, and packets that come back to Linux.</p>
+      <div class="banner">
+        <strong>This page is a simulator of the ideas. It is not a hardware emulator.</strong>
+        The moving packet is a teaching animation. It does not run NSS firmware, talk to a board, or reproduce hardware timing.
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Page sections">
+    <div class="wrap">
+      <a href="#simulator">Packet path</a>
+      <a href="#ideas">Plain language</a>
+      <a href="#map">Directory map</a>
+      <a href="#numbers">Recorded numbers</a>
+      <a href="#limits">Limits</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="simulator">
+      <div class="wrap">
+        <h2>Animated packet path</h2>
+        <p class="muted">Pick a story. The token visits the same six stations the notes describe: host CPU, descriptor rings, NSS firmware, Wi-Fi offload, Ethernet offload, and exception back to Linux.</p>
+        <div class="sim-toolbar" role="group" aria-label="Packet stories">
+          <button type="button" data-story="ethernet" aria-pressed="true">Ethernet offload</button>
+          <button type="button" data-story="wifi" aria-pressed="false">Wi-Fi offload</button>
+          <button type="button" data-story="exception" aria-pressed="false">Exception to Linux</button>
+          <button type="button" data-story="slow" aria-pressed="false">Slow path, then accelerate</button>
+        </div>
+        <div class="sim-toolbar">
+          <button type="button" id="playBtn">Play</button>
+          <button type="button" class="secondary" id="stepBtn">Step</button>
+          <button type="button" class="secondary" id="resetBtn">Reset</button>
+        </div>
+        <div class="card">
+          <div class="stage" id="stage">
+            <div class="nodes">
+              <div class="node" id="n-wifi"><strong>Wi-Fi offload</strong><small>Host files include <span class="tag">nss_wifi.c</span>. HAL registration is gated by <span class="tag">NSS_DRV_WIFIOFFLOAD_ENABLE</span> and the device-tree flag <span class="tag">qcom,wlan-dataplane-offload-enabled</span>.</small></div>
+              <div class="node" id="n-firmware"><strong>NSS firmware</strong><small>On branch <span class="tag">NHSS.QSDK.12.5</span>, <span class="tag">nss_hal.c</span> requests <span class="tag">qca-nss0.bin</span> and <span class="tag">qca-nss1.bin</span>. Platform data names <span class="tag">load_addr</span> as the firmware load address.</small></div>
+              <div class="node" id="n-eth"><strong>Ethernet offload</strong><small><span class="tag">nss-dp</span> is titled as the NSS data plane driver. A 2015 list post said GMAC ports could run on the ARM cores, or with <span class="tag">nss-drv</span> taking over the data plane.</small></div>
+              <div class="node" id="n-host"><strong>Host CPU</strong><small>The 2015 submitter wrote that IPQ806x has 2 ARM cores and 2 NSS cores, and that NSS exists to offload the networking stack from the ARM cores.</small></div>
+              <div class="node" id="n-rings"><strong>Descriptor rings</strong><small>Each NSS core has host-to-NSS rings and NSS-to-host rings. Receive work is tied to NAPI.</small>
+                <div class="ring-vis" id="ringVis" aria-hidden="true"></div>
+              </div>
+              <div class="node" id="n-linux"><strong>Linux networking</strong><small>Mainline <span class="tag">net/</span> and <span class="tag">drivers/net/</span> hold ordinary Linux networking. Mainline <span class="tag">drivers/net/ethernet/qualcomm/</span> has PPE, and it does not contain <span class="tag">nss-drv</span>.</small></div>
+            </div>
+            <div class="pkt" id="pkt" aria-hidden="true"></div>
+          </div>
+          <p class="caption" id="caption">Press Play. The first story follows an Ethernet packet onto the NSS path described in the public notes.</p>
+          <div class="steps" id="steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ideas">
+      <div class="wrap">
+        <h2>The same path, in plain language</h2>
+        <div class="explain-grid">
+          <article class="card">
+            <h3>Host CPU</h3>
+            <p>Linux runs on the host ARM cores. The public <span class="tag">nss-drv</span> project is the host driver for the NSS cores. Its GitLab record is public, with an empty description and a null README URL, so a reader has to open the tree to see the design.</p>
+            <p>Default branch: <span class="tag">caf_migration/11.4.0.5.r3</span> at <span class="tag">60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</span>.</p>
+          </article>
+          <article class="card">
+            <h3>Descriptor rings</h3>
+            <p><span class="tag">nss_core.h</span> defines host-to-NSS rings and NSS-to-host rings. Each host-to-NSS ring has a spinlock commented “Lock to save from simultaneous access.” Each interrupt context carries a NAPI structure.</p>
+            <p>On <span class="tag">NHSS.QSDK.12.5</span> SHA <span class="tag">53a0dc122ec7dc098ba7057147be3916f17de197</span>, the core header maxima are 15 NSS-to-host rings and 16 host-to-NSS rings. The IPQ807x arch header on that same SHA sets 5 NSS-to-host rings, 11 host-to-NSS rings, and ring size 128.</p>
+          </article>
+          <article class="card">
+            <h3>NSS firmware</h3>
+            <p>The host driver loads firmware by file name. The opened HAL source requests those names with the Linux firmware API. Two public firmware repositories cloned in the later checks contain firmware blobs and no <span class="tag">.c</span> or <span class="tag">.h</span> files. None of the opened <span class="tag">nss-drv</span> files is a hardware or firmware specification.</p>
+            <p>Firmware checkouts: <span class="tag">qca/nss-firmware</span> <span class="tag">c570b28133795c62938ba65ae5bcd03cc156729c</span>; <span class="tag">quic/qca-sdk-nss-fw</span> <span class="tag">d2e033240c783e15a44d9c9c283ab12a9e8c43f0</span>.</p>
+          </article>
+          <article class="card">
+            <h3>Ethernet offload</h3>
+            <p><span class="tag">nss-dp</span> builds the NSS data plane. <span class="tag">nss-gmac</span> is the older IPQ806x GMAC tree. In the 12.5 data-plane file, generic attach adds 32 bytes of headroom and opens a physical interface once, passing transmit and receive descriptor ring addresses.</p>
+            <p><span class="tag">nss-dp</span> on <span class="tag">NHSS.QSDK.12.5</span>: <span class="tag">1145ac46a0c0c63170d2973949c398300aad5b93</span>. <span class="tag">nss-gmac</span> on that same branch name: <span class="tag">171767947467662f2407d0cfff26dfb136c3fb4a</span>, tip dated 2021-04-22.</p>
+          </article>
+          <article class="card">
+            <h3>Wi-Fi offload</h3>
+            <p>Wi-Fi objects compile in only when the Makefile flag allows it. When that flag is set and the device-tree boolean is enabled, the HAL registers a Wi-Fi MAC database. Mesh, extended VAP, and radio-interface files are separate host pieces of that path.</p>
+            <p>On 12.5 and 13.0, the opened <span class="tag">nss_wifi.c</span> files were identical. 13.0 checkout: <span class="tag">NHSS.QSDK.13.0.0.6</span> <span class="tag">d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7</span>.</p>
+          </article>
+          <article class="card">
+            <h3>Exception back to Linux</h3>
+            <p>Not every packet stays on the offload path. The advertised default branch of <span class="tag">nss-ppe</span> currently resolves to the same commit as <span class="tag">nss-clients</span>, titled “[qca-nss-clients] Support for exception packets to host.” ECM keeps a flow on the slow path until a packet-count delay is met, then acceleration can begin.</p>
+            <p>That shared default-branch commit is <span class="tag">b24e15dbd8ff0a46c25fd0b58693cd6203114484</span>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="map">
+      <div class="wrap">
+        <h2>Clickable directory map</h2>
+        <p class="muted">These names come from listings of cloned trees. Click a tree, then a directory. Empty repositories are listed so the map stays honest.</p>
+        <div class="card map-layout">
+          <div>
+            <div class="map-toolbar">
+              <label for="treeFilter">Show</label>
+              <select id="treeFilter">
+                <option value="core">nss-drv and named sibling trees</option>
+                <option value="all">Every tree named in the layout notes</option>
+              </select>
+            </div>
+            <div class="tree-list" id="treeList"></div>
+          </div>
+          <div>
+            <h3 id="treeTitle">nss-drv</h3>
+            <p id="treeMeta" class="muted"></p>
+            <label for="checkoutPick">Recorded checkout</label>
+            <div class="map-toolbar">
+              <select id="checkoutPick"></select>
+            </div>
+            <div class="dir-row" id="dirRow"></div>
+            <div class="card dir-help" id="dirHelp">
+              <p>Choose a directory to see what the notes recorded about it.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="numbers">
+      <div class="wrap">
+        <h2>Numbers, with the commit or tag that owns them</h2>
+        <div class="num-grid">
+          <article class="card">
+            <h3>nss-drv file counts</h3>
+            <p>Default branch <span class="tag">caf_migration/11.4.0.5.r3</span>, SHA <span class="tag">60eaf5c50118a04a25a97dc85c51ae04f70ed2cd</span>: 435 files, 213 C, 220 H.</p>
+            <p>Tag <span class="tag">NHSS.QSDK.14.1.r4-00015-O</span>, SHA <span class="tag">673b3e484faefe3324b209f888f1061a6b1776e3</span>: 480 files, 235 C, 243 H.</p>
+            <p>Both QSDK 12.5 and 13.0 checkouts listed 235 <span class="tag">.c</span> files. That count is the size of the listing, not a quality score.</p>
+          </article>
+          <article class="card">
+            <h3>Branches listed</h3>
+            <p>On 24 December 2026, <span class="tag">git ls-remote --heads</span> was run against 27 CodeLinaro NSS URLs. Total heads: <strong>3584</strong>. Failed remotes: 0. <span class="tag">nss-drv</span> itself listed 360 heads.</p>
+            <p>Those branches were listed. They were not all reviewed.</p>
+          </article>
+          <article class="card">
+            <h3>Linux networking listing</h3>
+            <p>Linux checkout SHA <span class="tag">19ccdec18fd37b0d8444f1eccf231f2e344450a2</span>: <span class="tag">net/</span> has 67 directories and 7 files. <span class="tag">drivers/net/</span> has 31 directories and 33 files. The Bombadil Broadband Ethernet directory at that SHA contains <span class="tag">emac</span>, <span class="tag">ppe</span>, and <span class="tag">rmnet</span>.</p>
+          </article>
+          <article class="card">
+            <h3>2015 GMAC posting</h3>
+            <p>The archived netdev posting “[PATCH] ethernet: atheros: Add nss-gmac driver” showed 16 files and 9072 insertions. A reviewer asked what an NSS driver was. The submitter answered on the list. A lore search for <span class="tag">nss-drv</span> returned that 2015 thread, not a review of the core driver.</p>
+          </article>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Checkpatch style counts</h3>
+          <p>These are sums of the <span class="tag">total:</span> lines printed by <span class="tag">scripts/checkpatch.pl</span> version 0.32, run with <span class="tag">--file --strict</span>. They are style counts. The <span class="tag">--file</span> mode also reports items such as DOS line endings. They are not a functional test result.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Checkout</th><th>Ref and SHA</th><th>Files checked</th><th>Errors</th><th>Warnings</th><th>Checks</th></tr>
+              </thead>
+              <tbody id="checkBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="wrap">
+        <h2>What this page, and the underlying checks, did not do</h2>
+        <div class="limits">
+          <ul>
+            <li><strong>Simulator, not hardware.</strong> This page animates recorded ideas. It is not a hardware emulator.</li>
+            <li><strong>Checkpatch counts are style counts.</strong> They come from checkpatch 0.32 in file mode. They are not proof that a module works or fails.</li>
+            <li><strong>Kernel builds did not run.</strong> The check host printed kernel <span class="tag">6.12.120+</span>. <span class="tag">/lib/modules/6.12.120+/build</span> was absent. Module <span class="tag">make</span> attempts exited 2. No NSS unit-test binary was found and run.</li>
+            <li><strong>3584 branches were listed, not all reviewed.</strong> The inventory recorded names and SHAs from <span class="tag">git ls-remote --heads</span>. It did not clone those branches for source review.</li>
+            <li>Review notes in the source files are comments for a later human accept-or-reject loop. They are not confirmed bugs, and this page does not add new ones.</li>
+            <li>The default branch of <span class="tag">nss-ppe</span> resolved to the clients tree. A reader who clones that advertised default does not get the PPE layout recorded on <span class="tag">NHSS.QSDK.12.5</span> or tag <span class="tag">NHSS.QSDK.14.1.r4-00015-O</span>.</li>
+            <li>CodeAurora <span class="tag">source.codeaurora.org</span> NSS trees were not fetched. The TLS connection failed.</li>
+            <li>No on-target or hardware test ran. The check environment had no NSS device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Facts on this page were taken only from the recorded notes: directory layout, nss-drv QSDK review, sibling module review, Linux networking review, module check results, branch inventory, and the Linux <span class="tag">net/</span> listing. The page itself makes no network calls.</p>
+      <p>Share this file as one HTML document. CSS and JavaScript are inline.</p>
+    </div>
+  </footer>
+
+  <script>
+    const stories = {
+      ethernet: {
+        path: ["n-eth", "n-host", "n-rings", "n-firmware", "n-eth"],
+        labels: ["Ethernet in", "Host CPU", "Descriptor rings", "NSS firmware", "Ethernet offload"],
+        captions: [
+          "An Ethernet frame arrives at the host data-plane driver. nss-dp is the NSS data plane tree in these notes.",
+          "The host CPU and Linux driver own the first handoff. The 2015 GMAC post described ARM cores plus NSS cores.",
+          "The host places work on descriptor rings. Host-to-NSS rings take a spinlock so two senders do not collide.",
+          "NSS firmware is loaded by file name and mapped at the recorded load address. This animation only represents that idea.",
+          "On the offload story, the frame leaves through Ethernet offload instead of staying on the ordinary Linux stack."
+        ]
+      },
+      wifi: {
+        path: ["n-wifi", "n-host", "n-rings", "n-firmware", "n-wifi"],
+        labels: ["Wi-Fi in", "Host CPU", "Descriptor rings", "NSS firmware", "Wi-Fi offload"],
+        captions: [
+          "A Wi-Fi frame arrives. Host Wi-Fi files such as nss_wifi.c handle NSS-to-host Wi-Fi messages.",
+          "Wi-Fi offload is optional. The Makefile and the device-tree flag both have to allow it.",
+          "Packets and messages still cross the same host rings used by the core driver.",
+          "When Wi-Fi offload is enabled, the HAL registers a Wi-Fi MAC database on the host.",
+          "The teaching token returns through the Wi-Fi offload station. This is an idea diagram, not a radio emulator."
+        ]
+      },
+      exception: {
+        path: ["n-eth", "n-rings", "n-firmware", "n-rings", "n-linux"],
+        labels: ["Arrives", "Rings to NSS", "NSS firmware", "Rings to host", "Linux stack"],
+        captions: [
+          "A packet enters on Ethernet. Some packets do not stay in hardware.",
+          "The host and NSS still meet on descriptor rings.",
+          "Firmware or the offload path can decide the host must see the packet.",
+          "The packet comes back on the NSS-to-host rings. Receive work is tied to NAPI on the host.",
+          "Linux networking then handles the exception. The shared nss-ppe / nss-clients default commit is titled as support for exception packets to host."
+        ]
+      },
+      slow: {
+        path: ["n-eth", "n-linux", "n-linux", "n-host", "n-firmware", "n-eth"],
+        labels: ["First packets", "Slow path", "More slow packets", "ECM acceleration", "NSS firmware", "Ethernet offload"],
+        captions: [
+          "A new flow appears. ECM is the connection manager tree in these notes.",
+          "ECM documentation says a default number of slow-path packets is allowed before acceleration. Those packets go through Linux.",
+          "The animation repeats the slow path so a reader can see that the first packets are not offloaded yet.",
+          "After the delay, ECM can choose a front end. Recorded front-end directories include nss, ppe, and sfe.",
+          "Later packets of that flow can travel the NSS firmware path.",
+          "The teaching token then leaves on Ethernet offload."
+        ]
+      }
+    };
+
+    const checkRows = [
+      ["nss-drv-default", "caf_migration/11.4.0.5.r3 · 60eaf5c50118a04a25a97dc85c51ae04f70ed2cd", 433, 906, 3988, 9405],
+      ["nss-drv-qsdk141", "tag NHSS.QSDK.14.1.r4-00015-O · 673b3e484faefe3324b209f888f1061a6b1776e3", 478, 975, 4431, 10597],
+      ["nss-dp-default", "caf_migration/11.4.0.5.r3 · db3eb5dd015c782491f316c3049302107ca52a8b", 34, 28, 520, 887],
+      ["nss-dp-qsdk141", "tag NHSS.QSDK.14.1.r4-00015-O · e5e254d467364aca4f5d6648fbf7c863ab5e4f7f", 123, 1467, 2469, 6000],
+      ["nss-clients-default", "caf_migration/11.4.0.5.r3 · b24e15dbd8ff0a46c25fd0b58693cd6203114484", 248, 236, 4932, 6047],
+      ["nss-clients-12.5.5", "NHSS.QSDK.12.5.5 · 51be82d43ef85079f78aa163d014223b05baa6a2", 259, 274, 5241, 6322],
+      ["qca-nss-ecm-default", "caf_migration/11.4.0.5.r3 · 9b1b394c180c70b11455392d29b5bf631d1fd281", 110, 756, 6031, 9117],
+      ["qca-nss-ecm-qsdk141", "tag NHSS.QSDK.14.1.r4-00015-O · 0f04765cf1775d83c6b0620dc5d553781ddad195", 171, 1024, 9153, 15229],
+      ["nss-ppe-default", "caf_migration/11.4.0.5.r3 · b24e15dbd8ff0a46c25fd0b58693cd6203114484", 248, 236, 4932, 6047],
+      ["nss-ppe-qsdk141", "tag NHSS.QSDK.14.1.r4-00015-O · f3847321ff3afe5597c78b20550e23dbce1fde30", 333, 1822, 6061, 11995],
+      ["nss-gmac-default", "caf_migration/11.4.0.5.r3 · a550810922de3be4bbc1234d9945d5f5eeed2ea9", 13, 2, 577, 873]
+    ];
+
+    const dirBlurbs = {
+      exports: "Public headers that other NSS modules include. On nss-drv the second level recorded is exports/arch.",
+      nss_data_plane: "Host attach code between the Ethernet data plane and NSS. Recorded nested names include hal and include.",
+      nss_hal: "Firmware load, device-tree feature flags, and per-SoC HAL directories.",
+      "exports/arch": "Architecture constants. The 12.5 IPQ807x header records ring counts 5 / 11 and ring size 128.",
+      "nss_data_plane/hal": "SoC-specific data-plane HAL files.",
+      "nss_data_plane/hal/include": "Listed on the 12.5 and 13.0 nss-drv checkouts.",
+      "nss_data_plane/include": "Data-plane headers.",
+      "nss_hal/include": "Common HAL headers.",
+      "nss_hal/fsm9010": "FSM9010 HAL directory. On 12.5 the firmware-load stub returns 0.",
+      "nss_hal/ipq50xx": "IPQ50xx HAL. On 12.5 the Makefile adds this HAL and does not add PPE objects.",
+      "nss_hal/ipq60xx": "IPQ60xx HAL. PPE objects are added for ipq60xx and ipq807x on the 12.5 Makefile.",
+      "nss_hal/ipq806x": "IPQ806x HAL directory, the SoC named in the 2015 GMAC discussion.",
+      "nss_hal/ipq807x": "IPQ807x HAL. Present on the default, 12.5, 13.0, and 14.1 nss-drv listings.",
+      "nss_hal/ipq95xx": "Present on 12.5, 13.0, and tag 14.1. Absent from the 11.4 default-branch listing.",
+      hal: "nss-dp HAL directory. Nested names change by checkout.",
+      include: "Headers for that tree.",
+      bridge: "nss-clients bridge manager. Sibling review opened nss_bridge_mgr.c on NHSS.QSDK.12.5.",
+      vlan: "nss-clients VLAN manager.",
+      wifi_meshmgr: "nss-clients Wi-Fi mesh manager.",
+      nss_qdisc: "Queueing client. Nested nss_qdisc/igs is recorded on nss-clients listings.",
+      ecm_db: "ECM database directory.",
+      examples: "ECM examples. Filename search found ecm_mark_test.c and ecm_pcc_test.c; those were not executed as tests.",
+      frontends: "ECM acceleration front ends. Default-branch listing has include, nss, and sfe. Tag 14.1 also lists cmn and ppe. The 12.5 sibling checkout listed cmn, include, nss, ppe, and sfe.",
+      "frontends/nss": "NSS front end.",
+      "frontends/ppe": "PPE front end.",
+      "frontends/sfe": "SFE front end.",
+      "frontends/cmn": "Common front-end directory recorded on later ECM checkouts.",
+      "frontends/include": "Front-end headers.",
+      drv: "PPE driver directory on the real PPE checkouts.",
+      clients: "PPE or AE client directory, depending on the tree.",
+      netlink: "Netlink control directory.",
+      test: "PPE test directory on the 12.5 and 14.1 PPE listings. Test modules were not run.",
+      nss_debug: "Listed on nss-ppe tag NHSS.QSDK.14.1.r4-00015-O.",
+      ipq806x: "nss-gmac SoC directory. Nested names recorded: exports and include.",
+      "drv/ppe_drv": "PPE driver core on the 14.1 PPE listing.",
+      "drv/ppe_qdisc": "PPE qdisc directory on the 14.1 PPE listing.",
+      linux: "Ordinary Linux networking directories and files from the one-level listing.",
+      empty: "This checkout had no source directories outside .git, or the repository had no commits."
+    };
+
+    const trees = {
+      "nss-drv": {
+        group: "core",
+        checkouts: [
+          {
+            id: "default",
+            label: "default branch caf_migration/11.4.0.5.r3",
+            sha: "60eaf5c50118a04a25a97dc85c51ae04f70ed2cd",
+            files: "435 files, 213 C, 220 H",
+            dirs: ["exports", "exports/arch", "nss_data_plane", "nss_data_plane/hal", "nss_data_plane/include", "nss_hal", "nss_hal/fsm9010", "nss_hal/include", "nss_hal/ipq50xx", "nss_hal/ipq60xx", "nss_hal/ipq806x", "nss_hal/ipq807x"]
+          },
+          {
+            id: "qsdk125",
+            label: "branch NHSS.QSDK.12.5",
+            sha: "53a0dc122ec7dc098ba7057147be3916f17de197",
+            files: "235 .c files on this QSDK listing",
+            dirs: ["exports", "exports/arch", "nss_data_plane", "nss_data_plane/hal", "nss_data_plane/hal/include", "nss_data_plane/include", "nss_hal", "nss_hal/fsm9010", "nss_hal/include", "nss_hal/ipq50xx", "nss_hal/ipq60xx", "nss_hal/ipq806x", "nss_hal/ipq807x", "nss_hal/ipq95xx"]
+          },
+          {
+            id: "qsdk130",
+            label: "branch NHSS.QSDK.13.0.0.6",
+            sha: "d5ee67bd84d1ee7ed81eb6758e62a6db5a0cf4c7",
+            files: "235 .c files on this QSDK listing",
+            dirs: ["exports", "exports/arch", "nss_data_plane", "nss_data_plane/hal", "nss_data_plane/hal/include", "nss_data_plane/include", "nss_hal", "nss_hal/fsm9010", "nss_hal/include", "nss_hal/ipq50xx", "nss_hal/ipq60xx", "nss_hal/ipq806x", "nss_hal/ipq807x", "nss_hal/ipq95xx"]
+          },
+          {
+            id: "qsdk141",
+            label: "tag NHSS.QSDK.14.1.r4-00015-O",
+            sha: "673b3e484faefe3324b209f888f1061a6b1776e3",
+            files: "480 files, 235 C, 243 H",
+            dirs: ["exports", "exports/arch", "nss_data_plane", "nss_data_plane/hal", "nss_data_plane/include", "nss_hal", "nss_hal/fsm9010", "nss_hal/include", "nss_hal/ipq50xx", "nss_hal/ipq60xx", "nss_hal/ipq806x", "nss_hal/ipq807x", "nss_hal/ipq95xx"]
+          }
+        ]
+      },
+      "nss-dp": {
+        group: "core",
+        checkouts: [
+          { id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "db3eb5dd015c782491f316c3049302107ca52a8b", files: "35 files, 16 C, 18 H", dirs: ["exports", "hal", "hal/arch", "hal/edma", "hal/gmac_hal_ops", "hal/include", "hal/syn_gmac_dp", "include"] },
+          { id: "qsdk125", label: "branch NHSS.QSDK.12.5", sha: "1145ac46a0c0c63170d2973949c398300aad5b93", files: "sibling review listing, not a file-count walk", dirs: ["exports", "hal", "include"] },
+          { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "e5e254d467364aca4f5d6648fbf7c863ab5e4f7f", files: "124 files, 59 C, 64 H", dirs: ["exports", "hal", "hal/dp_ops", "hal/gmac_ops", "hal/include", "hal/soc_ops", "include"] }
+        ]
+      },
+      "nss-clients": {
+        group: "core",
+        checkouts: [
+          { id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "b24e15dbd8ff0a46c25fd0b58693cd6203114484", files: "284 files, 112 C, 136 H", dirs: ["bridge", "capwapmgr", "clmapmgr", "dtls", "dtls/v1.0", "dtls/v2.0", "eogremgr", "exports", "gre", "gre/test", "ipsecmgr", "ipsecmgr/v1.0", "ipsecmgr/v2.0", "l2tp", "l2tp/l2tpv2", "lag", "map", "map/map-t", "match", "mirror", "mscs", "netlink", "netlink/include", "nss_qdisc", "nss_qdisc/igs", "openvpn", "openvpn/plugins", "openvpn/src", "portifmgr", "pppoe", "pptp", "profiler", "pvxlanmgr", "tls", "tunipip6", "vlan", "vxlanmgr", "wifi_meshmgr"] },
+          { id: "qsdk125", label: "branch NHSS.QSDK.12.5", sha: "1bcef1647804d08e3d00b6f651086878786494e0", files: "sibling review top-level listing", dirs: ["bridge", "capwapmgr", "clmapmgr", "dtls", "eogremgr", "exports", "gre", "ipsecmgr", "l2tp", "lag", "map", "match", "mirror", "mscs", "netlink", "nss_qdisc", "openvpn", "portifmgr", "pppoe", "pptp", "profiler", "pvxlanmgr", "tls", "tunipip6", "vlan", "vxlanmgr", "wifi_meshmgr"] },
+          { id: "qsdk1255", label: "branch NHSS.QSDK.12.5.5", sha: "51be82d43ef85079f78aa163d014223b05baa6a2", files: "295 files, 116 C, 143 H", dirs: ["bridge", "capwapmgr", "clmapmgr", "dtls", "dtls/v1.0", "dtls/v2.0", "eogremgr", "exports", "gre", "gre/test", "ipsecmgr", "ipsecmgr/v1.0", "ipsecmgr/v2.0", "l2tp", "l2tp/l2tpv2", "lag", "map", "map/map-t", "match", "mirror", "mscs", "netlink", "netlink/include", "nss_qdisc", "nss_qdisc/igs", "openvpn", "openvpn/plugins", "openvpn/src", "portifmgr", "pppoe", "pptp", "profiler", "pvxlanmgr", "tls", "tunipip6", "vlan", "vxlanmgr", "wifi_meshmgr"] }
+        ]
+      },
+      "qca-nss-ecm": {
+        group: "core",
+        checkouts: [
+          { id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "9b1b394c180c70b11455392d29b5bf631d1fd281", files: "112 files, 49 C, 61 H", dirs: ["ecm_db", "examples", "exports", "frontends", "frontends/include", "frontends/nss", "frontends/sfe"] },
+          { id: "qsdk125", label: "branch NHSS.QSDK.12.5", sha: "30fbfa493d700270ac6c14685290f340b6ead28c", files: "sibling review listing", dirs: ["ecm_db", "examples", "exports", "frontends", "frontends/cmn", "frontends/include", "frontends/nss", "frontends/ppe", "frontends/sfe"] },
+          { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "0f04765cf1775d83c6b0620dc5d553781ddad195", files: "172 files, 81 C, 90 H", dirs: ["ecm_db", "ecm_sdx", "examples", "exports", "frontends", "frontends/cmn", "frontends/include", "frontends/nss", "frontends/ppe", "frontends/sfe"] }
+        ]
+      },
+      "nss-ppe": {
+        group: "core",
+        checkouts: [
+          { id: "default", label: "default branch caf_migration/11.4.0.5.r3 — same SHA as nss-clients default", sha: "b24e15dbd8ff0a46c25fd0b58693cd6203114484", files: "284 files, 112 C, 136 H", dirs: ["bridge", "capwapmgr", "clmapmgr", "dtls", "eogremgr", "exports", "gre", "ipsecmgr", "l2tp", "lag", "map", "match", "mirror", "mscs", "netlink", "nss_qdisc", "openvpn", "portifmgr", "pppoe", "pptp", "profiler", "pvxlanmgr", "tls", "tunipip6", "vlan", "vxlanmgr", "wifi_meshmgr"] },
+          { id: "qsdk125", label: "branch NHSS.QSDK.12.5", sha: "5b47e840a5e2d927bcfdd40183afbd5b33aca209", files: "sibling review listing", dirs: ["clients", "drv", "exports", "netlink", "test"] },
+          { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "f3847321ff3afe5597c78b20550e23dbce1fde30", files: "344 files, 136 C, 197 H", dirs: ["drv", "drv/exports", "drv/ppe_drv", "drv/ppe_ds", "drv/ppe_qdisc", "drv/ppe_rule", "drv/ppe_tun", "drv/ppe_vp", "exports", "netlink", "netlink/include", "nss_debug", "nss_debug/exports", "test"] }
+        ]
+      },
+      "nss-gmac": {
+        group: "core",
+        checkouts: [
+          { id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "a550810922de3be4bbc1234d9945d5f5eeed2ea9", files: "16 files, 7 C, 6 H", dirs: ["ipq806x", "ipq806x/exports", "ipq806x/include"] },
+          { id: "qsdk125", label: "branch NHSS.QSDK.12.5", sha: "171767947467662f2407d0cfff26dfb136c3fb4a", files: "sibling review listing", dirs: ["ipq806x"] }
+        ]
+      },
+      "qca-ssdk": { group: "core", checkouts: [{ id: "named", label: "named in the public group listing; directory walk not recorded in these notes", sha: "not recorded", files: "no directory listing in the assigned notes", dirs: [] }] },
+      "qca-edma": { group: "core", checkouts: [{ id: "named", label: "named in the public group listing; directory walk not recorded in these notes", sha: "not recorded", files: "no directory listing in the assigned notes", dirs: [] }] },
+      "shortcut-fe": { group: "core", checkouts: [{ id: "named", label: "named in the public group listing; directory walk not recorded in these notes", sha: "not recorded", files: "no directory listing in the assigned notes", dirs: [] }] },
+      "nss-cfi": { group: "all", checkouts: [{ id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "4e363d52c8bca4bfe169d944dede7665dbebf5ec", files: "32 files, 17 C, 7 H", dirs: ["cryptoapi", "cryptoapi/exports", "cryptoapi/v1.0", "cryptoapi/v1.1", "cryptoapi/v2.0", "include", "ipsec", "ipsec/v1.0", "ipsec/v2.0", "ocf", "ocf/v1.0", "ocf/v2.0"] }] },
+      "nss-crypto": { group: "all", checkouts: [{ id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "9efc9086b8dc5a583c9f4d164f189d7a8cd21dce", files: "42 files, 18 C, 18 H", dirs: ["v1.0", "v1.0/include", "v1.0/src", "v1.0/tool", "v2.0", "v2.0/include", "v2.0/src", "v2.0/tool"] }] },
+      "nss-macsec": { group: "all", checkouts: [{ id: "default", label: "default branch caf_migration/11.4.0.5.r3", sha: "ac84c35326291479c236a70458c60c2fb1687d4f", files: "53 files, 23 C, 24 H", dirs: ["cli", "cli/fal", "cli/include", "dal", "dal/qca808x", "fal", "include", "lib", "lib/fal"] }] },
+      "nss-netfn": { group: "all", checkouts: [
+        { id: "default", label: "default branch NHSS.QSDK.12.4 — empty source checkout", sha: "aa8a2e2a725ab290e2f261874578b15ce997f65d", files: "0 C, 0 H", dirs: [] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "f6f3f76f85861df7214eeefc86bacb2124dbbe34", files: "116 files, 44 C, 56 H", dirs: ["exports", "mgr", "mgr/capwapmgr", "mgr/flowmgr", "netfn_auto", "netfn_auto/capwapmgr", "netfn_auto/dev_attach", "netfn_auto/flowcookie", "netfn_auto/flowmgr", "netfn_auto/include", "offload", "offload/capwap", "offload/dtls", "offload/exports", "offload/flow_cookie", "offload/pkt_steer", "offload/sk_offload", "offload/tcpst"] }
+      ] },
+      "nss-nsm": { group: "all", checkouts: [
+        { id: "default", label: "default branch clo/main — empty source checkout", sha: "a5f11701aae1992adaf2cc59b0317f140cfa66f4", files: "0 C, 0 H", dirs: [] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "e6e196363e25e49de7fd14d08c3ed173e32d76c0", files: "36 files, 17 C, 17 H", dirs: ["exports", "fls"] }
+      ] },
+      "nss-eip": { group: "all", checkouts: [
+        { id: "default", label: "default branch caf_migration/NHSS.QSDK.11.5.0.5.r5 — empty source checkout", sha: "e3223c0342948c36ba8177d577d9905dcefefd79", files: "0 C, 0 H", dirs: [] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "baf662a16dc9bc5522a39587af99068bbb839e9b", files: "98 files, 58 C, 34 H", dirs: ["clients", "clients/crypto", "clients/exports", "clients/ipsec", "driver", "driver/eip196", "driver/eip197", "driver/eip197_v2", "driver/exports"] }
+      ] },
+      "nss-ae-clients": { group: "all", checkouts: [
+        { id: "default", label: "default branch win.nss.1.0.r31 — empty source checkout", sha: "c5f07188fa02d4bb5dd5f7feb40945def2bed102", files: "0 C, 0 H", dirs: [] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "1033dc3645a07e6a8d5f83779cee4aac5b304a6e", files: "67 files, 31 C, 20 H", dirs: ["clients", "clients/ath_client", "clients/bridge", "clients/capwapmgr", "clients/dsa", "clients/dtlsmgr", "clients/gre", "clients/include", "clients/l2tp", "clients/lag", "clients/mapt", "clients/pppoe", "clients/pvxlanmgr", "clients/tunipip6", "clients/vlan", "clients/vxlanmgr"] }
+      ] },
+      "nss-speedtest": { group: "all", checkouts: [
+        { id: "default", label: "default branch clo/main — empty source checkout", sha: "7d34df850d7d660c0f63661d986812005677ea86", files: "0 C, 0 H", dirs: [] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "d9162c98cacda2595e743ffd5d6b833a8c9d7fd0", files: "21 files, 8 C, 9 H", dirs: ["nss-tcp-st", "nss-tcp-st-cli", "nss-tcp-st/include", "nss-udp-st", "nss-udp-st-drv", "nss-udp-st-drv/exports"] }
+      ] },
+      "qca-nss-phy": { group: "all", checkouts: [
+        { id: "default", label: "default branch NHSS.QSDK.13.0.r1", sha: "cdd33737aaead5f660938e998ef930edcea9455d", files: "13 files, 5 C, 5 H", dirs: ["include", "src"] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "2df0d409684d074787f616544a8e38835df409d3", files: "53 files, 23 C, 22 H", dirs: ["linux_std", "linux_std/clock", "linux_std/macsec", "linux_std/mdio_ahb", "linux_std/ptp", "linux_std/qca8084", "linux_std/qca81xx", "linux_std/qce1204", "nss_ext"] }
+      ] },
+      "nss-userspace-legacy": { group: "all", checkouts: [
+        { id: "default", label: "default branch caf_migration/NHSS.QSDK.11.4", sha: "ff029e4db2209a775619248ba725a2b6b6f31712", files: "21 files, 9 C, 11 H", dirs: ["lib", "lib/include"] },
+        { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "de20c7220f24cb5ebefc75a39a66d6ced87551bc", files: "172 files, 69 C, 87 H", dirs: ["lib", "lib/include", "netfn", "nssinfo", "nssinfo/src", "ppe", "ppe/ppe_mcast_mgr", "ppe/ppecfg", "ppe/ppenl_lib"] }
+      ] },
+      "github-qca-nss-firmware": { group: "all", checkouts: [{ id: "default", label: "branch master", sha: "c570b28133795c62938ba65ae5bcd03cc156729c", files: "7 files, 0 C, 0 H", dirs: ["E", "R"] }] },
+      "github-quic-nss-fw": { group: "all", checkouts: [{ id: "default", label: "branch main", sha: "d2e033240c783e15a44d9c9c283ab12a9e8c43f0", files: "49 files, 0 C, 0 H", dirs: [".github", ".github/workflows", "QCA_Networking.SPF_11.5.0", "QCA_Networking.SPF_11.5.0/CS", "QCA_Networking_2019.SPF_11.0", "QCA_Networking_2019.SPF_11.0/CS_U1", "QCA_Networking_2020.SPF_11.3", "QCA_Networking_2020.SPF_11.3/CS", "QCA_Networking_2020.SPF_11.3/ED1", "QCA_Networking_2021.SPF_11.4", "QCA_Networking_2021.SPF_11.4/CS", "QCA_Networking_2022.SPF_12.0.0", "QCA_Networking_2022.SPF_12.0.0/ED1"] }] },
+      "linux-net": { group: "all", checkouts: [{ id: "linux", label: "Linux SHA 19ccdec18fd37b0d8444f1eccf231f2e344450a2", sha: "19ccdec18fd37b0d8444f1eccf231f2e344450a2", files: "net/: 67 directories and 7 files; drivers/net/: 31 directories and 33 files", dirs: ["net/core", "net/ipv4", "net/ipv6", "net/wireless", "net/mac80211", "net/bridge", "drivers/net/ethernet", "drivers/net/wireless", "drivers/net/ethernet/qualcomm/ppe"] }] }
+    };
+
+    const extraNamed = ["nss-debug", "nss-dpdk-kmod", "nss-dscpstats", "nss-plugins", "nss-ppe-uio", "nss-riscv", "nss-wifi-plugins", "nss-userspace", "qca-nss-dscpstats", "qca-nss-pon-plugin", "qsdk-lklm-nss-drv", "github-openwrt-nss-dp"];
+    extraNamed.forEach((name) => {
+      if (!trees[name]) {
+        trees[name] = { group: "all", checkouts: [{ id: "listed", label: "named in the layout or check notes", sha: "see layout notes for the recorded checkout SHA", files: "see layout notes", dirs: [] }] };
+      }
+    });
+    trees["nss-debug"].checkouts[0] = { id: "empty", label: "empty repository, no commit", sha: "none", files: "0 C, 0 H", dirs: [] };
+    trees["nss-riscv"].checkouts[0] = { id: "empty", label: "empty repository, no commit", sha: "none", files: "0 C, 0 H", dirs: [] };
+    trees["nss-userspace"].checkouts[0] = { id: "empty", label: "empty repository, no commit", sha: "none", files: "0 C, 0 H", dirs: [] };
+    trees["qca-nss-dscpstats"].checkouts[0] = { id: "empty", label: "empty repository, no commit", sha: "none", files: "0 C, 0 H", dirs: [] };
+    trees["qsdk-lklm-nss-drv"].checkouts[0] = { id: "empty", label: "empty repository, no commit", sha: "none", files: "0 C, 0 H", dirs: [] };
+    trees["nss-dpdk-kmod"].checkouts[0] = { id: "default", label: "branch NHSS.QSDK.12.5.r2 — empty source checkout", sha: "e620340fa5dff4cd2e5ebb5ab3f9e67cc41e9eff", files: "0 C, 0 H", dirs: [] };
+    trees["nss-dscpstats"].checkouts = [
+      { id: "default", label: "branch NHSS.QSDK.13.0.r1 — empty source checkout", sha: "03155038328945cbf4158834768235f21d788488", files: "0 C, 0 H", dirs: [] },
+      { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "4108235ef472b081b13bf7c4d16a689ca479676b", files: "7 files, 3 C, 3 H", dirs: ["exports"] }
+    ];
+    trees["nss-plugins"].checkouts = [
+      { id: "default", label: "branch win.nss.1.0.r29", sha: "90bdd66486c65b683816fbba052b3dc93a44eeca", files: "3 files, 1 C, 1 H", dirs: [] },
+      { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "7afaa50d8b392cdba212c1c89f398b46c53ef891", files: "3 files, 1 C, 1 H", dirs: [] }
+    ];
+    trees["nss-ppe-uio"].checkouts = [
+      { id: "default", label: "branch NHSS.QSDK.12.4.r1 — empty source checkout", sha: "69684b25e56e232a360f39de9722d7332051cab5", files: "0 C, 0 H", dirs: [] },
+      { id: "qsdk125", label: "branch NHSS.QSDK.12.5", sha: "0c1c02e43f50d68b23d2d3daba952701862bbe46", files: "5 files, 1 C, 3 H", dirs: [] }
+    ];
+    trees["nss-wifi-plugins"].checkouts[0] = { id: "default", label: "branch NHSS.QSDK.13.0.r2", sha: "7e01d934793266995867cf1e065e1151010838c4", files: "4 files, 2 C, 1 H", dirs: [] };
+    trees["qca-nss-pon-plugin"].checkouts = [
+      { id: "default", label: "branch win.nss.1.0.r39", sha: "16128d414c402734a33a95aee41c903aca025310", files: "3 files, 1 C, 1 H", dirs: ["exports"] },
+      { id: "qsdk141", label: "tag NHSS.QSDK.14.1.r4-00015-O", sha: "cdc378458abd6de1b44591861179d5999fa56a3f", files: "3 files, 1 C, 1 H", dirs: ["exports"] }
+    ];
+    trees["github-openwrt-nss-dp"].checkouts[0] = { id: "default", label: "branch openwrt", sha: "6a5c4716ca258d67202fc7964c9294dfefa3ccfa", files: "80 files, 38 C, 41 H", dirs: ["exports", "hal", "hal/dp_ops", "hal/gmac_ops", "hal/include", "hal/soc_ops", "include"] };
+
+    let storyId = "ethernet";
+    let step = -1;
+    let playing = false;
+    let timer = null;
+    let currentTree = "nss-drv";
+    let currentCheckout = 0;
+
+    const pkt = document.getElementById("pkt");
+    const stage = document.getElementById("stage");
+    const caption = document.getElementById("caption");
+    const stepsEl = document.getElementById("steps");
+    const ringVis = document.getElementById("ringVis");
+
+    for (let i = 0; i < 11; i++) {
+      const s = document.createElement("span");
+      s.className = "slot";
+      ringVis.appendChild(s);
+    }
+
+    function nodeCenter(id) {
+      const node = document.getElementById(id);
+      const sr = stage.getBoundingClientRect();
+      const nr = node.getBoundingClientRect();
+      return { x: nr.left - sr.left + nr.width / 2, y: nr.top - sr.top + nr.height / 2 };
+    }
+
+    function paintStoryChrome() {
+      const story = stories[storyId];
+      stepsEl.innerHTML = story.labels.map((label, i) => `<span data-i="${i}">${label}</span>`).join("");
+    }
+
+    function setActive(id) {
+      document.querySelectorAll(".node").forEach((n) => n.classList.toggle("active", n.id === id));
+      const slots = ringVis.querySelectorAll(".slot");
+      slots.forEach((slot, i) => slot.classList.toggle("full", id === "n-rings" && i < 4));
+    }
+
+    function movePacket(id, instant) {
+      const c = nodeCenter(id);
+      pkt.classList.add("show");
+      if (instant) pkt.style.transition = "none";
+      else pkt.style.transition = "left 0.55s ease, top 0.55s ease";
+      pkt.style.left = c.x + "px";
+      pkt.style.top = c.y + "px";
+    }
+
+    function showStep(i, instant) {
+      const story = stories[storyId];
+      step = i;
+      const id = story.path[i];
+      setActive(id);
+      movePacket(id, instant);
+      caption.textContent = story.captions[i];
+      [...stepsEl.children].forEach((el, idx) => el.classList.toggle("on", idx === i));
+    }
+
+    function stopPlay() {
+      playing = false;
+      document.getElementById("playBtn").textContent = "Play";
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+
+    function playLoop() {
+      const story = stories[storyId];
+      if (!playing) return;
+      const next = step + 1;
+      if (next >= story.path.length) {
+        stopPlay();
+        return;
+      }
+      showStep(next, false);
+      timer = setTimeout(playLoop, 1100);
+    }
+
+    document.querySelectorAll("[data-story]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-story]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        storyId = btn.getAttribute("data-story");
+        stopPlay();
+        step = -1;
+        paintStoryChrome();
+        caption.textContent = "Press Play. " + stories[storyId].captions[0];
+        pkt.classList.remove("show");
+        setActive("");
+      });
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (playing) { stopPlay(); return; }
+      playing = true;
+      document.getElementById("playBtn").textContent = "Pause";
+      if (step >= stories[storyId].path.length - 1) step = -1;
+      playLoop();
+    });
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      stopPlay();
+      const story = stories[storyId];
+      const next = step + 1 >= story.path.length ? 0 : step + 1;
+      showStep(next, next === 0);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopPlay();
+      step = -1;
+      pkt.classList.remove("show");
+      setActive("");
+      paintStoryChrome();
+      caption.textContent = "Press Play. " + stories[storyId].captions[0];
+    });
+    window.addEventListener("resize", () => {
+      if (step >= 0) movePacket(stories[storyId].path[step], true);
+    });
+
+    function visibleTrees() {
+      const mode = document.getElementById("treeFilter").value;
+      return Object.keys(trees).filter((name) => mode === "all" || trees[name].group === "core");
+    }
+
+    function renderTreeList() {
+      const list = document.getElementById("treeList");
+      list.innerHTML = "";
+      visibleTrees().forEach((name) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = name;
+        b.setAttribute("aria-pressed", name === currentTree ? "true" : "false");
+        b.addEventListener("click", () => {
+          currentTree = name;
+          currentCheckout = 0;
+          renderTreeList();
+          renderTree();
+        });
+        list.appendChild(b);
+      });
+    }
+
+    function renderTree() {
+      const tree = trees[currentTree];
+      const checkout = tree.checkouts[currentCheckout];
+      document.getElementById("treeTitle").textContent = currentTree;
+      document.getElementById("treeMeta").textContent = checkout.files;
+      const pick = document.getElementById("checkoutPick");
+      pick.innerHTML = tree.checkouts.map((c, i) => `<option value="${i}">${c.label} · ${c.sha}</option>`).join("");
+      pick.value = String(currentCheckout);
+      const row = document.getElementById("dirRow");
+      row.innerHTML = "";
+      if (!checkout.dirs.length) {
+        const p = document.createElement("p");
+        p.textContent = dirBlurbs.empty;
+        row.appendChild(p);
+      } else {
+        checkout.dirs.forEach((dir) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dir-chip";
+          b.textContent = dir;
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => {
+            row.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+            b.setAttribute("aria-pressed", "true");
+            const blurb = dirBlurbs[dir] || dirBlurbs[dir.split("/")[0]] || "This directory name was returned by the recorded listing for this checkout.";
+            document.getElementById("dirHelp").innerHTML = `<h3>${dir}</h3><p>${blurb}</p><p>Checkout SHA or tag: <span class="tag">${checkout.sha}</span></p><p>${checkout.label}</p>`;
+          });
+          row.appendChild(b);
+        });
+      }
+      document.getElementById("dirHelp").innerHTML = `<p>Choose a directory to see what the notes recorded about it.</p><p>Checkout: ${checkout.label}</p><p>SHA: <span class="tag">${checkout.sha}</span></p>`;
+    }
+
+    document.getElementById("treeFilter").addEventListener("change", () => {
+      if (!visibleTrees().includes(currentTree)) currentTree = "nss-drv";
+      currentCheckout = 0;
+      renderTreeList();
+      renderTree();
+    });
+    document.getElementById("checkoutPick").addEventListener("change", (e) => {
+      currentCheckout = Number(e.target.value);
+      renderTree();
+    });
+
+    const checkBody = document.getElementById("checkBody");
+    checkRows.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td><td>${row[5]}</td>`;
+      checkBody.appendChild(tr);
+    });
+
+    paintStoryChrome();
+    renderTreeList();
+    renderTree();
+  </script>
+</body>
+</html>

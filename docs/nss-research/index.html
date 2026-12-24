@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSS research</title>
+<style>
+  :root {
+    --ink: #1b2430;
+    --muted: #4b5968;
+    --paper: #f6f1e8;
+    --card: #fffdf8;
+    --line: #d9d0c2;
+    --navy: #16324f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 17px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  main {
+    width: min(40rem, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 48px;
+  }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 10px; }
+  p { margin: 0 0 18px; color: var(--muted); }
+  a.card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 16px 18px;
+    margin: 0 0 12px;
+  }
+  a.card strong { display: block; color: var(--navy); font-size: 1.08rem; margin-bottom: 4px; }
+  a.card span { color: var(--muted); font-size: 0.95rem; }
+  .note { font-size: 0.92rem; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NSS research</h1>
+  <p>Open the paper or the teaching simulator on a phone. These pages are static HTML.</p>
+  <a class="card" href="./code-review-agent-paper.html">
+    <strong>Research paper</strong>
+    <span>Reviewing public NSS and Linux networking code. HTML, sized for a phone.</span>
+  </a>
+  <a class="card" href="./code-review-agent-paper.md">
+    <strong>Research paper (Markdown)</strong>
+    <span>The same paper as Markdown.</span>
+  </a>
+  <a class="card" href="./nss-simulator.html">
+    <strong>NSS simulator</strong>
+    <span>Teaching page for the public NSS packet path, directory map, and recorded numbers. Not a hardware emulator.</span>
+  </a>
+  <p class="note">The simulator animates recorded ideas. It does not run NSS firmware or talk to a board.</p>
+</main>
+</body>
+</html>
